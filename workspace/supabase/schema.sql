@@ -67,3 +67,10 @@ exception when duplicate_object then null; end $$;
 -- People who see the Finance section (they still need the finance code to open it).
 update public.docs set data = data || '{"finance":true}'::jsonb where col='people' and id in ('suvdaa','tulgaa','nomin');
 insert into public.docs (col, id, data) values ('people','nomin','{"name":"Nomin","role":"exec","color":"#141414","finance":true}') on conflict (col, id) do nothing;
+
+-- ================= Data API access =================
+-- New Supabase projects (from 30 May 2026) no longer open new tables to the app automatically.
+-- These grants let the signed-in app (and the Telegram functions) reach the two tables.
+-- Row level security above still decides who sees which rows.
+grant select, insert, update, delete on public.docs    to authenticated, service_role;
+grant select, insert, update, delete on public.finance to authenticated, service_role;
