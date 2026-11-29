@@ -3,8 +3,8 @@
 window.BO_CONFIG = {
   supabaseUrl: "",       // e.g. https://abcdefgh.supabase.co
   supabaseAnonKey: "",   // Supabase > Project Settings > API > anon public key
-  studioEmail: "studio@brand-on.mn", // the one studio account you create in Supabase > Authentication
+  studioEmail: "downloads.brandon@gmail.com", // the one studio account you create in Supabase > Authentication
   botUsername: "",       // your Telegram bot's username without @, e.g. BrandOnStudioBot
-  financeEmail: "finance@brand-on.mn", // the separate finance login; its password is the finance code
+  financeEmail: "brandoncreativehouse@gmail.com", // the separate finance login; its password is the finance code
   sampleData: false      // true loads sample projects on first open
 };

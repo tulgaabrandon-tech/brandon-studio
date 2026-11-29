@@ -56,10 +56,10 @@ drop policy if exists "finance read"   on public.finance;
 drop policy if exists "finance insert" on public.finance;
 drop policy if exists "finance update" on public.finance;
 drop policy if exists "finance delete" on public.finance;
-create policy "finance read"   on public.finance for select to authenticated using ((auth.jwt()->>'email') = 'finance@brand-on.mn');
-create policy "finance insert" on public.finance for insert to authenticated with check ((auth.jwt()->>'email') = 'finance@brand-on.mn');
-create policy "finance update" on public.finance for update to authenticated using ((auth.jwt()->>'email') = 'finance@brand-on.mn') with check ((auth.jwt()->>'email') = 'finance@brand-on.mn');
-create policy "finance delete" on public.finance for delete to authenticated using ((auth.jwt()->>'email') = 'finance@brand-on.mn');
+create policy "finance read"   on public.finance for select to authenticated using ((auth.jwt()->>'email') = 'brandoncreativehouse@gmail.com');
+create policy "finance insert" on public.finance for insert to authenticated with check ((auth.jwt()->>'email') = 'brandoncreativehouse@gmail.com');
+create policy "finance update" on public.finance for update to authenticated using ((auth.jwt()->>'email') = 'brandoncreativehouse@gmail.com') with check ((auth.jwt()->>'email') = 'brandoncreativehouse@gmail.com');
+create policy "finance delete" on public.finance for delete to authenticated using ((auth.jwt()->>'email') = 'brandoncreativehouse@gmail.com');
 do $$ begin
   alter publication supabase_realtime add table public.finance;
 exception when duplicate_object then null; end $$;

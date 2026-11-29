@@ -14,7 +14,7 @@ You will make three free accounts: **Supabase** (the database), **Telegram BotFa
    - Choose a database password and save it somewhere safe. You won't need it day to day.
 2. When the project is ready, open **SQL Editor**, press **New query**, paste everything from `supabase/schema.sql`, and press **Run**. This creates the table and adds the team.
 3. Open **Authentication > Users > Add user > Create new user**.
-   - Email: `studio@brand-on.mn`
+   - Email: `downloads.brandon@gmail.com`
    - Password: choose the **studio password**. You will tell the team this one in person.
    - Tick **Auto Confirm User**.
 4. Open **Authentication > Sign In / Providers** and turn **off** "Allow new users to sign up". Now only the studio account can get in.
@@ -85,7 +85,7 @@ That's it. New tasks, sent work, notes, approvals, questions and announcements n
 The Finance section has its own login, so the money is protected by the database itself. People who only know the studio password can't see it, even with developer tools.
 
 1. In Supabase open **Authentication > Users > Add user > Create new user**.
-   - Email: `finance@brand-on.mn`
+   - Email: `brandoncreativehouse@gmail.com`
    - Password: this is the **finance code**. At least 8 characters. Share it only with Suvdaa, Tulgaa and Nomin.
    - Tick **Auto Confirm User**.
 2. If you used `supabase/schema.sql` from before this step was added, run it again. It's safe to run twice. It adds the `finance` table and Nomin.
