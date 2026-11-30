@@ -28,10 +28,10 @@ function renderModal(){
     var dueOff=md.due!=null?days(md.due):null;
     body='<h2>'+esc(L(edit?'Edit task':'New task'))+'</h2>'+
       field(L('What needs doing?'), '<input class="input" id="tt" placeholder="'+esc(L('e.g. Logo directions'))+'" value="'+esc(md.title||'')+'">')+
-      (md.clientId===OTHER?'<p class="muted s13 note-personal">'+ICON.lock+esc(L('Personal: PMs can see it to plan around it, but nobody reviews it. You mark it done yourself.'))+'</p>':field(L('Who?'), '<div class="chips">'+cands.map(function(p){ return '<button class="pick" data-act="twho" data-id="'+esc(p.id)+'" aria-pressed="'+(p.id===who)+'">'+av(p)+esc(p.id===S.me?L('Me'):p.name)+(p.role!=='pm'?' <small>'+esc(L('{n} active',{n:active(p.id)}))+'</small>':'')+'</button>'; }).join('')+'</div>'))+
+      field(L('Who?'), '<div class="chips">'+cands.map(function(p){ return '<button class="pick" data-act="twho" data-id="'+esc(p.id)+'" aria-pressed="'+(p.id===who)+'">'+av(p)+esc(p.id===S.me?L('Me'):p.name)+(p.role!=='pm'?' <small>'+esc(L('{n} active',{n:active(p.id)}))+'</small>':'')+'</button>'; }).join('')+'</div>')+
       field(L('By when?'), '<div class="chips">'+dueOpts.map(function(o){ return '<button class="pick" data-act="tdue" data-o="'+o[0]+'" aria-pressed="'+(dueOff===o[0])+'">'+esc(o[1])+'</button>'; }).join('')+'<label class="pick datepick'+(dueOff!=null&&!dueOpts.some(function(o){return o[0]===dueOff;})?' on':'')+'">'+ICON.cal+'<input type="date" id="tdate" value="'+esc(md.due||'')+'" aria-label="'+esc(L('Other date'))+'"></label></div>')+
-      '<div class="two-f">'+field(L('Client'), '<select class="input" id="tc">'+clientOpts(md.clientId, !md.clientId, {add:isPM()})+'</select>'+(md.clientId==='+'?'<input class="input" id="tcn" placeholder="'+esc(L('New client name'))+'" value="'+esc(md.newClient||'')+'" style="margin-top:8px">':''))+
-        field(L('Project'), '<select class="input" id="tp"'+(md.clientId&&md.clientId!=='+'?'':' disabled')+'>'+projOpts(md.clientId, md.project, md.clientId===OTHER)+'</select>'+(md.clientId===OTHER&&md.project==='+'?'<input class="input" id="tpn" placeholder="'+esc(L('Personal project name'))+'" value="'+esc(md.newProj||'')+'" style="margin-top:8px">':''), true)+'</div>'+
+      '<div class="two-f">'+field(L('Client'), '<select class="input" id="tc">'+clientOpts(md.clientId, !md.clientId, {add:true})+'</select>'+(md.clientId==='+'?'<input class="input" id="tcn" placeholder="'+esc(L('New client name'))+'" value="'+esc(md.newClient||'')+'" style="margin-top:8px">':''))+
+        field(L('Project'), '<select class="input" id="tp"'+(md.clientId&&md.clientId!=='+'?'':' disabled')+'>'+projOpts(md.clientId, md.project)+'</select>', true)+'</div>'+
       (whoP.role==='video'?'<label class="fixrow"><input type="checkbox" id="tshoot"'+(md.shootOn?' checked':'')+'><span>'+esc(L('It is a shoot'))+'</span></label>'+(md.shootOn?'<input class="input" id="tshootp" placeholder="'+esc(L('Where is the shoot?'))+'" value="'+esc(md.shoot||'')+'">':''):'')+
       (md.more||md.brief?field(L('Brief'), '<textarea class="input" id="tb" placeholder="'+esc(L('What, for whom, must-haves, reference links'))+'" style="min-height:80px">'+esc(md.brief||'')+'</textarea>', true):'<button class="lnk" data-act="more" style="align-self:flex-start">'+esc(L('+ Add a brief or reference'))+'</button>')+
       '<p class="err" id="terr" role="alert"></p><div class="m-a">'+(edit?'<button class="btn ghost" data-act="rmtask" style="margin-right:auto">'+esc(L('Delete'))+'</button>':'')+'<button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" data-act="savetask">'+esc(L(edit?'Save':'Create'))+'</button></div>';
@@ -48,15 +48,15 @@ function renderModal(){
       '<p class="err" id="eerr" role="alert"></p><div class="m-a">'+(md.id?'<button class="btn ghost" data-act="rmevent" style="margin-right:auto">'+esc(L('Delete'))+'</button>':'')+'<button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" data-act="saveevent">'+esc(L('Save'))+'</button></div>';
   }
   if(md.kind==='proj'){
-    var pms=S.people.filter(function(p){return p.role==='pm';}), pmSel=md.pm||(isPM()?S.me:(pms[0]||{}).id), mineP=md.clientId===OTHER, ty=mineP?'custom':(md.type||'custom');
+    var pms=S.people.filter(function(p){return p.role==='pm';}), pmSel=md.pm||(isPM()?S.me:(pms[0]||{}).id), ty=md.type||'custom';
     var tp=TEMPLATES[ty]||TEMPLATES.custom, n=tp.tasks.length;
     var preview = md.id ? '' : (ty==='social' ? L('Creates weekly posts and a weekly reel, every {every}.',{every:L((md.every||'week')==='month'?'month':'week')}) : n ? L('Creates {n} tasks, spread until the deadline. You can change them after.',{n:n}) : L('Starts empty. Add tasks yourself.'));
     body='<h2>'+esc(L(md.id?'Edit project':'New project'))+'</h2>'+
-      (md.id||mineP?'':field(L('What kind of work?'), '<div class="chips">'+Object.keys(TEMPLATES).map(function(k){ return '<button class="pick" data-act="ptype" data-k="'+k+'" aria-pressed="'+(ty===k)+'">'+esc(L(TEMPLATES[k].label))+'</button>'; }).join('')+'</div>'+(preview?'<p class="muted s13" style="margin:2px 0 0">'+esc(preview)+'</p>':'')))+
+      (md.id?'':field(L('What kind of work?'), '<div class="chips">'+Object.keys(TEMPLATES).map(function(k){ return '<button class="pick" data-act="ptype" data-k="'+k+'" aria-pressed="'+(ty===k)+'">'+esc(L(TEMPLATES[k].label))+'</button>'; }).join('')+'</div>'+(preview?'<p class="muted s13" style="margin:2px 0 0">'+esc(preview)+'</p>':'')))+
       (ty==='social'&&!md.id?field(L('Repeat'), '<div class="chips">'+[['week','Every week'],['month','Every month']].map(function(o){ return '<button class="pick" data-act="pevery" data-k="'+o[0]+'" aria-pressed="'+((md.every||'week')===o[0])+'">'+esc(L(o[1]))+'</button>'; }).join('')+'</div>'):'')+
-      '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">'+field(L('Client'), (isPM()?'<select class="input" id="pcs">'+clientOpts(md.clientId, !md.clientId, {add:true})+'</select>':'<p class="muted" style="margin:6px 0">'+esc(L('Other (personal)'))+'</p>')+(md.clientId==='+'?'<input class="input" id="pc" placeholder="'+esc(L('Client or brand'))+'" value="'+esc(md.client||'')+'" style="margin-top:8px">':''))+field(L('Project'), '<input class="input" id="pn" placeholder="'+esc(L('e.g. Brand identity'))+'" value="'+esc(md.name||'')+'">', true)+'</div>'+
-      '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">'+field(L('Final deadline'), '<input class="input" id="pdl" type="date" value="'+esc(md.deadline||'')+'">', ty==='social')+(mineP?'':field(L('Client contact'), '<input class="input" id="pct" placeholder="'+esc(L('Name and phone'))+'" value="'+esc(md.contact||'')+'">', true))+'</div>'+
-      (mineP?'<p class="muted s13 note-personal">'+ICON.lock+esc(L('Personal: PMs can see it to plan around it, but nobody reviews it. You mark it done yourself.'))+'</p>':field('PM', '<div class="chips">'+pms.map(function(p){ return '<button class="pick" data-act="ppm" data-id="'+esc(p.id)+'" aria-pressed="'+(p.id===pmSel)+'">'+av(p)+esc(p.name)+'</button>'; }).join('')+'</div>'))+
+      '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">'+field(L('Client'), '<select class="input" id="pcs">'+clientOpts(md.clientId, !md.clientId, {add:true})+'</select>'+(md.clientId==='+'?'<input class="input" id="pc" placeholder="'+esc(L('Client or brand'))+'" value="'+esc(md.client||'')+'" style="margin-top:8px">':''))+field(L('Project'), '<input class="input" id="pn" placeholder="'+esc(L('e.g. Brand identity'))+'" value="'+esc(md.name||'')+'">', true)+'</div>'+
+      '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">'+field(L('Final deadline'), '<input class="input" id="pdl" type="date" value="'+esc(md.deadline||'')+'">', ty==='social')+field(L('Client contact'), '<input class="input" id="pct" placeholder="'+esc(L('Name and phone'))+'" value="'+esc(md.contact||'')+'">', true)+'</div>'+
+      field('PM', '<div class="chips">'+pms.map(function(p){ return '<button class="pick" data-act="ppm" data-id="'+esc(p.id)+'" aria-pressed="'+(p.id===pmSel)+'">'+av(p)+esc(p.name)+'</button>'; }).join('')+'</div>')+
       field(L('Brief'), '<textarea class="input" id="pbr" placeholder="'+esc(L('What the client wants, for whom, must-haves, references'))+'" style="min-height:84px">'+esc(md.brief||'')+'</textarea>', true)+
       field(L('Drive folder'), '<input class="input" id="pd" placeholder="'+esc(L('Paste the Drive folder link'))+'" value="'+esc(md.drive||'')+'" inputmode="url">', true)+
       '<p class="err" id="perr2" role="alert"></p><div class="m-a">'+(md.id?'<button class="btn ghost" data-act="rmproj" style="margin-right:auto">'+esc(L('Delete project'))+'</button><button class="btn ghost" data-act="archive">'+esc(L(project(md.id).archived?'Restore from archive':'Archive'))+'</button>':'')+'<button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" data-act="saveproj">'+esc(L(md.id?'Save':'Create'))+'</button></div>';
@@ -109,7 +109,7 @@ function keep(){
   if(md.kind==='ftx'||md.kind==='fdeal'||md.kind==='fstaff'){ keepFin(); return; }
   var g=function(id){ var e=document.getElementById(id); return e?e.value:undefined; };
   if(md.kind==='submit'){ var yl=g('ytl'); if(yl!=null) md.yt=yl; if(md.other) md.links=Array.prototype.map.call(document.querySelectorAll('[data-link]'),function(e){return e.value;}); md.note=g('sn'); md.fixes={}; Array.prototype.forEach.call(document.querySelectorAll('[data-fix]'),function(e){ if(e.checked) md.fixes[e.dataset.fix]=true; }); }
-  if(md.kind==='task'){ md.title=g('tt'); if(g('tc')!=null) md.clientId=g('tc'); if(g('tp')!=null) md.project=g('tp'); if(g('tcn')!=null) md.newClient=g('tcn'); if(g('tpn')!=null) md.newProj=g('tpn'); if(md.project && md.project!=='+' && project(md.project).clientId!==md.clientId) md.project=''; if(md.project==='+' && md.clientId!==OTHER) md.project=''; if(g('tb')!=null) md.brief=g('tb'); if(g('tshootp')!=null) md.shoot=g('tshootp'); var sh=$('#tshoot'); if(sh) md.shootOn=sh.checked; }
+  if(md.kind==='task'){ md.title=g('tt'); if(g('tc')!=null) md.clientId=g('tc'); if(g('tp')!=null) md.project=g('tp'); if(g('tcn')!=null) md.newClient=g('tcn'); if(md.project && project(md.project).clientId!==md.clientId) md.project=''; if(g('tb')!=null) md.brief=g('tb'); if(g('tshootp')!=null) md.shoot=g('tshootp'); var sh=$('#tshoot'); if(sh) md.shootOn=sh.checked; }
   if(md.kind==='event'){ md.title=g('et'); md.time=g('eh'); md.place=g('ep'); }
   if(md.kind==='proj'){ if(g('pcs')!=null) md.clientId=g('pcs'); md.client=g('pc'); md.name=g('pn'); md.drive=g('pd'); md.deadline=g('pdl'); md.contact=g('pct'); md.brief=g('pbr'); }
   if(md.kind==='keys'){
@@ -171,8 +171,7 @@ document.addEventListener('click', function(e){
   if(a==='openreview'){ S.task=id; S.ver=null; pushGo('review'); return; }
   if(a==='close'){ closeModal(); return; }
   // crew flow
-  if(a==='start'){ var before=t.status; t.status='doing'; saveFields('tasks',t,['status']); render(); toast(isPersonalT(t)?L('Started. Mark it done when you finish.'):L('Started. Send it when it is ready.'), function(){ t.status=before; saveFields('tasks',t,['status']); }); return; }
-  if(a==='selfdone'){ if(!isPersonalT(t)||t.who!==S.me) return; var bef=t.status; t.status='done'; t.doneAt=iso(TODAY); saveFields('tasks',t,['status','doneAt']); render(); toast(L('Done. Nice.'), function(){ t.status=bef; saveFields('tasks',t,['status']); }); return; }
+  if(a==='start'){ var before=t.status; t.status='doing'; saveFields('tasks',t,['status']); render(); toast(L('Started. Send it when it is ready.'), function(){ t.status=before; saveFields('tasks',t,['status']); }); return; }
   if(a==='submit'){ openModal({kind:'submit', id:id, links:[], imgs:[], yt:''}); return; }
   if(a==='addlink'){ keep(); S.modal.links.push(''); renderModal(); var ls=document.querySelectorAll('[data-link]'); ls[ls.length-1].focus(); return; }
   if(a==='rmlink'){ keep(); S.modal.links.splice(+b.dataset.i,1); renderModal(); return; }
@@ -244,32 +243,26 @@ document.addEventListener('click', function(e){
     if(m.clientId==='+'){ var ncn=(m.newClient||'').trim(); if(!ncn){ $('#terr').textContent=L('Write the client name.'); var tcn=$('#tcn'); if(tcn) tcn.focus(); return; }
       var ex=findClientByName(ncn), sim=ex?null:similarClient(ncn);
       if(sim && m.simOk!==ncn){ m.simOk=ncn; $('#terr').textContent=L('This looks like {name}. Pick it from the list, or press Create again to add a new client.',{name:sim.name}); return; }
-      m.clientId=(ex||add('clients',{id:newId('c'), name:ncn, color:COLORS[S.clients.length%COLORS.length], pm:S.me, created:iso(TODAY)})).id; }
-    if(m.clientId===OTHER) ensureOther();
+      m.clientId=(ex||add('clients',{id:newId('c'), name:ncn, color:COLORS[S.clients.length%COLORS.length], pm:isPM()?S.me:(pmIds()[0]||''), created:iso(TODAY)})).id; }
     if(!m.clientId||!client(m.clientId).id){ $('#terr').textContent=L('Choose a client.'); var tc=$('#tc'); if(tc) tc.focus(); return; }
-    var mine=m.clientId===OTHER;
-    // a new personal project typed right here
-    if(mine && m.project==='+'){ var npn=(m.newProj||'').trim(); if(!npn){ $('#terr').textContent=L('Write the project name.'); var tpn=$('#tpn'); if(tpn) tpn.focus(); return; }
-      m.project=add('projects',{id:newId('p'), clientId:OTHER, client:L('Other'), name:npn, owner:S.me, pm:'', personal:true, color:COLORS[(S.projects.length+1)%COLORS.length], created:iso(TODAY), type:'custom'}).id; }
-    if(m.project && (m.project==='+' || project(m.project).clientId!==m.clientId)) m.project='';
-    // personal work is always your own; edited personal tasks stay with their owner
-    var whoId=mine?(m.id?task(m.id).who:S.me):(m.who||(isPM()?(crew().slice().sort(function(x,y){return active(x.id)-active(y.id);})[0]||me()).id:S.me));
+    if(m.project && project(m.project).clientId!==m.clientId) m.project='';
+    var whoId=m.who||(isPM()?(crew().slice().sort(function(x,y){return active(x.id)-active(y.id);})[0]||me()).id:S.me);
     var fields={title:m.title.trim(), who:whoId, due:m.due||iso(d(nextFriday())), project:m.project||'', clientId:m.clientId, brief:(m.brief||'').trim(), shoot:(person(whoId).role==='video'&&m.shootOn)?((m.shoot||'').trim()||'?'):''};
     if(m.id){ var et=task(m.id); Object.assign(et,fields); saveFields('tasks',et,Object.keys(fields)); S.modal=null; render(); toast(L('Task saved')); return; }
     var nt=add('tasks', stampAs(Object.assign({id:newId('t'), status:'todo', by:S.me, created:iso(TODAY), versions:[]}, fields)));
-    S.modal=null; render(); toast(mine?L('Added to your personal work'):nt.who===S.me?L('Added to your list'):L('Given to {name}',{name:person(nt.who).name})); return;
+    S.modal=null; render(); toast(nt.who===S.me?L('Added to your list'):L('Given to {name}',{name:person(nt.who).name})); return;
   }
   if(a==='rmtask'){ var gt=task(S.modal.id); destroy('tasks',gt.id); S.modal=null; if(S.view==='review'&&S.task===gt.id){ S.trail=[]; S.view=home(); } render(); toast(L('Task deleted'), function(){ add('tasks',gt); }); return; }
   // projects
-  if(a==='newproj'){ var npc=b.dataset.client||(S.view==='client'?S.client:''); if(!isPM()) npc=OTHER; else if(!npc && !S.clients.some(function(c){ return c.id!==OTHER; })) npc='+'; openModal({kind:'proj', clientId:npc}); return; }
+  if(a==='newproj'){ var npc=b.dataset.client||(S.view==='client'?S.client:''); if(!canCreate()) return; if(!npc && !S.clients.length) npc='+'; openModal({kind:'proj', clientId:npc}); return; }
   // clients
-  if(a==='newclient'){ openModal({kind:'client'}); return; }
+  if(a==='newclient'){ if(!canCreate()) return; openModal({kind:'client'}); return; }
   if(a==='editclient'){ var ec=client(id); openModal({kind:'client', id:ec.id, name:ec.name, pm:ec.pm||'', contact:ec.contact, drive:ec.drive, notes:ec.notes}); return; }
   if(a==='cpm'){ keep(); S.modal.pm=id; renderModal(); return; }
   if(a==='saveclient'){ keep(); var cm=S.modal, cnm=(cm.name||'').trim(); if(!cnm){ $('#cerr').textContent=L('Write the client name.'); $('#cn').focus(); return; }
     var dup=findClientByName(cnm); if(dup && dup.id!==cm.id){ $('#cerr').textContent=L('{name} is already a client.',{name:dup.name}); return; }
     var csim=similarClient(cnm, cm.id); if(csim && cm.simOk!==cnm){ cm.simOk=cnm; $('#cerr').textContent=L('This looks like {name}. Press Save again if it really is a different client.',{name:csim.name}); return; }
-    var cpmId=cm.pm||(isPM()?S.me:''); if(!cpmId && pmIds().length){ $('#cerr').textContent=L('Choose a PM for this client.'); return; } cm.pm=cpmId;
+    var cpmId=cm.pm||(isPM()?S.me:(pmIds()[0]||'')); if(!cpmId && pmIds().length){ $('#cerr').textContent=L('Choose a PM for this client.'); return; } cm.pm=cpmId;
     var cf={pm:cm.pm||'', contact:(cm.contact||'').trim(), drive:safeUrl(cm.drive), notes:(cm.notes||'').trim()};
     if(cm.id){ var ecl=client(cm.id); Object.assign(ecl,cf); if(ecl.name!==cnm) renameClient(ecl,cnm); else persist('clients',ecl); S.modal=null; render(); toast(L('Client saved')); return; }
     var ncl=add('clients', Object.assign({id:newId('c'), name:cnm, color:COLORS[S.clients.length%COLORS.length], created:iso(TODAY)}, cf));
@@ -297,20 +290,16 @@ document.addEventListener('click', function(e){
   if(a==='export'){ exportCsv(); return; }
   if(a==='ppm'){ keep(); S.modal.pm=id; renderModal(); return; }
   if(a==='saveproj'){ keep(); var pm2=S.modal, pcl=null;
-    if(!isPM()) pm2.clientId=OTHER;
-    if(pm2.clientId===OTHER) pcl=ensureOther();
-    else if(pm2.clientId && pm2.clientId!=='+') pcl=client(pm2.clientId);
+    var pmDef=pm2.pm||(isPM()?S.me:(pmIds()[0]||''));
+    if(pm2.clientId && pm2.clientId!=='+') pcl=client(pm2.clientId);
     else { var cl=(pm2.client||'').trim(); if(!cl){ $('#perr2').textContent=L(pm2.clientId==='+'?'Write the client name.':'Choose a client.'); var pcf=$('#pc')||$('#pcs'); if(pcf) pcf.focus(); return; }
       var pex=findClientByName(cl), psim=pex?null:similarClient(cl);
       if(psim && pm2.simOk!==cl){ pm2.simOk=cl; $('#perr2').textContent=L('This looks like {name}. Pick it from the list, or press Create again to add a new client.',{name:psim.name}); return; }
-      pcl=pex||add('clients',{id:newId('c'), name:cl, color:COLORS[S.clients.length%COLORS.length], pm:pm2.pm||(isPM()?S.me:''), contact:(pm2.contact||'').trim(), created:iso(TODAY)}); }
+      pcl=pex||add('clients',{id:newId('c'), name:cl, color:COLORS[S.clients.length%COLORS.length], pm:pmDef, contact:(pm2.contact||'').trim(), created:iso(TODAY)}); }
     if(!pcl||!pcl.id){ $('#perr2').textContent=L('Choose a client.'); return; }
-    var mineProj=pcl.id===OTHER;
-    var pf={clientId:pcl.id, client:pcl.name, name:(pm2.name||'').trim(), pm:mineProj?'':(pm2.pm||(isPM()?S.me:((S.people.filter(function(p){return p.role==='pm';})[0])||{}).id)), drive:safeUrl(pm2.drive), deadline:pm2.deadline||'', contact:mineProj?'':(pm2.contact||'').trim(), brief:(pm2.brief||'').trim()};
-    if(mineProj && !pf.name){ $('#perr2').textContent=L('Write the project name.'); $('#pn').focus(); return; }
-    if(pm2.id){ var ep=project(pm2.id), pcid=pf.clientId; if(!canEditProj(ep)) return; delete pf.clientId; delete pf.client; Object.assign(ep,pf); if(mineProj && !ep.owner) ep.owner=S.me; saveFields('projects',ep,Object.keys(pf).concat(['owner'])); if(ep.clientId!==pcid) setProjectClient(ep,pcid); S.modal=null; render(); toast(L('Project saved')); return; }
-    var ty=mineProj?'custom':(pm2.type||'custom'), npj=Object.assign({id:newId('p'), color:COLORS[(S.projects.length+1)%COLORS.length], created:iso(TODAY), type:ty}, pf);
-    if(mineProj){ npj.owner=S.me; npj.personal=true; }
+    var pf={clientId:pcl.id, client:pcl.name, name:(pm2.name||'').trim(), pm:pmDef, drive:safeUrl(pm2.drive), deadline:pm2.deadline||'', contact:(pm2.contact||'').trim(), brief:(pm2.brief||'').trim()};
+    if(pm2.id){ var ep=project(pm2.id), pcid=pf.clientId; if(!canEditProj(ep)) return; delete pf.clientId; delete pf.client; Object.assign(ep,pf); saveFields('projects',ep,Object.keys(pf)); if(ep.clientId!==pcid) setProjectClient(ep,pcid); S.modal=null; render(); toast(L('Project saved')); return; }
+    var ty=pm2.type||'custom', npj=Object.assign({id:newId('p'), color:COLORS[(S.projects.length+1)%COLORS.length], created:iso(TODAY), type:ty}, pf);
     if(ty==='social') npj.recur={every:pm2.every||'week', items:TEMPLATES.social.recur.map(function(r){ return [L(r[0]), r[1]]; }), last:''};
     add('projects', npj);
     var made=templateTasks(ty, pf.deadline, npj.id, npj.pm, npj.clientId); made.forEach(function(t){ add('tasks',t); });
@@ -333,7 +322,7 @@ function stamp(text, back){
 function openTask(t){ if(!t) return; openModal({kind:'task', id:t.id, title:t.title, who:t.who, due:t.due, project:(t.project&&project(t.project).id)?t.project:'', clientId:taskClientId(t), brief:t.brief, shoot:t.shoot, shootOn:!!t.shoot, more:!!t.brief}); }
 document.addEventListener('change', function(e){
   if(!S.modal) return;
-  if(e.target.id==='tc'||e.target.id==='pcs'||e.target.id==='tp'){ keep(); renderModal(); var nf=e.target.id==='pcs'&&S.modal.clientId==='+'?$('#pc'):e.target.id==='tc'&&S.modal.clientId==='+'?$('#tcn'):e.target.id==='tp'&&S.modal.project==='+'?$('#tpn'):null; if(nf) nf.focus(); return; }
+  if(e.target.id==='tc'||e.target.id==='pcs'){ keep(); renderModal(); var nf=e.target.id==='pcs'&&S.modal.clientId==='+'?$('#pc'):e.target.id==='tc'&&S.modal.clientId==='+'?$('#tcn'):null; if(nf) nf.focus(); return; }
   if(e.target.id==='tdate'){ keep(); S.modal.due=e.target.value||S.modal.due; renderModal(); return; }
   if(e.target.id==='tshoot'){ keep(); renderModal(); var sp=$('#tshootp'); if(sp) sp.focus(); return; }
 });

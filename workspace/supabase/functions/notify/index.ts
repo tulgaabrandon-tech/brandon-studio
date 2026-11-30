@@ -50,8 +50,6 @@ Deno.serve(async (req) => {
       // A task sits under a project, or straight under a client; the PM comes from the project, else the client
       const proj: Doc = (t.project ? await get("projects", t.project) : null) ?? {};
       const cl: Doc = ((proj.clientId ?? t.clientId) ? await get("clients", proj.clientId ?? t.clientId) : null) ?? {};
-      // Personal work ("Other" client) is the owner's own business: no messages at all
-      if ((proj.clientId ?? t.clientId) === "other") return new Response("ok");
       const pm = proj.pm || cl.pm || "";
       // Nobody set as PM: every PM hears about it, so the work does not sit unseen
       const pms: string[] = pm ? [pm] : await allPms();
