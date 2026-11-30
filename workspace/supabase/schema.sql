@@ -80,3 +80,4 @@ grant select, insert, update, delete on public.docs    to authenticated, service
 grant select, insert, update, delete on public.finance to authenticated, service_role;
 
 -- Storage for work images: see storage.sql
+-- Saving only what changed (two people editing the same task): see merge.sql

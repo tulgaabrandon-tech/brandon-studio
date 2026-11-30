@@ -62,7 +62,7 @@ var FUNSUB=[];
 function fstart(){
   FUNSUB.forEach(function(u){ try{ u(); }catch(e){} }); FUNSUB=[];
   FCOLS.forEach(function(col){
-    var u=FDB.collection(col).onSnapshot(function(snap){ FIN.data[col]=snap.docs.map(function(x){ var o=clone(x.data()); o.id=x.id; return o; }); softRender(); }, function(){ toast(F('Санхүүгийн мэдээлэл ачаалж чадсангүй.','Could not load finance data.')); });
+    var u=FDB.collection(col).onSnapshot(function(snap){ FIN.data[col]=snap.docs.map(function(x){ var o=clone(x.data()); o.id=x.id; return o; }); if(col==='fin_deals' && !FIN.linked){ FIN.linked=true; setTimeout(finLinkDeals, 300); } softRender(); }, function(){ toast(F('Санхүүгийн мэдээлэл ачаалж чадсангүй.','Could not load finance data.')); });
     if(typeof u==='function') FUNSUB.push(u);
   });
 }
@@ -91,7 +91,7 @@ function unlockFinance(code){
     throw new Error('denied');
   });
 }
-function lockFinance(){ FIN.unlocked=false; FDB=null; FIN.firstCode=null; FUP.items=[]; FIN.data={fin_tx:[], fin_deals:[], fin_staff:[], fin_payroll:[], fin_plan:[], fin_meta:[]}; FUNSUB.forEach(function(u){ try{ u(); }catch(e){} }); FUNSUB=[]; if(FSB) FSB.auth.signOut().catch(function(){}); }
+function lockFinance(){ FIN.unlocked=false; FIN.linked=false; FDB=null; FIN.firstCode=null; FUP.items=[]; FIN.data={fin_tx:[], fin_deals:[], fin_staff:[], fin_payroll:[], fin_plan:[], fin_meta:[]}; FUNSUB.forEach(function(u){ try{ u(); }catch(e){} }); FUNSUB=[]; if(FSB) FSB.auth.signOut().catch(function(){}); }
 // Lock after 15 quiet minutes
 setInterval(function(){ if(FIN.unlocked && Date.now()-FIN.lastUse>15*60000){ lockFinance(); if(S.view==='finance') render(); } }, 30000);
 document.addEventListener('pointerdown', function(){ if(FIN.unlocked) FIN.lastUse=Date.now(); }, true);
@@ -279,7 +279,7 @@ function finModal(md){
       '<div class="two">'+field(F('Гэрээний дүн','Contract amount'), '<input class="input" id="da" inputmode="numeric" value="'+esc(amt(md.amount))+'">')+field(F('Огноо','Date'), '<input class="input" id="dd" type="date" value="'+esc(String(md.date||iso(TODAY)).slice(0,10))+'">')+'</div>'+
       field(F('Төлөв','Status'), '<div class="seg">'+[['active',F('Явагдаж буй','In progress')],['done',F('Дууссан','Done')],['changed',F('Өөрчилсөн','Amended')],['cancelled',F('Цуцалсан','Cancelled')]].map(function(o){ return '<button data-act="fdst" data-v="'+o[0]+'" aria-pressed="'+(st===o[0])+'">'+esc(o[1])+'</button>'; }).join('')+'</div>')+
       ((st==='changed'||st==='cancelled')?field(st==='cancelled'?F('Цуцлахаас өмнө хийгдсэн ажлын дүн','Value of the work done before cancelling'):F('Өөрчилсөн гэрээний дүн','Amended contract amount'), '<input class="input" id="df" inputmode="numeric" value="'+esc(amt(md.final))+'"><p class="muted s13" style="margin:6px 0 0">'+esc(F('Гэрээнээс хасагдсан дүн: ','Taken off the contract: ')+money(Math.max(0,(+md.amount||0)-(+md.final||0))))+'</p>'):'')+
-      '<div class="two">'+field(F('Ажлын төрөл','Type of work'), '<select class="input" id="dw"><option value=""></option>'+WORK_TYPES.map(function(w){ return '<option'+(w===md.work?' selected':'')+'>'+esc(w)+'</option>'; }).join('')+'</select>', true)+field(F('Төсөл','Project'), '<select class="input" id="dp"><option value="">'+esc(F('Холбохгүй','Not linked'))+'</option>'+S.projects.map(function(p){ return '<option value="'+esc(p.id)+'"'+(p.id===md.project?' selected':'')+'>'+esc(p.client+(p.name?' · '+p.name:''))+'</option>'; }).join('')+'</select>', true)+'</div>'+
+      '<div class="two">'+field(F('Ажлын төрөл','Type of work'), '<select class="input" id="dw"><option value=""></option>'+WORK_TYPES.map(function(w){ return '<option'+(w===md.work?' selected':'')+'>'+esc(w)+'</option>'; }).join('')+'</select>', true)+field(F('Төсөл','Project'), '<select class="input" id="dp"><option value="">'+esc(F('Холбохгүй','Not linked'))+'</option>'+S.projects.filter(function(p){ return !isPersonalP(p); }).map(function(p){ return '<option value="'+esc(p.id)+'"'+(p.id===md.project?' selected':'')+'>'+esc(p.client+(p.name?' · '+p.name:''))+'</option>'; }).join('')+'</select>', true)+'</div>'+
       (md.received?field(F('Хүснэгтэд бүртгэгдсэн орсон төлбөр','Received, as recorded in the old sheet'), '<input class="input" id="drc" inputmode="numeric" value="'+esc(amt(md.received))+'">', true):'')+
       (md.id?'<div class="cost-box"><div class="fin-card-h"><h3>'+esc(F('Энэ ажлын зардал','Costs on this job'))+'</h3><b>'+esc(money(cost))+'</b></div>'+(costs.length?'<div class="mini-rows">'+costs.map(function(t){ return '<div class="mini static"><span><b>'+esc(t.note||fcatName(t.cat))+'</b><em>'+esc(t.date+' · '+fcatName(t.cat))+'</em></span><span class="amt">'+esc(money(t.amount))+'</span><button class="icon-btn sm" data-act="fcostx" data-id="'+esc(t.id)+'" aria-label="'+esc(F('Салгах','Unlink'))+'">'+ICON.x+'</button></div>'; }).join('')+'</div>':'<p class="muted s13">'+esc(F('Хөлсний ажилтан, камер түрээс, зам, хоол гэх мэт зардлыг энд холбоно.','Link freelancers, camera rental, travel, shoot meals and so on here.'))+'</p>')+
         '<select class="input" id="dcost"><option value="">'+esc(F('+ Зардал холбох','+ Link a cost'))+'</option>'+free.map(function(t){ return '<option value="'+esc(t.id)+'">'+esc(t.date+' · '+money(t.amount)+' · '+(t.note||fcatName(t.cat)).slice(0,48))+'</option>'; }).join('')+'</select></div>':'')+
@@ -293,7 +293,21 @@ function finModal(md){
   }
   return '';
 }
-function finClients(){ var o={}; FIN.data.fin_deals.forEach(function(d){ if(d.client) o[d.client]=1; }); FIN.data.fin_tx.forEach(function(t){ if(t.client) o[t.client]=1; }); S.projects.forEach(function(p){ if(p.client) o[p.client]=1; }); return Object.keys(o).sort(); }
+function finClients(){ var o={}; S.clients.forEach(function(c){ if(c.id!==OTHER && c.name) o[c.name]=1; }); FIN.data.fin_deals.forEach(function(d){ if(d.client) o[d.client]=1; }); FIN.data.fin_tx.forEach(function(t){ if(t.client) o[t.client]=1; }); S.projects.forEach(function(p){ if(p.client && !isPersonalP(p)) o[p.client]=1; }); return Object.keys(o).sort(); }
+// ---------- sales linked to studio clients ----------
+// A sale is linked to a client by clientId. Unlinked sales whose client name matches a studio client get linked;
+// linked sales follow the client's name when it is renamed. Runs when finance is open.
+function dealClientId(d){ if(d.project && project(d.project).clientId) return project(d.project).clientId; var c=findClientByName(d.client); return c&&c.id!==OTHER?c.id:''; }
+function clientDeals(c){ return FIN.data.fin_deals.filter(function(d){ return d.clientId===c.id || (!d.clientId && normName(d.client)===normName(c.name)); }); }
+function finLinkDeals(){
+  if(!FIN.unlocked || S.readonly) return;
+  FIN.data.fin_deals.forEach(function(d){
+    var ch=false;
+    if(!d.clientId){ var cid=dealClientId(d); if(cid){ d.clientId=cid; ch=true; } }
+    if(d.clientId){ var c=client(d.clientId); if(c.id && c.name && d.client!==c.name){ d.client=c.name; ch=true; } }
+    if(ch) fpersist('fin_deals', d);
+  });
+}
 function keepFin(){
   var md=S.modal, g=function(id){ var e=document.getElementById(id); return e?e.value:undefined; };
   if(md.kind==='ftx'){ md.amount=parseMoney(g('fa')); md.note=g('fn'); md.date=g('fd'); if(g('fcl')!=null) md.client=g('fcl'); if(g('frg')!=null) md.reg=g('frg'); if(g('fdl')!=null){ md.deal=g('fdl'); md.dealAuto=false; } }
@@ -327,7 +341,8 @@ function finAction(a,b,id){
   if(a==='fdealnew'){ openModal({kind:'fdeal', date:iso(TODAY)}); return true; }
   if(a==='fdeal'){ var d0=FIN.data.fin_deals.filter(function(x){return x.id===id;})[0]; openModal(Object.assign({kind:'fdeal'}, clone(d0), {id:d0.id})); return true; }
   if(a==='fdealsave'){ keepFin(); if(!(md.client||'').trim()){ $('#derr2').textContent=F('Харилцагчийн нэрийг бичнэ үү.','Write the client name.'); return true; } if(!(md.amount>0)){ $('#derr2').textContent=F('Гэрээний дүнгээ оруулна уу.','Enter the contract amount.'); return true; }
-    var dr={client:md.client.trim(), reg:(md.reg||'').trim(), title:(md.title||'').trim(), amount:md.amount, date:md.date||iso(TODAY), work:md.work||'', project:md.project||'', status:md.status||'active', final:(md.status==='changed'||md.status==='cancelled')?(+md.final||0):null, received:+md.received||0};
+    var dr={client:md.client.trim(), clientId:'', reg:(md.reg||'').trim(), title:(md.title||'').trim(), amount:md.amount, date:md.date||iso(TODAY), work:md.work||'', project:md.project||'', status:md.status||'active', final:(md.status==='changed'||md.status==='cancelled')?(+md.final||0):null, received:+md.received||0};
+    if(dr.project && project(dr.project).id && !isPersonalP(project(dr.project))){ dr.clientId=project(dr.project).clientId||''; if(dr.clientId) dr.client=client(dr.clientId).name; } else dr.clientId=dealClientId(dr);
     if(md.id){ var dx=FIN.data.fin_deals.filter(function(x){return x.id===md.id;})[0]; Object.assign(dx,dr); fpersist('fin_deals',dx); } else fadd('fin_deals', Object.assign({id:newId('d'), created:new Date().toISOString()}, dr));
     S.modal=null; render(); toast(F('Хадгаллаа','Saved')); return true; }
   if(a==='fdealdel'){ var gd=FIN.data.fin_deals.filter(function(x){return x.id===md.id;})[0]; fdel('fin_deals',md.id); S.modal=null; render(); toast(F('Борлуулалт устлаа','Sale deleted'), function(){ fadd('fin_deals',gd); }); return true; }

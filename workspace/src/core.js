@@ -198,7 +198,7 @@ var NOCLIENT={id:'', name:'?', color:'#8A8F99'};
 function person(id){ return S.people.filter(function(p){return p.id===id;})[0] || NOBODY; }
 function project(id){ return S.projects.filter(function(p){return p.id===id;})[0] || NOPROJ; }
 function task(id){ return S.tasks.filter(function(t){return t.id===id;})[0]; }
-function client(id){ return S.clients.filter(function(c){return c.id===id;})[0] || NOCLIENT; }
+function client(id){ var c=S.clients.filter(function(c){return c.id===id;})[0]; if(c) return c; if(id==='other') return {id:'other', name:L('Other'), personal:true, color:'#5B6575', virtual:true}; return NOCLIENT; }
 // A task belongs to one client, and optionally to one of that client's projects
 function taskClientId(t){ var p=t.project?project(t.project):null; return (p&&p.id&&p.clientId)||t.clientId||''; }
 function taskClient(t){ return client(taskClientId(t)); }
@@ -206,11 +206,56 @@ function taskClient(t){ return client(taskClientId(t)); }
 function taskProj(t){
   var p=t.project?project(t.project):NOPROJ; if(p.id) return p;
   var c=taskClient(t); if(!c.id) return NOPROJ;
-  return {id:'', clientId:c.id, client:c.name, name:'', color:c.color||NOPROJ.color, pm:c.pm, drive:c.drive, contact:c.contact};
+  return {id:'', clientId:c.id, client:c.name, name:'', color:c.color||NOPROJ.color, pm:c.personal?'':c.pm, drive:c.drive, contact:c.contact};
 }
-function clientProjects(cid){ return S.projects.filter(function(p){ return p.clientId===cid; }); }
-function clientTasks(cid){ return S.tasks.filter(function(t){ return taskClientId(t)===cid; }); }
-function looseTasks(cid){ return S.tasks.filter(function(t){ return !(t.project&&project(t.project).id) && t.clientId===cid; }); }
+function clientProjects(cid){ return S.projects.filter(function(p){ return p.clientId===cid && canSeeP(p); }); }
+function clientTasks(cid){ return VT().filter(function(t){ return taskClientId(t)===cid; }); }
+function looseTasks(cid){ return VT().filter(function(t){ return !(t.project&&project(t.project).id) && t.clientId===cid; }); }
+function pmIds(){ return S.people.filter(function(p){ return p.role==='pm'; }).map(function(p){ return p.id; }); }
+// A review with nobody to look at it: no PM on its project or client, or that PM has left the team
+function unassigned(t){ return !isPersonalT(t) && !person(taskProj(t).pm).id; }
+function normName(n){ return String(n||'').trim().toLowerCase().replace(/[.,'"«»]/g,'').replace(/\s+/g,' '); }
+// "Nomad Coffee" and "Nomad Coffee LLC": close enough to ask before adding a second one
+function similarClient(name, exceptId){ var n=normName(name); if(n.length<3) return null; return S.clients.filter(function(c){ if(c.id===exceptId||c.id===OTHER) return false; var m=normName(c.name); return m!==n && m.length>=3 && (m.indexOf(n)===0 || n.indexOf(m)===0); })[0]||null; }
+function canEditProj(p){ return !S.readonly && !!p && !!p.id && (isPersonalP(p) ? (p.owner===S.me||p.pm===S.me) : isPM()); }
+// ================= Personal work: the "Other" client =================
+// Designers and videographers (anyone, in fact) can keep their own tasks and projects under one shared client, "Other".
+// No PM, no review: the owner starts it and marks it done. Only the owner sees their personal work in the app.
+var OTHER='other';
+function isPersonalT(t){ return !!t && taskClientId(t)===OTHER; }
+function isPersonalP(p){ return !!p && p.clientId===OTHER; }
+function canSeeT(t){ return !isPersonalT(t) || t.who===S.me || t.by===S.me; }
+function canSeeP(p){ return !isPersonalP(p) || p.owner===S.me || p.pm===S.me; }
+function VT(){ return S.tasks.filter(canSeeT); }
+function VP(){ return S.projects.filter(canSeeP); }
+function ensureOther(){ var c=client(OTHER); if(c.id) return c; return add('clients',{id:OTHER, name:'Other', personal:true, color:'#5B6575', created:iso(TODAY)}); }
+// The Other client's name follows the language on screen (in memory only)
+function syncOtherName(){ var nm=L('Other'), c=S.clients.filter(function(x){ return x.id===OTHER; })[0]; if(c) c.name=nm; S.projects.forEach(function(p){ if(p.clientId===OTHER) p.client=nm; }); }
+
+// ================= Who really did it: Tulgaa inside someone else's account =================
+function actingAs(){ return (typeof adminOn==='function' && adminOn() && S.admin!==S.me) ? S.admin : ''; }
+function stampAs(o){ var a=actingAs(); if(a) o.as=a; return o; }
+function asNote(o){ return o && o.as && o.as!==o.by ? ' · '+L('by {name}',{name:person(o.as).name}) : ''; }
+
+// ================= Saving only what changed =================
+// Hosted: send just the changed fields, or add one item to a list, so two people saving the same task at once
+// don't wipe out each other's work. Elsewhere (demo, Claude page) it saves the whole record as before.
+function saveFields(col, obj, keys){
+  if(S.mode!=='live' || !DB || !S.hosted){ persist(col, obj); return; }
+  var data={}; keys.forEach(function(k){ data[k]=obj[k]===undefined?null:obj[k]; });
+  var path=col+'/'+obj.id;
+  chains[path]=(chains[path]||Promise.resolve()).then(function(){ return DB.doc(path).merge(data, body(obj)); }).catch(saveFailed);
+}
+function pushItem(col, obj, keyPath, item){
+  if(S.mode!=='live' || !DB || !S.hosted){ persist(col, obj); return; }
+  var path=col+'/'+obj.id;
+  chains[path]=(chains[path]||Promise.resolve()).then(function(){ return DB.doc(path).push(keyPath, item, body(obj)); }).catch(saveFailed);
+}
+function setPath(col, obj, keyPath, value){
+  if(S.mode!=='live' || !DB || !S.hosted){ persist(col, obj); return; }
+  var path=col+'/'+obj.id;
+  chains[path]=(chains[path]||Promise.resolve()).then(function(){ return DB.doc(path).setPath(keyPath, value, body(obj)); }).catch(saveFailed);
+}
 function clientLabel(p){ return p.client+(p.name?': '+p.name:''); }
 // Keep the rule: a task in a project always has that project's client
 function setTaskProject(t, pid){ var p=pid?project(pid):NOPROJ; t.project=p.id||''; if(p.id&&p.clientId) t.clientId=p.clientId; }
@@ -224,16 +269,17 @@ function setProjectClient(p, cid){
   return back;
 }
 // A renamed client: its projects keep a copy of the name for Telegram messages and exports
-function renameClient(c, name){ c.name=name; persist('clients',c); clientProjects(c.id).forEach(function(p){ if(p.client!==name){ p.client=name; persist('projects',p); } }); }
-function clientOpts(sel, withNone){ return (withNone?'<option value="">'+esc(L('Choose a client'))+'</option>':'')+S.clients.filter(function(c){ return !c.archived||c.id===sel; }).slice().sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); }).map(function(c){ return '<option value="'+esc(c.id)+'"'+(c.id===sel?' selected':'')+'>'+esc(c.name)+'</option>'; }).join(''); }
-function projOpts(cid, sel){ return '<option value=""'+(sel?'':' selected')+'>'+esc(L('No project'))+'</option>'+S.projects.filter(function(p){ return p.clientId===cid && (!p.archived||p.id===sel); }).map(function(p){ return '<option value="'+esc(p.id)+'"'+(p.id===sel?' selected':'')+'>'+esc(p.name||p.client)+'</option>'; }).join(''); }
+function renameClient(c, name){ c.name=name; persist('clients',c); S.projects.filter(function(p){ return p.clientId===c.id; }).forEach(function(p){ if(p.client!==name){ p.client=name; persist('projects',p); } }); if(typeof finLinkDeals==='function') finLinkDeals(); }
+function clientOpts(sel, withNone, opts){ opts=opts||{}; return (withNone?'<option value="">'+esc(L('Choose a client'))+'</option>':'')+S.clients.filter(function(c){ return (!c.archived||c.id===sel) && c.id!==OTHER; }).slice().sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); }).map(function(c){ return '<option value="'+esc(c.id)+'"'+(c.id===sel?' selected':'')+'>'+esc(c.name)+'</option>'; }).join('')+(opts.add?'<option value="+"'+(sel==='+'?' selected':'')+'>'+esc(L('+ New client'))+'</option>':'')+(opts.other===false?'':'<option value="other"'+(sel===OTHER?' selected':'')+'>'+esc(L('Other (personal)'))+'</option>'); }
+function projOpts(cid, sel, addNew){ return '<option value=""'+(sel?'':' selected')+'>'+esc(L('No project'))+'</option>'+VP().filter(function(p){ return p.clientId===cid && (!p.archived||p.id===sel); }).map(function(p){ return '<option value="'+esc(p.id)+'"'+(p.id===sel?' selected':'')+'>'+esc(p.name||p.client)+'</option>'; }).join('')+(addNew?'<option value="+"'+(sel==='+'?' selected':'')+'>'+esc(L('+ New personal project'))+'</option>':''); }
 // Where a new task starts: the client or project on screen, or the first project this PM runs
 function taskDefaults(extra){
   var pid=(S.view==='project'?S.project:null)||(S.view==='review'&&task(S.task)?task(S.task).project:null), cid=null;
   if(S.view==='client') cid=S.client;
   if(S.view==='review'&&task(S.task)) cid=taskClientId(task(S.task));
-  if(!pid && !cid){ var fp=S.projects.filter(function(p){return p.pm===S.me&&!p.archived;})[0]||S.projects.filter(function(p){return !p.archived;})[0]; if(fp){ pid=fp.id; } }
+  if(!pid && !cid && isPM()){ var fp=S.projects.filter(function(p){return p.pm===S.me&&!p.archived&&!isPersonalP(p);})[0]||S.projects.filter(function(p){return !p.archived&&!isPersonalP(p);})[0]; if(fp){ pid=fp.id; } }
   if(pid && !cid) cid=project(pid).clientId;
+  if(!pid && !cid && !isPM()) cid=OTHER;
   if(!cid && S.clients.length===1) cid=S.clients[0].id;
   return Object.assign({kind:'task', project:pid||'', clientId:cid||'', due:iso(d(nextFriday()))}, extra||{});
 }
@@ -251,13 +297,13 @@ function chip(st){ return '<span class="chip '+TONE[st]+'"><span class="dot"></s
 function last(t){ return t.versions&&t.versions.length ? t.versions[t.versions.length-1] : null; }
 function changesAsked(t){ var v=last(t); return t.status==='doing' && !!v && v.decision==='changes'; }
 function projStatus(pid){
-  var ts=S.tasks.filter(function(t){return t.project===pid;});
+  var ts=VT().filter(function(t){return t.project===pid;});
   if(!ts.length || ts.every(function(t){return t.status==='todo';})) return 'todo';
   if(ts.every(function(t){return t.status==='done';})) return 'done';
   if(ts.some(function(t){return t.status==='review';})) return 'review';
   return 'doing';
 }
-function active(pid){ return S.tasks.filter(function(t){return t.who===pid && t.status!=='done';}).length; }
+function active(pid){ return S.tasks.filter(function(t){return t.who===pid && t.status!=='done' && !isPersonalT(t);}).length; }
 function seenBy(a,pid){ return !!(a.seen && a.seen[pid]); }
 
 // ================= Drive links =================

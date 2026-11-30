@@ -16,6 +16,10 @@ async function get(col: string, id: string): Promise<Doc | null> {
   return (data?.data as Doc) ?? null;
 }
 async function nameOf(id: string) { return (await get("people", id))?.name ?? "?"; }
+async function allPms(): Promise<string[]> {
+  const { data } = await sb.from("docs").select("id,data").eq("col", "people");
+  return (data ?? []).filter((p: Doc) => p.data?.role === "pm").map((p: Doc) => p.id as string);
+}
 
 async function post(chat: string | number, text: string, taskId?: string) {
   if (!TOKEN || !chat) return;
@@ -46,23 +50,30 @@ Deno.serve(async (req) => {
       // A task sits under a project, or straight under a client; the PM comes from the project, else the client
       const proj: Doc = (t.project ? await get("projects", t.project) : null) ?? {};
       const cl: Doc = ((proj.clientId ?? t.clientId) ? await get("clients", proj.clientId ?? t.clientId) : null) ?? {};
-      const pm = proj.pm || cl.pm;
+      // Personal work ("Other" client) is the owner's own business: no messages at all
+      if ((proj.clientId ?? t.clientId) === "other") return new Response("ok");
+      const pm = proj.pm || cl.pm || "";
+      // Nobody set as PM: every PM hears about it, so the work does not sit unseen
+      const pms: string[] = pm ? [pm] : await allPms();
+      const toPms = async (text: string) => { for (const id of pms) await send(id, text, r.id); };
+      // Tulgaa acting inside someone else's account: say who really did it
+      const who = async (id: string, as?: string) => as && as !== id ? `${await nameOf(id)} (${await nameOf(as)})` : await nameOf(id);
       const head = `<b>${esc(t.title)}</b>\n${esc(cl.name ?? proj.client ?? "")}`;
 
       // New task, or task given to someone else
       if ((type === "INSERT" || (ot && ot.who !== t.who)) && t.who && t.who !== t.by) {
-        await send(t.who, `Шинэ ажил ирлээ\n${head}\nХугацаа: ${esc(t.due)}\nӨгсөн: ${esc(await nameOf(t.by))}`, r.id);
+        await send(t.who, `Шинэ ажил ирлээ\n${head}\nХугацаа: ${esc(t.due)}\nӨгсөн: ${esc(await who(t.by, type === "INSERT" ? t.as : undefined))}`, r.id);
         await group(`${esc(await nameOf(t.by))} → ${esc(await nameOf(t.who))}: шинэ ажил\n${head}\nХугацаа: ${esc(t.due)}`, r.id);
       }
       // Work sent for review: tell the project's PM
-      if (ot && ot.status !== "review" && t.status === "review" && pm) {
-        await send(pm, `${esc(await nameOf(t.who))} ажлаа хянуулахаар илгээлээ\n${head}`, r.id);
+      if (ot && ot.status !== "review" && t.status === "review") {
+        await toPms(`${esc(await nameOf(t.who))} ажлаа хянуулахаар илгээлээ${pm ? "" : " (PM тохируулаагүй)"}\n${head}`);
       }
       if (ot && ot.status !== "review" && t.status === "review") await group(`${esc(await nameOf(t.who))} хянуулахаар илгээлээ\n${head}`, r.id);
       // PM decided: approved or sent back
       const v = t.versions?.[t.versions.length - 1], ov = ot?.versions?.[ot.versions.length - 1];
       if (ot && v?.decision && (!ov || ov.decision !== v.decision || (ot.versions?.length ?? 0) !== t.versions.length)) {
-        if (v.decision === "changes") await send(t.who, `${esc(await nameOf(pm))} засвар хүссэн (${v.comments?.length ?? 0} тэмдэглэл)\n${head}`, r.id);
+        if (v.decision === "changes") await send(t.who, `${esc(await who(v.decidedBy || pm, v.decidedAs))} засвар хүссэн (${v.comments?.length ?? 0} тэмдэглэл)\n${head}`, r.id);
         if (v.decision === "approved") await send(t.who, `Батлагдлаа\n${head}`, r.id);
         if (v.decision === "approved") await group(`Батлагдлаа: ${esc(await nameOf(t.who))}\n${head}`, r.id);
       }
@@ -70,8 +81,9 @@ Deno.serve(async (req) => {
       const th = t.thread ?? [], oth = ot?.thread ?? [];
       if (th.length > oth.length) {
         const m = th[th.length - 1];
-        const to = m.by === t.who ? pm : t.who;
-        if (to && to !== m.by) await send(to, `${esc(await nameOf(m.by))} асууж байна\n${head}\n\n«${esc(m.text)}»`, r.id);
+        const text = `${esc(await who(m.by, m.as))} асууж байна\n${head}\n\n«${esc(m.text)}»`;
+        if (m.by === t.who) { for (const id of pms) if (id !== m.by) await send(id, text, r.id); }
+        else if (t.who && t.who !== m.by) await send(t.who, text, r.id);
       }
     }
 

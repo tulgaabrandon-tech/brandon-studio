@@ -44,6 +44,15 @@ Feedback without Drive: images upload straight to the private Storage bucket `wo
 - **Super admin:** `people.tulgaa.admin = true`. After Tulgaa comes in with their PIN, that browser tab opens anyone's account without a PIN until Tulgaa presses Lock; a blue bar shows whose account is open. Only the admin can reset the admin's PIN; nobody can remove the admin from the app. PINs are checked in the browser (one shared studio login), so this keeps honest people in their own accounts; it is not a security wall.
 - **Reset:** `supabase/reset.sql` empties all work and PINs, keeps the team, Telegram links and Finance. Storage images are removed by hand (Storage > work).
 
+## Improvements after the scenario review (30 Nov, later still)
+- **Personal work:** client id `other` ("Other" / "Бусад", created on first use, `personal:true`). Anyone can add personal tasks and personal projects (`owner`) there; crew get "Personal task" and "My personal work" on their home. No PM, no review: Start, then Mark done. Only the owner sees them (`VT()`, `VP()`, `canSeeT`, `canSeeP` in `core.js`); they are left out of workload counts, dashboards, search and Telegram. The data still sits in the shared table, so this is privacy in the app, not a security wall.
+- **No orphan reviews:** PM is required on every client. Reviews with no PM show to every PM under "Needs a PM", and Telegram tells every PM.
+- **Super admin:** Team settings has "Temporary PIN" (Tulgaa only); the person picks their own PIN the first time they use it (`pinTemp`). Approvals, comments, messages, new tasks and announcements made by Tulgaa inside someone else's account carry `as:"tulgaa"` (`decidedAs` on decisions), shown as "by Tulgaa" and in Telegram.
+- **Device memory:** a device opens straight into its last person for 12 hours (`bo.meAt`), then asks for the PIN.
+- **Forms:** PMs can add a new client from the task form. Similar client names ask before adding. Deleting a project keeps its tasks under the client. Archiving a client archives its projects (and restoring brings back the ones it archived, `archivedWith`).
+- **Saving only what changed:** `supabase/merge.sql` adds `doc_merge`, `doc_push`, `doc_set`. The app calls them through `saveFields`, `pushItem`, `setPath` and falls back to whole-record saves if they are missing. **Run merge.sql once.**
+- **Finance:** sales carry `clientId` (from the linked project, or a matching client name; linked automatically when finance opens; renames follow). Client pages show contract, received and owed to people with finance access once finance is open.
+
 ## Rules that keep coming up
 - Never use em dashes anywhere (code comments, UI copy, docs, commits). `build.py` asserts this.
 - Never put secrets in chat or in the repo: bot token, studio password, finance code, database password, service_role or secret keys. The user pastes those into Supabase directly.

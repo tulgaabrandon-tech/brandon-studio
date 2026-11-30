@@ -3,7 +3,7 @@ var CFG = window.BO_CONFIG || {};
 function deepMerge(a,b){ Object.keys(b).forEach(function(k){ var v=b[k]; if(v&&typeof v==='object'&&!Array.isArray(v)&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k])) deepMerge(a[k],v); else a[k]=v; }); return a; }
 function supaDB(sb, table){
   table=table||'docs';
-  var cache={}, listeners={};
+  var cache={}, listeners={}, noRpc=false;
   function snap(col){ var m=cache[col]||{}; return {docs:Object.keys(m).map(function(id){ var v=m[id]; return {id:id, exists:true, data:function(){ return v; }, metadata:{fromCache:false}}; }), metadata:{fromCache:false, hasPendingWrites:false}}; }
   function emit(col){ (listeners[col]||[]).forEach(function(l){ l(snap(col)); }); }
   function chk(r){ if(r && r.error){ var e=r.error; throw {code:(e.code==='42501'||/permission|policy/i.test(e.message||''))?'invalid_argument':'unavailable', message:e.message}; } return r; }
@@ -20,17 +20,33 @@ function supaDB(sb, table){
     collection:function(col){ return { onSnapshot:function(cb, err){ (listeners[col]=listeners[col]||[]).push(cb); load(col).catch(function(e){ if(err) err(e); }); return function(){}; } }; },
     doc:function(path){
       var p=split(path), col=p[0], id=p[1];
+      function whole(full){ (cache[col]=cache[col]||{})[id]=full; return sb.from(table).upsert(row(col,id,full)).then(chk); }
+      function rpc(fn, args, full){
+        if(table!=='docs' || noRpc) return whole(full);
+        (cache[col]=cache[col]||{})[id]=full;
+        return sb.rpc(fn, args).then(function(r){
+          if(r && r.error && (r.error.code==='PGRST202' || r.error.code==='42883' || /function|schema cache/i.test(r.error.message||''))){ noRpc=true; return whole(full); }
+          // the row may not exist yet (first save of a new record): write it whole
+          if(r && !r.error && r.data===false) return whole(full);
+          return chk(r);
+        });
+      }
       return {
         get:function(){ return sb.from(table).select('data').eq('col',col).eq('id',id).maybeSingle().then(function(r){ chk(r); var v=r.data&&r.data.data; return {exists:!!v, data:function(){ return v; }}; }); },
         set:function(data){ (cache[col]=cache[col]||{})[id]=data; return sb.from(table).upsert(row(col,id,data)).then(chk); },
         update:function(data){ var cur=clone((cache[col]||{})[id]||{}); deepMerge(cur,data); (cache[col]=cache[col]||{})[id]=cur; return sb.from(table).upsert(row(col,id,cur)).then(chk); },
         delete:function(){ if(cache[col]) delete cache[col][id]; return sb.from(table).delete().eq('col',col).eq('id',id).then(chk); },
+        // Field-level writes through the doc_merge / doc_push / doc_set SQL functions (supabase/merge.sql).
+        // If those functions are not installed yet, fall back to saving the whole record, as before.
+        merge:function(data, full){ return rpc('doc_merge', {p_col:col, p_id:id, p_patch:data}, full); },
+        push:function(keyPath, item, full){ return rpc('doc_push', {p_col:col, p_id:id, p_path:keyPath.map(String), p_item:item}, full); },
+        setPath:function(keyPath, value, full){ return rpc('doc_set', {p_col:col, p_id:id, p_path:keyPath.map(String), p_value:value}, full); },
         acquire:function(){ return sb.from(table).insert(row('locks', col+':'+id, {at:new Date().toISOString()})).then(function(r){ return {acquired:!r.error}; }); }
       };
     }
   };
 }
-var SB=null;
+var SB=null, REMEMBER_MS=12*3600*1000;
 function bootHosted(){
   SB=window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, {auth:{persistSession:true, autoRefreshToken:true}});
   S.hosted=true;
@@ -40,7 +56,8 @@ function bootHosted(){
 }
 function startHosted(){
   DB=supaDB(SB); S.uid='studio';
-  try{ var rm=localStorage.getItem('bo.me'); if(rm) S.remember=rm; }catch(e){}
+  // a device remembers its last person for 12 hours; after that, the PIN again
+  try{ var rm=localStorage.getItem('bo.me'), at=+localStorage.getItem('bo.meAt')||0; if(rm && Date.now()-at<REMEMBER_MS) S.remember=rm; else { localStorage.removeItem('bo.me'); localStorage.removeItem('bo.meAt'); } }catch(e){}
   try{ var ad=sessionStorage.getItem('bo.admin'); if(ad) S.admin=ad; }catch(e){}
   startLive();
 }
@@ -62,7 +79,7 @@ function enterAs(pid){
   if(person(pid).admin) setAdmin(pid);
   S.me=pid; S.trail=[]; S.allAnn=false; S.view=null; S.recurDone=false; S.layout={}; S.sel=[];
   // while the super admin is inside someone else's account, this device still remembers the admin
-  if(S.hosted){ try{ localStorage.setItem('bo.me', adminOn()&&S.admin!==pid?S.admin:pid); }catch(e){} }
+  if(S.hosted){ try{ var keepMe=adminOn()&&S.admin!==pid?S.admin:pid; if(localStorage.getItem('bo.me')!==keepMe) localStorage.setItem('bo.meAt', String(Date.now())); localStorage.setItem('bo.me', keepMe); }catch(e){} }
   S.modal=null; go(home()); setTimeout(openDeepLink,60);
 }
 // ================= Super admin =================
@@ -72,8 +89,8 @@ function setAdmin(pid){ S.admin=pid; try{ if(pid) sessionStorage.setItem('bo.adm
 function adminOn(){ return !!(S.admin && person(S.admin).admin); }
 function needsPin(pid){ return S.hosted && S.remember!==pid && !adminOn(); }
 function pinBody(md){
-  var p=person(md.id), create=!p.pinHash;
-  var title=create?(md.step2?L('Repeat your PIN'):L('Create your 4-digit PIN')):L('Enter your PIN');
+  var p=person(md.id), create=!p.pinHash||md.change;
+  var title=create?(md.step2?L('Repeat your PIN'):md.change?L('Now choose your own 4-digit PIN'):L('Create your 4-digit PIN')):L('Enter your PIN');
   return '<div style="display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center">'+av(p,true)+'<h2>'+esc(p.name)+'</h2><p class="muted" style="margin:-6px 0 0">'+esc(title)+'</p>'+
     '<input class="input pin-in" id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]*" aria-label="PIN" style="width:180px;text-align:center;font-size:28px;letter-spacing:.5em;font-weight:800">'+
     '<p class="err" id="pinerr" role="alert"></p>'+(create?'':'<p class="muted s13" style="margin:0">'+esc(L('Forgot it? Ask Tulgaa, Suvdaa or Reka to reset your PIN.'))+'</p>')+'</div><div class="m-a" style="justify-content:center"><button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button></div>';
@@ -82,12 +99,14 @@ function checkPin(val){
   var md=S.modal, p=person(md.id);
   if(!/^\d{4}$/.test(val)) return;
   pinHash(p.id,val).then(function(h){
-    if(!p.pinHash){
+    if(!p.pinHash || md.change){
       if(!md.step2){ md.first=h; md.step2=true; renderModal(); focusPin(); return; }
       if(h!==md.first){ md.step2=false; md.first=null; renderModal(); $('#pinerr').textContent=L('The two PINs did not match. Try again.'); focusPin(); return; }
-      p.pinHash=h; patch('people',p.id,{pinHash:h}); enterAs(p.id); toast(L('PIN saved. Use it next time you switch to {name}.',{name:p.name}));
+      p.pinHash=h; delete p.pinTemp; persist('people',p); enterAs(p.id); toast(L('PIN saved. Use it next time you switch to {name}.',{name:p.name}));
       return;
     }
+    // a temporary PIN from Tulgaa works once: then the person chooses their own
+    if(h===p.pinHash && p.pinTemp){ md.change=true; md.step2=false; md.first=null; renderModal(); focusPin(); return; }
     if(h===p.pinHash) enterAs(p.id);
     else { $('#pin').value=''; $('#pinerr').textContent=L('Wrong PIN. Try again.'); var m=document.querySelector('#modal .modal'); if(m){ m.classList.remove('shake'); void m.offsetWidth; m.classList.add('shake'); } }
   });
@@ -152,7 +171,7 @@ function runRecurring(){
 function exportCsv(){
   if(window.claude && !S.hosted){ toast(L('Could not download here. Open the hosted version to export.')); return; }
   var rows=[[L('Client'),L('Project'),L('Task'),L('Who'),L('Status'),L('Due'),L('Versions'),L('Last decision')]];
-  S.tasks.forEach(function(t){ var p=taskProj(t), v=last(t); rows.push([p.client,p.name,t.title,person(t.who).name,L(STATUS[t.status]),t.due,t.versions.length,v&&v.decision?L(v.decision==='approved'?'Approved':'Sent back with notes'):'']); });
+  VT().forEach(function(t){ var p=taskProj(t), v=last(t); rows.push([p.client,p.name,t.title,person(t.who).name,L(STATUS[t.status]),t.due,t.versions.length,v&&v.decision?L(v.decision==='approved'?'Approved':'Sent back with notes'):'']); });
   var csv='﻿'+rows.map(function(r){ return r.map(function(c){ c=String(c==null?'':c); return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c; }).join(','); }).join('\n');
   try{ var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download='brandon-studio-'+iso(TODAY)+'.csv'; document.body.appendChild(a); a.click(); a.remove(); toast(L('Spreadsheet downloaded')); }
   catch(e){ toast(L('Could not download here. Open the hosted version to export.')); }
