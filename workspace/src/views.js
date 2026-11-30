@@ -24,11 +24,13 @@ function greeting(){
 function today(){ return dowLong(TODAY)+' · '+md(TODAY); }
 
 // ================= Images =================
-function imgUrl(f){ var u=String(f&&f.url||''); return (/^https:\/\//i.test(u)||/^data:image\//i.test(u))?u:''; }
+function imgUrl(f){ if(f&&f.path) return signedUrl(f.path); var u=String(f&&f.url||''); return (/^https:\/\//i.test(u)||/^data:image\//i.test(u))?u:''; }
 function cover(t){
   var v=last(t); if(!v) return null;
-  var f=v.files.filter(function(f){return f.kind==='image'&&imgUrl(f);})[0];
+  var f=v.files.filter(function(f){return f.kind==='image'&&(f.path||imgUrl(f));})[0];
   if(f) return {src:imgUrl(f)};
+  var yt=v.files.filter(function(f){return f.kind==='youtube';})[0];
+  if(yt) return {src:ytThumb(yt.id), yt:true};
   var dr=v.files.filter(function(f){return f.kind==='drive';})[0];
   if(dr) return {src:'https://drive.google.com/thumbnail?id='+encodeURIComponent(dr.id)+'&sz=w1200', drive:true};
   return null;
@@ -36,6 +38,8 @@ function cover(t){
 function coverHtml(t, ph){
   var c=cover(t);
   if(!c) return ph||'<div class="ph">'+ICON.link+'</div>';
+  if(!c.src) return '<div class="ph">'+ICON.image+'</div>';
+  if(c.yt) return '<img src="'+esc(c.src)+'" alt="" loading="lazy" class="ytcov"><span class="ytplay">'+ICON.play+'</span>';
   return (c.drive?'<div class="ph">'+ICON.drive+'</div>':'')+'<img src="'+esc(c.src)+'" alt="" loading="lazy"'+(t.sample?' class="sample"':'')+(c.drive?' data-fallback':'')+'>';
 }
 
@@ -63,7 +67,7 @@ function render(){
   if(S.ready && isPM() && !S.recurDone){ S.recurDone=true; setTimeout(runRecurring,400); }
   if(S.lastView!==S.view+'|'+S.me){ S.enterUntil=Date.now()+650; S.lastView=S.view+'|'+S.me; }
   var entering = Date.now()<(S.enterUntil||0);
-  if(S.view==='review'){ document.body.classList.remove('framed'); morph(root,vReview()); renderModal(); renderPalette(); return; }
+  if(S.view==='review'){ document.body.classList.remove('framed'); morph(root,vReview()); mediaAfter(); renderModal(); renderPalette(); return; }
   var u=me(), pm=isPM(), h='';
   if(S.mode==='demo' && !window.BO_BRIDGE) h+='<div class="demo-bar">'+esc(L('Demo mode. Changes are not saved.'))+'</div>';
   if(S.readonly) h+='<div class="demo-bar warn">'+esc(L("You can view this, but you can't make changes. Ask Suvdaa or Reka for access."))+'</div>';
@@ -139,7 +143,7 @@ function vHome(){
       '<div class="focus-top"><span class="pdot" style="background:'+esc(p.color)+'"></span>'+esc(p.client)+'<span class="chip '+due.tone+'">'+esc(due.t)+'</span>'+(drive?'<a class="tp-link" href="'+esc(drive)+'" target="_blank" rel="noopener">'+ICON.folder+esc(L('Drive folder'))+'</a>':'')+'</div>'+
       '<h2 class="h2">'+esc(next.title)+'</h2>'+
       '<p class="state'+(ch?' red':'')+'">'+(ch||next.status==='doing'?'<span class="pulse"></span>':'')+esc(sentence(next))+'</p>'+
-      (ch?'<ol class="notes-l">'+v.comments.map(function(c,i){return '<li><span class="num">'+(i+1)+'</span><span>'+esc(c.text)+(c.t?' <span class="chip">'+esc(c.t)+'</span>':'')+'</span></li>';}).join('')+'</ol>':(next.brief?'<p class="brief">'+esc(next.brief)+'</p>':''))+
+      (ch?'<ol class="notes-l">'+v.comments.map(function(c,i){return '<li><span class="num">'+(i+1)+'</span><span>'+esc(c.text)+(c.t?' <span class="chip">'+esc(tLabel(c))+'</span>':'')+'</span></li>';}).join('')+'</ol>':(next.brief?'<p class="brief">'+esc(next.brief)+'</p>':''))+
       (next.shoot?'<div class="shoot">'+ICON.pin+' '+esc(next.shoot)+'</div>':'')+
       '<div class="focus-a">'+(S.readonly?'':'<button class="btn primary xl" data-act="'+vb.act+'" data-id="'+esc(next.id)+'">'+(vb.act==='start'?ICON.play:ICON.upload)+esc(vb.label)+'<kbd>↵</kbd></button>')+
         (v?'<button class="btn ghost xl" data-act="openreview" data-id="'+esc(next.id)+'">'+esc(ch?L('See notes on the image'):L('See last version'))+'</button>':'')+
@@ -206,6 +210,8 @@ function row(t){
 function stageFor(v, fi, f, can, cmp){
   var pins=v.comments.map(function(c,ci){ return (c.file||0)===fi&&c.x!=null?'<button class="pin'+(c.fixed?' fixed':'')+'" style="left:'+c.x+'%;top:'+c.y+'%;animation-delay:'+(ci*40)+'ms" data-act="focus" data-ci="'+ci+'" data-cmp="'+(cmp?1:0)+'" aria-label="'+(ci+1)+'">'+(ci+1)+'</button>':''; }).join('');
   var pend=(!cmp&&S.pending&&S.pending.file===fi)?'<span class="pin new" style="left:'+S.pending.x+'%;top:'+S.pending.y+'%">'+(v.comments.length+1)+'</span>':'';
+  if(f.kind==='youtube') return ytStage(v, fi, f, cmp);
+  if(f.kind==='image'&&f.path&&!imgUrl(f)) return '<div class="stage loading" data-stage="'+fi+'" style="aspect-ratio:'+(f.w||4)+'/'+(f.h||3)+'"><span>'+esc(L('Loading image'))+'</span></div>';
   if(f.kind==='image'&&imgUrl(f)) return '<div class="stage'+(can?' can':'')+'" data-stage="'+fi+'"><img src="'+esc(imgUrl(f))+'" alt="'+esc(f.name||'')+'" draggable="false"'+(S.curSample?' class="sample"':'')+'>'+pins+pend+'</div>';
   if(f.kind==='drive') return '<div class="stage frame'+(can&&S.marking?' can marking':'')+'" data-stage="'+fi+'"><iframe src="'+esc(f.preview)+'" title="'+esc(fileName(f))+'" allow="autoplay" loading="lazy"></iframe><div class="pinlayer"></div>'+pins+pend+'</div>'+
     '<div class="stage-a">'+(can?'<button class="btn'+(S.marking?' primary':'')+' sm" data-act="mark">'+ICON.pin+esc(L(S.marking?'Done marking':'Mark a spot'))+' <kbd>M</kbd></button>':'')+'<a class="btn sm" href="'+esc(safeUrl(f.url))+'" target="_blank" rel="noopener">'+ICON.ext+esc(L('Open in Drive'))+'</a></div>';
@@ -230,11 +236,12 @@ function vReview(){
   }
   h+='<div class="v-body"><div class="v-stage">'+v.files.map(function(f,fi){ return stageFor(v,fi,f,canComment,false); }).join('')+'</div><aside class="v-side"><div class="v-side-in">';
   if(v.note) h+='<div class="said">'+av(person(v.by))+'<p><b>'+esc(person(v.by).name)+'</b><br>'+esc(v.note)+'</p></div>';
-  if(canComment) h+='<p class="muted s13" style="margin:0">'+esc(L('Tap where something should change, then write what.'))+'</p>';
+  var hasYT=v.files.some(function(f){return f.kind==='youtube';}), hasImg=v.files.some(function(f){return f.kind==='image';});
+  if(canComment) h+='<p class="muted s13" style="margin:0">'+esc(hasYT&&hasImg?L('Tap where something should change on the image, or pause the video and write.'):hasYT?L('Pause where something should change, then write what.'):L('Tap where something should change, then write what.'))+'</p>';
   h+=notesList(v,false,canComment);
   if(canComment){
     var hasVideo=v.files.some(function(f){return f.kind==='drive';});
-    h+='<form data-form="comment" class="addnote"><label class="sr" for="ct">'+esc(L('Write a note'))+'</label><textarea class="input" id="ct" placeholder="'+esc(S.pending?L('What should change at pin {n}?',{n:v.comments.length+1}):L('Write a note'))+'"></textarea><div class="addnote-a">'+(hasVideo?'<input class="input sm" id="cts" placeholder="'+esc(L('Time in video, e.g. 0:12'))+'" style="width:170px;background:#17171A;border-color:rgba(255,255,255,.18);color:#F3F2EE">':'<span></span>')+'<button class="btn sm" type="submit">'+esc(L('Add note'))+'</button></div></form>';
+    h+='<form data-form="comment" class="addnote"><label class="sr" for="ct">'+esc(L('Write a note'))+'</label><textarea class="input" id="ct" placeholder="'+esc(S.pending?L('What should change at pin {n}?',{n:v.comments.length+1}):L('Write a note'))+'"></textarea><div class="addnote-a">'+(hasYT&&!S.pending?vnoteHtml():hasVideo?'<input class="input sm" id="cts" placeholder="'+esc(L('Time in video, e.g. 0:12'))+'" style="width:170px;background:#17171A;border-color:rgba(255,255,255,.18);color:#F3F2EE">':'<span></span>')+'<button class="btn sm" type="submit">'+esc(L('Add note'))+'</button></div></form>';
   }
   h+='</div><div class="v-foot">';
   if(canComment){
@@ -248,7 +255,9 @@ function vReview(){
 }
 function notesList(v, cmp, canEdit){
   if(!v.comments.length) return canEdit?'<div class="notes"></div>':'<p class="muted s13" style="margin:0">'+esc(L('No notes on this version.'))+'</p>';
-  return '<div class="notes">'+v.comments.map(function(c,ci){ return '<div class="nt'+(c.fixed?' is-fixed':'')+'" id="'+(cmp?'pc':'c')+ci+'"><span class="pin static'+(c.fixed?' fixed':'')+'">'+(ci+1)+'</span><p>'+esc(c.text)+(c.t?' <span class="chip">'+esc(c.t)+'</span>':'')+(c.fixed?' <span class="chip ok">'+ICON.check+esc(L('Fixed'))+'</span>':'')+'</p>'+(canEdit?'<button class="icon-btn sm" data-act="rmnote" data-ci="'+ci+'" aria-label="'+esc(L('Delete'))+'">'+ICON.x+'</button>':'')+'</div>'; }).join('')+'</div>';
+  var order=v.comments.map(function(c,ci){ return ci; }).sort(function(a,b){ var x=v.comments[a].t, y=v.comments[b].t, tx=typeof x==='number', ty=typeof y==='number'; return tx&&ty?x-y:tx?-1:ty?1:a-b; });
+  return '<div class="notes">'+order.map(function(ci){ var c=v.comments[ci], tn=typeof c.t==='number', vf=tn&&v.files[c.file||0]&&v.files[c.file||0].kind==='youtube', pk=(cmp?'c':'')+(c.file||0);
+    return '<div class="nt'+(c.fixed?' is-fixed':'')+'" id="'+(cmp?'pc':'c')+ci+'"'+(vf?' data-t="'+c.t+'" data-pk="'+pk+'"':'')+'><span class="pin static'+(c.fixed?' fixed':'')+'">'+(ci+1)+'</span><p>'+(vf?'<button class="tbtn" data-act="seek" data-pk="'+pk+'" data-t="'+c.t+'" aria-label="'+esc(L('Jump to {t}',{t:fmtT(c.t)}))+'">'+esc(fmtT(c.t))+'</button> ':'')+esc(c.text)+(c.t&&!vf?' <span class="chip">'+esc(tLabel(c))+'</span>':'')+(c.fixed?' <span class="chip ok">'+ICON.check+esc(L('Fixed'))+'</span>':'')+'</p>'+(canEdit?'<button class="icon-btn sm" data-act="rmnote" data-ci="'+ci+'" aria-label="'+esc(L('Delete'))+'">'+ICON.x+'</button>':'')+'</div>'; }).join('')+'</div>';
 }
 
 // ================= Manager =================

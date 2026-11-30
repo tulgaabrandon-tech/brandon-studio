@@ -74,3 +74,5 @@ insert into public.docs (col, id, data) values ('people','nomin','{"name":"Nomin
 -- Row level security above still decides who sees which rows.
 grant select, insert, update, delete on public.docs    to authenticated, service_role;
 grant select, insert, update, delete on public.finance to authenticated, service_role;
+
+-- Storage for work images: see storage.sql

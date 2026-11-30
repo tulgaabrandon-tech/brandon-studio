@@ -15,11 +15,10 @@ function renderModal(){
     var t=task(md.id), v=last(t), links=md.links||[''];
     body='<h2>'+esc(L('Send your work'))+'</h2><p class="muted s13" style="margin-top:-10px">'+esc(L('{title}. {name} reviews it.',{title:t.title,name:pmOf(t).name}))+'</p>'+
       (window.BO_BRIDGE && typeof demoFile==='function' ? field(L('File'), '<div class="demo-file"><img src="'+esc(demoFile(t).url)+'" alt=""><div><b>'+esc(demoFile(t).name)+'</b><span class="muted s13">'+esc(L('Sample file for the demo. In real work you paste your Drive link here.'))+'</span></div></div>') :
-      field(L('Drive link'), links.map(function(l,i){ var pl=parseLink(l); return '<div class="linkrow"><input class="input" data-link="'+i+'" placeholder="'+esc(L('Paste the Google Drive link'))+'" value="'+esc(l)+'" inputmode="url" autocomplete="off">'+(l?'<span class="chip '+(pl?(pl.kind==='drive'?'ok':''):'red')+'">'+(pl?(pl.kind==='drive'?ICON.check+esc(L('Drive file')):pl.kind==='folder'?esc(L('Drive folder')):esc(L('Link'))):'!')+'</span>':'')+(links.length>1?'<button class="icon-btn sm" data-act="rmlink" data-i="'+i+'" aria-label="'+esc(L('Remove'))+'">'+ICON.x+'</button>':'')+'</div>'; }).join('')+
-        '<p class="muted s13" style="margin:2px 0 0">'+esc(L('In Drive: Share, then Copy link. Set it so anyone at Brand On can view.'))+'</p><button class="lnk" data-act="addlink" style="align-self:flex-start">'+esc(L('+ Add another link'))+'</button>'))+
-      (changesAsked(t)?field(L('Did you fix these?'), '<div class="fixlist">'+v.comments.map(function(c,ci){ return '<label class="fixrow"><input type="checkbox" data-fix="'+ci+'"'+((md.fixes||{})[ci]?' checked':'')+'><span>'+esc(c.text)+'</span></label>'; }).join('')+'</div>'):'')+
+      submitMedia(md))+
+      (changesAsked(t)?field(L('Did you fix these?'), '<div class="fixlist">'+v.comments.map(function(c,ci){ return '<label class="fixrow"><input type="checkbox" data-fix="'+ci+'"'+((md.fixes||{})[ci]?' checked':'')+'><span>'+(c.t!=null&&c.t!==''?'<b>'+esc(tLabel(c))+'</b> ':'')+esc(c.text)+'</span></label>'; }).join('')+'</div>'):'')+
       field(L('Anything to say?'), '<input class="input" id="sn" placeholder="'+esc(L('e.g. Opened up the P, tested at small size'))+'" value="'+esc(md.note||'')+'">', true)+
-      '<p class="err" id="serr" role="alert"></p><div class="m-a"><button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" data-act="sendsub">'+esc(L('Send for review'))+'</button></div>';
+      '<p class="err" id="serr" role="alert"></p><div class="m-a"><button class="btn ghost" data-act="close"'+(md.busy?' disabled':'')+'>'+esc(L('Cancel'))+'</button><button class="btn primary xl" data-act="sendsub"'+(md.busy?' disabled aria-busy="true"':'')+'>'+esc(md.busy?L('Uploading {i} of {n}',{i:md.busy.i,n:md.busy.n}):L('Send for review'))+'</button></div>';
   }
   if(md.kind==='task'){
     var edit=!!md.id, cands=crew().slice().sort(function(a,b){ return (a.id===S.me?-1:b.id===S.me?1:0) || active(a.id)-active(b.id); });
@@ -77,7 +76,7 @@ function renderModal(){
       '<p class="err" id="derr" role="alert"></p><div class="m-a"><button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" data-act="savedeliver">'+ICON.check+esc(L('Mark as delivered'))+'</button></div>';
   }
   if(md.kind==='keys'){
-    var K=[['Ctrl/⌘ K','Search or jump to'],['1-5','Switch workspace'],['V','Select tool'],['N','New'],['↵','Open the selection'],['E','Edit the selection'],['Space','Open the work full size'],['↑ ↓','Move the selection'],['Shift / Ctrl + click','Select'],['Ctrl/⌘ A','Select all'],['Tab','Hide or show panels'],['[ ]','Previous or next period'],['Ctrl/⌘ Z','Undo'],['Esc','Clear the selection'],['?','Keyboard shortcuts'],['A · S · M','Approve, send back, mark (viewer)'],['← →','Versions'],['1-9','Pick a person']];
+    var K=[['Ctrl/⌘ K','Search or jump to'],['1-5','Switch workspace'],['V','Select tool'],['N','New'],['↵','Open the selection'],['E','Edit the selection'],['Space','Open the work full size'],['↑ ↓','Move the selection'],['Shift / Ctrl + click','Select'],['Ctrl/⌘ A','Select all'],['Tab','Hide or show panels'],['[ ]','Previous or next period'],['Ctrl/⌘ Z','Undo'],['Esc','Clear the selection'],['?','Keyboard shortcuts'],['A · S · M','Approve, send back, mark (viewer)'],['J · K · L','Back 5s, play or pause, forward 5s (video)'],['← →','Versions'],['1-9','Pick a person']];
     body='<h2>'+esc(L('Keyboard shortcuts'))+'</h2><div class="keys">'+K.map(function(k){ return '<div><span>'+esc(L(k[1]))+'</span><kbd>'+esc(k[0])+'</kbd></div>'; }).join('')+'</div><div class="m-a"><button class="btn" data-act="close">'+esc(L('Close'))+'</button></div>';
   }
   if(md.kind==='join'){
@@ -95,12 +94,12 @@ function keep(){
   var md=S.modal; if(!md) return;
   if(md.kind==='ftx'||md.kind==='fdeal'||md.kind==='fstaff'){ keepFin(); return; }
   var g=function(id){ var e=document.getElementById(id); return e?e.value:undefined; };
-  if(md.kind==='submit'){ md.links=Array.prototype.map.call(document.querySelectorAll('[data-link]'),function(e){return e.value;}); md.note=g('sn'); md.fixes={}; Array.prototype.forEach.call(document.querySelectorAll('[data-fix]'),function(e){ if(e.checked) md.fixes[e.dataset.fix]=true; }); }
+  if(md.kind==='submit'){ var yl=g('ytl'); if(yl!=null) md.yt=yl; if(md.other) md.links=Array.prototype.map.call(document.querySelectorAll('[data-link]'),function(e){return e.value;}); md.note=g('sn'); md.fixes={}; Array.prototype.forEach.call(document.querySelectorAll('[data-fix]'),function(e){ if(e.checked) md.fixes[e.dataset.fix]=true; }); }
   if(md.kind==='task'){ md.title=g('tt'); if(g('tp')!=null) md.project=g('tp'); if(g('tb')!=null) md.brief=g('tb'); if(g('tshootp')!=null) md.shoot=g('tshootp'); var sh=$('#tshoot'); if(sh) md.shootOn=sh.checked; }
   if(md.kind==='event'){ md.title=g('et'); md.time=g('eh'); md.place=g('ep'); }
   if(md.kind==='proj'){ md.client=g('pc'); md.name=g('pn'); md.drive=g('pd'); md.deadline=g('pdl'); md.contact=g('pct'); md.brief=g('pbr'); }
   if(md.kind==='keys'){
-    var K=[['Ctrl/⌘ K','Search or jump to'],['1-5','Switch workspace'],['V','Select tool'],['N','New'],['↵','Open the selection'],['E','Edit the selection'],['Space','Open the work full size'],['↑ ↓','Move the selection'],['Shift / Ctrl + click','Select'],['Ctrl/⌘ A','Select all'],['Tab','Hide or show panels'],['[ ]','Previous or next period'],['Ctrl/⌘ Z','Undo'],['Esc','Clear the selection'],['?','Keyboard shortcuts'],['A · S · M','Approve, send back, mark (viewer)'],['← →','Versions'],['1-9','Pick a person']];
+    var K=[['Ctrl/⌘ K','Search or jump to'],['1-5','Switch workspace'],['V','Select tool'],['N','New'],['↵','Open the selection'],['E','Edit the selection'],['Space','Open the work full size'],['↑ ↓','Move the selection'],['Shift / Ctrl + click','Select'],['Ctrl/⌘ A','Select all'],['Tab','Hide or show panels'],['[ ]','Previous or next period'],['Ctrl/⌘ Z','Undo'],['Esc','Clear the selection'],['?','Keyboard shortcuts'],['A · S · M','Approve, send back, mark (viewer)'],['J · K · L','Back 5s, play or pause, forward 5s (video)'],['← →','Versions'],['1-9','Pick a person']];
     body='<h2>'+esc(L('Keyboard shortcuts'))+'</h2><div class="keys">'+K.map(function(k){ return '<div><span>'+esc(L(k[1]))+'</span><kbd>'+esc(k[0])+'</kbd></div>'; }).join('')+'</div><div class="m-a"><button class="btn" data-act="close">'+esc(L('Close'))+'</button></div>';
   }
   if(md.kind==='join'){ md.name=g('jn'); }
@@ -156,18 +155,23 @@ document.addEventListener('click', function(e){
   if(a==='close'){ closeModal(); return; }
   // crew flow
   if(a==='start'){ var before=t.status; t.status='doing'; persist('tasks',t); render(); toast(L('Started. Send it when it is ready.'), function(){ t.status=before; persist('tasks',t); }); return; }
-  if(a==='submit'){ openModal({kind:'submit', id:id, links:['']}); return; }
+  if(a==='submit'){ openModal({kind:'submit', id:id, links:[], imgs:[], yt:''}); return; }
   if(a==='addlink'){ keep(); S.modal.links.push(''); renderModal(); var ls=document.querySelectorAll('[data-link]'); ls[ls.length-1].focus(); return; }
   if(a==='rmlink'){ keep(); S.modal.links.splice(+b.dataset.i,1); renderModal(); return; }
   if(a==='sendsub'){
-    keep(); var md=S.modal, tk=task(md.id), files=[], bad=false;
-    if(window.BO_BRIDGE && typeof demoFile==='function') files.push(demoFile(tk));
-    else md.links.forEach(function(l){ if(!l.trim()) return; var pl=parseLink(l); if(!pl){ bad=true; return; } files.push(pl); });
-    if(bad){ $('#serr').textContent=L("That doesn't look like a link."); return; }
-    if(!files.length){ $('#serr').textContent=L('Paste a link first.'); return; }
-    var lv=last(tk); if(changesAsked(tk) && lv) lv.comments.forEach(function(c,ci){ if(md.fixes&&md.fixes[ci]) c.fixed=true; });
-    tk.versions.push({files:files, note:(md.note||'').trim(), by:S.me, date:iso(TODAY), comments:[], decision:null}); tk.status='review';
-    persist('tasks',tk); S.modal=null; S.trail=[]; go(home()); toast(L('Sent. {name} reviews it next.',{name:pmOf(tk).name})); return;
+    keep(); var md=S.modal, tk=task(md.id); if(md.busy) return;
+    var finish=function(files){
+      var lv=last(tk); if(changesAsked(tk) && lv) lv.comments.forEach(function(c,ci){ if(md.fixes&&md.fixes[ci]) c.fixed=true; });
+      tk.versions.push({files:files, note:(md.note||'').trim(), by:S.me, date:iso(TODAY), comments:[], decision:null}); tk.status='review';
+      persist('tasks',tk); S.modal=null; S.trail=[]; go(home()); toast(L('Sent. {name} reviews it next.',{name:pmOf(tk).name}));
+    };
+    if(window.BO_BRIDGE && typeof demoFile==='function'){ finish([demoFile(tk)]); return; }
+    collectSubmit(md, function(i,n){ md.busy={i:i,n:n}; if(S.modal===md) renderModal(); }).then(function(files){ md.busy=null; if(S.modal===md) finish(files); }, function(x){
+      md.busy=null; if(S.modal!==md) return; renderModal();
+      if(x && x.e) console.error(x.e);
+      var er=$('#serr'); if(er) er.textContent=x&&x.msg?x.msg:L('Could not upload {name}. Try again.',{name:(x&&x.name)||''});
+    });
+    return;
   }
   // review
   if(a==='ver'){ S.ver=+b.dataset.i; S.pending=null; S.compare=false; render(); return; }
@@ -272,7 +276,7 @@ document.addEventListener('input', function(e){
     if(!ch){ ch=document.createElement('span'); row.insertBefore(ch, e.target.nextSibling); }
     if(!e.target.value){ ch.remove(); return; }
     ch.className='chip '+(pl?(pl.kind==='drive'?'ok':''):'red');
-    ch.innerHTML=pl?(pl.kind==='drive'?ICON.check+esc(L('Drive file')):pl.kind==='folder'?esc(L('Drive folder')):esc(L('Link'))):'!';
+    ch.innerHTML=pl?(pl.kind==='drive'?ICON.check+esc(L('Drive file')):pl.kind==='folder'?esc(L('Drive folder')):pl.kind==='youtube'?esc(L('YouTube video')):esc(L('Link'))):'!';
   }
 });
 document.addEventListener('error', function(e){ var el=e.target; if(el && el.hasAttribute && el.hasAttribute('data-fallback')) el.remove(); }, true);
@@ -291,7 +295,9 @@ document.addEventListener('submit', function(e){
     var txt=$('#ct').value.trim(); if(!txt){ $('#ct').focus(); return; }
     var tr=task(S.task), v=last(tr), c={by:S.me, text:txt}, ts=$('#cts');
     if(S.pending){ c.x=+S.pending.x.toFixed(2); c.y=+S.pending.y.toFixed(2); c.file=S.pending.file; }
-    if(ts && ts.value.trim()) c.t=ts.value.trim();
+    var vt=S.pending?null:vnoteTake();
+    if(vt){ c.t=vt.t; c.file=vt.file; }
+    else if(ts && ts.value.trim()) c.t=ts.value.trim();
     v.comments.push(c); S.pending=null; S.marking=false; persist('tasks',tr); render();
   }
 });

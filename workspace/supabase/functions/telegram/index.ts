@@ -8,10 +8,12 @@ const APP = (Deno.env.get("APP_URL") ?? "").replace(/\/$/, "");
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
 async function reply(chat: number, text: string) {
-  await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
+  if (!TOKEN) console.error("TELEGRAM_BOT_TOKEN is empty. Check the secret name in Edge Functions > Secrets.");
+  const r = await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
     method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ chat_id: chat, text, disable_web_page_preview: true }),
   });
+  if (!r.ok) console.error("Telegram sendMessage failed:", r.status, await r.text());
 }
 
 Deno.serve(async (req) => {
@@ -19,6 +21,12 @@ Deno.serve(async (req) => {
   const u = await req.json().catch(() => null);
   const m = u?.message;
   if (!m?.text || !m.chat?.id) return new Response("ok");
+
+  // In a group: only answer /id (to find the group's chat id). Stay quiet otherwise.
+  if (m.chat.type === "group" || m.chat.type === "supergroup") {
+    if (/^\/id(@\w+)?\b/.test(m.text)) await reply(m.chat.id, `Энэ группын ID: ${m.chat.id}\nҮүнийг Supabase-д TELEGRAM_GROUP_ID нэрээр хадгална уу.`);
+    return new Response("ok");
+  }
 
   const start = /^\/start\s+([\w-]+)/.exec(m.text);
   if (start) {

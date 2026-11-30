@@ -111,7 +111,7 @@ function morphNode(a,b){
     return;
   }
   if(tag==='TEXTAREA'){ if(!focused && a.value!==b.textContent) a.value=b.textContent; return; }
-  if(tag==='IFRAME') return;
+  if(tag==='IFRAME' || a.hasAttribute('data-keep')) return;
   morphKids(a,b);
   if(tag==='SELECT' && !focused){ var o=b.querySelector('option[selected]'); a.value=o?o.value:(a.options[0]?a.options[0].value:''); }
 }
@@ -197,6 +197,7 @@ function seenBy(a,pid){ return !!(a.seen && a.seen[pid]); }
 // ================= Drive links =================
 function parseLink(u){
   u=String(u||'').trim(); if(!/^https:\/\//i.test(u)) return null;
+  var y=ytId(u); if(y) return {kind:'youtube', id:y, url:'https://youtu.be/'+y, start:ytStart(u)||0};
   var m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{10,})/);
   if(m) return {kind:'drive', id:m[1], url:u, preview:'https://drive.google.com/file/d/'+m[1]+'/preview'};
   m=u.match(/docs\.google\.com\/(document|presentation|spreadsheets)\/d\/([\w-]{10,})/);
@@ -204,7 +205,7 @@ function parseLink(u){
   if(/drive\.google\.com\/drive\/(?:u\/\d\/)?folders\//.test(u)) return {kind:'folder', url:u};
   return {kind:'link', url:u};
 }
-function fileName(f){ return f.name || (f.kind==='drive'?L('Drive file'):f.kind==='folder'?L('Drive folder'):L('Link')); }
+function fileName(f){ return f.name || (f.kind==='youtube'?L('YouTube video'):f.kind==='drive'?L('Drive file'):f.kind==='folder'?L('Drive folder'):L('Link')); }
 
 // ================= Toast with undo =================
 function toast(m, undo){

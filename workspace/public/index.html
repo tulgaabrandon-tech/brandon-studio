@@ -1275,6 +1275,50 @@ select.input{padding-right:34px;background-position:calc(100% - 18px) 50%,calc(1
 .bo-simple ::-webkit-scrollbar{display:none}
 .bo-simple .ann-sec{display:none!important}
 
+/* ================= Media: image upload and YouTube review ================= */
+.dropz.sm{margin-top:0;flex-direction:row;justify-content:flex-start;text-align:left;gap:12px;padding:14px 16px;border-radius:12px;border-width:2px}
+.dropz.sm .i{width:20px;height:20px;flex:none}
+.dropz.sm .dz-t{display:flex;flex-direction:column;gap:2px}
+.dropz.sm b{font-size:14px}
+.dropz.sm.over{transform:none}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:8px}
+.thumb{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--gray-100,#f5f5f5);border:1px solid var(--gray-200,#e6e6e6)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .icon-btn{position:absolute;top:4px;right:4px;width:24px;height:24px;min-width:24px;border-radius:12px;background:rgba(0,0,0,.66);color:#fff;box-shadow:none}
+.thumb .icon-btn .i{width:14px;height:14px}
+
+.stage.loading{width:min(100%,900px);max-height:calc(100vh - 180px);background:#222;display:grid;place-items:center;line-height:normal}
+.stage.loading span{color:#B3B3B3;font-size:13px}
+
+.ytw{width:min(100%,1100px);display:flex;flex-direction:column;gap:10px}
+.stage.yt{width:100%;aspect-ratio:16/9;background:#000;line-height:normal}
+.stage.yt .yt-in,.stage.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.stage.yt.err::after{content:attr(data-err);position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#111;color:#F3F2EE;font-size:14px}
+.vt{display:flex;align-items:center;gap:12px}
+.vt-bar{position:relative;flex:1;height:32px;cursor:pointer}
+.vt-bar::before{content:'';position:absolute;left:0;right:0;top:15px;height:2px;border-radius:2px;background:rgba(255,255,255,.22)}
+.vt-play{position:absolute;top:6px;width:2px;height:20px;margin-left:-1px;border-radius:1px;background:#fff;pointer-events:none}
+.vt-m{position:absolute;top:5px;transform:translateX(-50%);min-width:22px;height:22px;padding:0 6px;border:0;border-radius:11px;background:#DA1F34;color:#fff;font:700 12px/22px var(--font,inherit);cursor:pointer;box-shadow:0 0 0 2px #1B1B1B}
+.vt-m:hover,.vt-m:focus-visible{outline:2px solid #4B9CF5;outline-offset:1px;z-index:2}
+.vt-m.fixed{background:#12805C}
+.vt-time{min-width:96px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums;color:#C8C8C8}
+
+.tbtn{display:inline-flex;align-items:center;height:22px;padding:0 8px;margin-right:2px;border:0;border-radius:7px;background:rgba(75,156,245,.18);color:#8CC1FF;font:700 12px/22px var(--font,inherit);font-variant-numeric:tabular-nums;cursor:pointer;vertical-align:1px}
+.tbtn:hover,.tbtn:focus-visible{background:rgba(75,156,245,.32);outline:none}
+.nt.now{border-color:#4B9CF5;background:#1C2633}
+.tchip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;border:1px solid rgba(255,255,255,.22);background:transparent;color:#F3F2EE;font:inherit;font-size:13px;cursor:pointer}
+.tchip .i{width:16px;height:16px}
+.tchip b{font-variant-numeric:tabular-nums}
+.tchip[aria-pressed="true"]{background:rgba(75,156,245,.18);border-color:#4B9CF5;color:#8CC1FF}
+.tchip:focus-visible{outline:2px solid #4B9CF5;outline-offset:2px}
+
+.ytcov{object-fit:cover}
+.ytplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:22px;background:rgba(0,0,0,.66);color:#fff;display:grid;place-items:center;pointer-events:none}
+.ytplay .i{width:20px;height:20px;fill:#fff;stroke:none}
+.dropz.sm .muted{font-weight:400}
+.v-stage > *{flex-shrink:0}
+.v-foot .row .btn{min-width:0;flex:1 1 0;padding-inline:14px;white-space:normal;line-height:1.15}
+
 </style>
 </head>
 <body>
@@ -1655,7 +1699,7 @@ function morphNode(a,b){
     return;
   }
   if(tag==='TEXTAREA'){ if(!focused && a.value!==b.textContent) a.value=b.textContent; return; }
-  if(tag==='IFRAME') return;
+  if(tag==='IFRAME' || a.hasAttribute('data-keep')) return;
   morphKids(a,b);
   if(tag==='SELECT' && !focused){ var o=b.querySelector('option[selected]'); a.value=o?o.value:(a.options[0]?a.options[0].value:''); }
 }
@@ -1741,6 +1785,7 @@ function seenBy(a,pid){ return !!(a.seen && a.seen[pid]); }
 // ================= Drive links =================
 function parseLink(u){
   u=String(u||'').trim(); if(!/^https:\/\//i.test(u)) return null;
+  var y=ytId(u); if(y) return {kind:'youtube', id:y, url:'https://youtu.be/'+y, start:ytStart(u)||0};
   var m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{10,})/);
   if(m) return {kind:'drive', id:m[1], url:u, preview:'https://drive.google.com/file/d/'+m[1]+'/preview'};
   m=u.match(/docs\.google\.com\/(document|presentation|spreadsheets)\/d\/([\w-]{10,})/);
@@ -1748,7 +1793,7 @@ function parseLink(u){
   if(/drive\.google\.com\/drive\/(?:u\/\d\/)?folders\//.test(u)) return {kind:'folder', url:u};
   return {kind:'link', url:u};
 }
-function fileName(f){ return f.name || (f.kind==='drive'?L('Drive file'):f.kind==='folder'?L('Drive folder'):L('Link')); }
+function fileName(f){ return f.name || (f.kind==='youtube'?L('YouTube video'):f.kind==='drive'?L('Drive file'):f.kind==='folder'?L('Drive folder'):L('Link')); }
 
 // ================= Toast with undo =================
 function toast(m, undo){
@@ -2791,7 +2836,7 @@ function ic(p){ return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+
 var LOGO='<svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true"><path d="M71.2 36.8 A30 30 0 1 1 28.8 36.8" fill="none" stroke="#DA1F34" stroke-width="17"/><path d="M37.3 30.8 A30 30 0 0 1 62.7 30.8" fill="none" stroke="#DA1F34" stroke-width="17"/></svg>';
 var ICON={
   cursor:ic('<path d="M5 3l14 7-6 2-2 6z"/>'), eye:ic('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'), wallet:ic('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12.5h2M3 10h18"/>'),
-  plus:ic('<path d="M12 5v14M5 12h14"/>'), play:ic('<path d="M8 5l11 7-11 7z"/>'),
+  plus:ic('<path d="M12 5v14M5 12h14"/>'), clock:ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'), image:ic('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'), play:ic('<path d="M8 5l11 7-11 7z"/>'),
   upload:ic('<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>'), check:ic('<path d="M20 6L9 17l-5-5"/>'),
   back:ic('<path d="M15 6l-6 6 6 6"/>'), down:ic('<path d="M6 9l6 6 6-6"/>'), x:ic('<path d="M6 6l12 12M18 6L6 18"/>'),
   ext:ic('<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v6H4V6h6"/>'),
@@ -2844,11 +2889,13 @@ function greeting(){
 function today(){ return dowLong(TODAY)+' · '+md(TODAY); }
 
 // ================= Images =================
-function imgUrl(f){ var u=String(f&&f.url||''); return (/^https:\/\//i.test(u)||/^data:image\//i.test(u))?u:''; }
+function imgUrl(f){ if(f&&f.path) return signedUrl(f.path); var u=String(f&&f.url||''); return (/^https:\/\//i.test(u)||/^data:image\//i.test(u))?u:''; }
 function cover(t){
   var v=last(t); if(!v) return null;
-  var f=v.files.filter(function(f){return f.kind==='image'&&imgUrl(f);})[0];
+  var f=v.files.filter(function(f){return f.kind==='image'&&(f.path||imgUrl(f));})[0];
   if(f) return {src:imgUrl(f)};
+  var yt=v.files.filter(function(f){return f.kind==='youtube';})[0];
+  if(yt) return {src:ytThumb(yt.id), yt:true};
   var dr=v.files.filter(function(f){return f.kind==='drive';})[0];
   if(dr) return {src:'https://drive.google.com/thumbnail?id='+encodeURIComponent(dr.id)+'&sz=w1200', drive:true};
   return null;
@@ -2856,6 +2903,8 @@ function cover(t){
 function coverHtml(t, ph){
   var c=cover(t);
   if(!c) return ph||'<div class="ph">'+ICON.link+'</div>';
+  if(!c.src) return '<div class="ph">'+ICON.image+'</div>';
+  if(c.yt) return '<img src="'+esc(c.src)+'" alt="" loading="lazy" class="ytcov"><span class="ytplay">'+ICON.play+'</span>';
   return (c.drive?'<div class="ph">'+ICON.drive+'</div>':'')+'<img src="'+esc(c.src)+'" alt="" loading="lazy"'+(t.sample?' class="sample"':'')+(c.drive?' data-fallback':'')+'>';
 }
 
@@ -2883,7 +2932,7 @@ function render(){
   if(S.ready && isPM() && !S.recurDone){ S.recurDone=true; setTimeout(runRecurring,400); }
   if(S.lastView!==S.view+'|'+S.me){ S.enterUntil=Date.now()+650; S.lastView=S.view+'|'+S.me; }
   var entering = Date.now()<(S.enterUntil||0);
-  if(S.view==='review'){ document.body.classList.remove('framed'); morph(root,vReview()); renderModal(); renderPalette(); return; }
+  if(S.view==='review'){ document.body.classList.remove('framed'); morph(root,vReview()); mediaAfter(); renderModal(); renderPalette(); return; }
   var u=me(), pm=isPM(), h='';
   if(S.mode==='demo' && !window.BO_BRIDGE) h+='<div class="demo-bar">'+esc(L('Demo mode. Changes are not saved.'))+'</div>';
   if(S.readonly) h+='<div class="demo-bar warn">'+esc(L("You can view this, but you can't make changes. Ask Suvdaa or Reka for access."))+'</div>';
@@ -2959,7 +3008,7 @@ function vHome(){
       '<div class="focus-top"><span class="pdot" style="background:'+esc(p.color)+'"></span>'+esc(p.client)+'<span class="chip '+due.tone+'">'+esc(due.t)+'</span>'+(drive?'<a class="tp-link" href="'+esc(drive)+'" target="_blank" rel="noopener">'+ICON.folder+esc(L('Drive folder'))+'</a>':'')+'</div>'+
       '<h2 class="h2">'+esc(next.title)+'</h2>'+
       '<p class="state'+(ch?' red':'')+'">'+(ch||next.status==='doing'?'<span class="pulse"></span>':'')+esc(sentence(next))+'</p>'+
-      (ch?'<ol class="notes-l">'+v.comments.map(function(c,i){return '<li><span class="num">'+(i+1)+'</span><span>'+esc(c.text)+(c.t?' <span class="chip">'+esc(c.t)+'</span>':'')+'</span></li>';}).join('')+'</ol>':(next.brief?'<p class="brief">'+esc(next.brief)+'</p>':''))+
+      (ch?'<ol class="notes-l">'+v.comments.map(function(c,i){return '<li><span class="num">'+(i+1)+'</span><span>'+esc(c.text)+(c.t?' <span class="chip">'+esc(tLabel(c))+'</span>':'')+'</span></li>';}).join('')+'</ol>':(next.brief?'<p class="brief">'+esc(next.brief)+'</p>':''))+
       (next.shoot?'<div class="shoot">'+ICON.pin+' '+esc(next.shoot)+'</div>':'')+
       '<div class="focus-a">'+(S.readonly?'':'<button class="btn primary xl" data-act="'+vb.act+'" data-id="'+esc(next.id)+'">'+(vb.act==='start'?ICON.play:ICON.upload)+esc(vb.label)+'<kbd>↵</kbd></button>')+
         (v?'<button class="btn ghost xl" data-act="openreview" data-id="'+esc(next.id)+'">'+esc(ch?L('See notes on the image'):L('See last version'))+'</button>':'')+
@@ -3026,6 +3075,8 @@ function row(t){
 function stageFor(v, fi, f, can, cmp){
   var pins=v.comments.map(function(c,ci){ return (c.file||0)===fi&&c.x!=null?'<button class="pin'+(c.fixed?' fixed':'')+'" style="left:'+c.x+'%;top:'+c.y+'%;animation-delay:'+(ci*40)+'ms" data-act="focus" data-ci="'+ci+'" data-cmp="'+(cmp?1:0)+'" aria-label="'+(ci+1)+'">'+(ci+1)+'</button>':''; }).join('');
   var pend=(!cmp&&S.pending&&S.pending.file===fi)?'<span class="pin new" style="left:'+S.pending.x+'%;top:'+S.pending.y+'%">'+(v.comments.length+1)+'</span>':'';
+  if(f.kind==='youtube') return ytStage(v, fi, f, cmp);
+  if(f.kind==='image'&&f.path&&!imgUrl(f)) return '<div class="stage loading" data-stage="'+fi+'" style="aspect-ratio:'+(f.w||4)+'/'+(f.h||3)+'"><span>'+esc(L('Loading image'))+'</span></div>';
   if(f.kind==='image'&&imgUrl(f)) return '<div class="stage'+(can?' can':'')+'" data-stage="'+fi+'"><img src="'+esc(imgUrl(f))+'" alt="'+esc(f.name||'')+'" draggable="false"'+(S.curSample?' class="sample"':'')+'>'+pins+pend+'</div>';
   if(f.kind==='drive') return '<div class="stage frame'+(can&&S.marking?' can marking':'')+'" data-stage="'+fi+'"><iframe src="'+esc(f.preview)+'" title="'+esc(fileName(f))+'" allow="autoplay" loading="lazy"></iframe><div class="pinlayer"></div>'+pins+pend+'</div>'+
     '<div class="stage-a">'+(can?'<button class="btn'+(S.marking?' primary':'')+' sm" data-act="mark">'+ICON.pin+esc(L(S.marking?'Done marking':'Mark a spot'))+' <kbd>M</kbd></button>':'')+'<a class="btn sm" href="'+esc(safeUrl(f.url))+'" target="_blank" rel="noopener">'+ICON.ext+esc(L('Open in Drive'))+'</a></div>';
@@ -3050,11 +3101,12 @@ function vReview(){
   }
   h+='<div class="v-body"><div class="v-stage">'+v.files.map(function(f,fi){ return stageFor(v,fi,f,canComment,false); }).join('')+'</div><aside class="v-side"><div class="v-side-in">';
   if(v.note) h+='<div class="said">'+av(person(v.by))+'<p><b>'+esc(person(v.by).name)+'</b><br>'+esc(v.note)+'</p></div>';
-  if(canComment) h+='<p class="muted s13" style="margin:0">'+esc(L('Tap where something should change, then write what.'))+'</p>';
+  var hasYT=v.files.some(function(f){return f.kind==='youtube';}), hasImg=v.files.some(function(f){return f.kind==='image';});
+  if(canComment) h+='<p class="muted s13" style="margin:0">'+esc(hasYT&&hasImg?L('Tap where something should change on the image, or pause the video and write.'):hasYT?L('Pause where something should change, then write what.'):L('Tap where something should change, then write what.'))+'</p>';
   h+=notesList(v,false,canComment);
   if(canComment){
     var hasVideo=v.files.some(function(f){return f.kind==='drive';});
-    h+='<form data-form="comment" class="addnote"><label class="sr" for="ct">'+esc(L('Write a note'))+'</label><textarea class="input" id="ct" placeholder="'+esc(S.pending?L('What should change at pin {n}?',{n:v.comments.length+1}):L('Write a note'))+'"></textarea><div class="addnote-a">'+(hasVideo?'<input class="input sm" id="cts" placeholder="'+esc(L('Time in video, e.g. 0:12'))+'" style="width:170px;background:#17171A;border-color:rgba(255,255,255,.18);color:#F3F2EE">':'<span></span>')+'<button class="btn sm" type="submit">'+esc(L('Add note'))+'</button></div></form>';
+    h+='<form data-form="comment" class="addnote"><label class="sr" for="ct">'+esc(L('Write a note'))+'</label><textarea class="input" id="ct" placeholder="'+esc(S.pending?L('What should change at pin {n}?',{n:v.comments.length+1}):L('Write a note'))+'"></textarea><div class="addnote-a">'+(hasYT&&!S.pending?vnoteHtml():hasVideo?'<input class="input sm" id="cts" placeholder="'+esc(L('Time in video, e.g. 0:12'))+'" style="width:170px;background:#17171A;border-color:rgba(255,255,255,.18);color:#F3F2EE">':'<span></span>')+'<button class="btn sm" type="submit">'+esc(L('Add note'))+'</button></div></form>';
   }
   h+='</div><div class="v-foot">';
   if(canComment){
@@ -3068,7 +3120,9 @@ function vReview(){
 }
 function notesList(v, cmp, canEdit){
   if(!v.comments.length) return canEdit?'<div class="notes"></div>':'<p class="muted s13" style="margin:0">'+esc(L('No notes on this version.'))+'</p>';
-  return '<div class="notes">'+v.comments.map(function(c,ci){ return '<div class="nt'+(c.fixed?' is-fixed':'')+'" id="'+(cmp?'pc':'c')+ci+'"><span class="pin static'+(c.fixed?' fixed':'')+'">'+(ci+1)+'</span><p>'+esc(c.text)+(c.t?' <span class="chip">'+esc(c.t)+'</span>':'')+(c.fixed?' <span class="chip ok">'+ICON.check+esc(L('Fixed'))+'</span>':'')+'</p>'+(canEdit?'<button class="icon-btn sm" data-act="rmnote" data-ci="'+ci+'" aria-label="'+esc(L('Delete'))+'">'+ICON.x+'</button>':'')+'</div>'; }).join('')+'</div>';
+  var order=v.comments.map(function(c,ci){ return ci; }).sort(function(a,b){ var x=v.comments[a].t, y=v.comments[b].t, tx=typeof x==='number', ty=typeof y==='number'; return tx&&ty?x-y:tx?-1:ty?1:a-b; });
+  return '<div class="notes">'+order.map(function(ci){ var c=v.comments[ci], tn=typeof c.t==='number', vf=tn&&v.files[c.file||0]&&v.files[c.file||0].kind==='youtube', pk=(cmp?'c':'')+(c.file||0);
+    return '<div class="nt'+(c.fixed?' is-fixed':'')+'" id="'+(cmp?'pc':'c')+ci+'"'+(vf?' data-t="'+c.t+'" data-pk="'+pk+'"':'')+'><span class="pin static'+(c.fixed?' fixed':'')+'">'+(ci+1)+'</span><p>'+(vf?'<button class="tbtn" data-act="seek" data-pk="'+pk+'" data-t="'+c.t+'" aria-label="'+esc(L('Jump to {t}',{t:fmtT(c.t)}))+'">'+esc(fmtT(c.t))+'</button> ':'')+esc(c.text)+(c.t&&!vf?' <span class="chip">'+esc(tLabel(c))+'</span>':'')+(c.fixed?' <span class="chip ok">'+ICON.check+esc(L('Fixed'))+'</span>':'')+'</p>'+(canEdit?'<button class="icon-btn sm" data-act="rmnote" data-ci="'+ci+'" aria-label="'+esc(L('Delete'))+'">'+ICON.x+'</button>':'')+'</div>'; }).join('')+'</div>';
 }
 
 // ================= Manager =================
@@ -3243,6 +3297,247 @@ function renderPalette(){
   var inp=$('#palq'); inp.value=val; inp.focus(); inp.setSelectionRange(val.length,val.length);
   var sel=el.querySelector('[aria-selected="true"]'); if(sel) sel.scrollIntoView({block:'nearest'});
 }
+
+// ================= Media: images straight from the computer, videos from YouTube =================
+// Images: hosted build uploads to the private Supabase Storage bucket "work" and shows them through
+// short-lived signed links. Other builds keep a shrunk copy inline.
+// Videos: a YouTube link plays inside the viewer. Notes on a video carry the second they were written at,
+// show as markers on a timeline under the player, and jump the player there when clicked.
+Object.assign(MN, {
+  'Images':'Зураг', 'Drop images here, paste, or choose':'Зургаа энд чирж оруулах, буулгах эсвэл сонгох',
+  'PNG, JPG or WebP. You can add several.':'PNG, JPG, WebP. Хэд хэдийг нэг дор оруулж болно.',
+  'YouTube link':'YouTube холбоос', 'Paste the YouTube link':'YouTube холбоосоо энд тавина уу',
+  'Upload the video to YouTube as Unlisted, then copy its link.':'Видеогоо YouTube-д Unlisted горимоор оруулаад холбоосыг нь хуулна.',
+  'YouTube video':'YouTube видео', 'Not a YouTube link':'YouTube холбоос биш',
+  '+ Other link (Drive, Figma)':'+ Өөр холбоос (Drive, Figma)', 'Other links':'Өөр холбоос',
+  'Paste a link':'Холбоосоо тавина уу',
+  'Add an image, a YouTube link or another link first.':'Эхлээд зураг, YouTube холбоос эсвэл өөр холбоос нэмнэ үү.',
+  'Uploading {i} of {n}':'Илгээж байна {i}/{n}', 'Could not upload {name}. Try again.':'{name} илгээгдсэнгүй. Дахин оролдоно уу.',
+  'Only images here. Send videos as a YouTube link.':'Энд зөвхөн зураг оруулна. Видеог YouTube холбоосоор илгээнэ.',
+  'At {t}':'{t}-д', 'Note without a time':'Цаггүй тэмдэглэл',
+  'Pause where something should change, then write what.':'Засах газар дээр нь зогсоогоод юуг өөрчлөхийг бичнэ үү.',
+  'Tap where something should change on the image, or pause the video and write.':'Зураг дээр засах газрыг дарах, эсвэл видеог зогсоогоод бичнэ үү.',
+  'Jump to {t}':'{t} руу очих', 'Open on YouTube':'YouTube-д нээх', 'Loading image':'Зураг ачаалж байна',
+  'This video does not play here. Check that it is Unlisted, not Private.':'Энэ видео энд тоглогдохгүй байна. Private биш Unlisted эсэхийг шалгана уу.',
+  'Back 5s, play or pause, forward 5s (video)':'5 сек буцах, тоглуулах/зогсоох, 5 сек урагшлах (видео)'
+});
+
+// ---------- YouTube links and time ----------
+function ytId(u){ var m=String(u||'').match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/|youtube-nocookie\.com\/embed\/)([\w-]{11})/); return m?m[1]:null; }
+function ytStart(u){ var m=String(u||'').match(/[?&#](?:t|start)=(?:(\d+)m)?(\d+)s?/); return m?(+(m[1]||0))*60+(+m[2]):0; }
+function fmtT(s){ s=Math.max(0,Math.floor(+s||0)); var h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return (h?h+':'+('0'+m).slice(-2):m)+':'+('0'+x).slice(-2); }
+function parseT(v){ v=String(v||'').trim(); if(/^\d+(\.\d+)?$/.test(v)) return +v; var m=v.match(/^(?:(\d+):)?(\d{1,2}):(\d{2})$/); return m?(+(m[1]||0))*3600+(+m[2])*60+(+m[3]):null; }
+function tLabel(c){ return typeof c.t==='number' ? fmtT(c.t) : (c.t||''); }
+function ytThumb(id){ return 'https://i.ytimg.com/vi/'+encodeURIComponent(id)+'/hqdefault.jpg'; }
+
+// ---------- Images: prepare, upload, show ----------
+var IMG_MAX_BYTES=12*1024*1024;
+function readImg(file){ return new Promise(function(ok,no){ var u=URL.createObjectURL(file), im=new Image(); im.onload=function(){ ok({im:im,u:u}); }; im.onerror=function(){ URL.revokeObjectURL(u); no(); }; im.src=u; }); }
+function shrink(im, max, q){
+  var s=Math.min(1,max/Math.max(im.naturalWidth||1,im.naturalHeight||1)), c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(im.naturalWidth*s)); c.height=Math.max(1,Math.round(im.naturalHeight*s));
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  var d=c.toDataURL('image/webp',q); if(d.indexOf('data:image/webp')!==0) d=c.toDataURL('image/jpeg',q);
+  return d;
+}
+function dataToBlob(d){ var p=d.split(','), mime=p[0].match(/:(.*?);/)[1], b=atob(p[1]), a=new Uint8Array(b.length); for(var i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return new Blob([a],{type:mime}); }
+function addImages(files){
+  var md=S.modal; if(!md || md.kind!=='submit' || md.busy) return;
+  keep(); md.imgs=md.imgs||[];
+  var all=Array.prototype.slice.call(files||[]), list=all.filter(function(f){ return /^image\//.test(f.type); });
+  if(all.length && !list.length){ var er=$('#serr'); if(er) er.textContent=L('Only images here. Send videos as a YouTube link.'); return; }
+  Promise.all(list.map(function(f){
+    return readImg(f).then(function(r){
+      var it={name:f.name||'image.png', w:r.im.naturalWidth, h:r.im.naturalHeight, prev:r.u};
+      if(S.hosted){
+        if(f.size>IMG_MAX_BYTES || Math.max(it.w,it.h)>6000){ it.blob=dataToBlob(shrink(r.im,4000,.92)); }
+        else it.blob=f;
+        it.type=it.blob.type||'image/png';
+      } else it.data=shrink(r.im,1400,.82);
+      return it;
+    }).catch(function(){ return null; });
+  })).then(function(arr){ arr.forEach(function(x){ if(x) md.imgs.push(x); }); if(S.modal===md) renderModal(); });
+}
+function dropImg(i){ var md=S.modal; if(!md||!md.imgs) return; keep(); var it=md.imgs.splice(i,1)[0]; if(it&&it.prev) URL.revokeObjectURL(it.prev); renderModal(); }
+function uploadImgs(md, progress){
+  var out=[], i=0, imgs=md.imgs||[];
+  function next(){
+    if(i>=imgs.length) return Promise.resolve(out);
+    var it=imgs[i++]; progress(i, imgs.length);
+    if(!S.hosted){ out.push({kind:'image', url:it.data, name:it.name, w:it.w, h:it.h}); return next(); }
+    var ext=((it.type.split('/')[1]||'png').replace('jpeg','jpg').replace('svg+xml','svg')).replace(/[^\w]/g,'');
+    var path='tasks/'+String(md.id).replace(/[^\w-]/g,'')+'/'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)+'.'+ext;
+    return SB.storage.from('work').upload(path, it.blob, {contentType:it.type, cacheControl:'31536000', upsert:false}).then(function(r){
+      if(r.error) throw {name:it.name, e:r.error};
+      out.push({kind:'image', path:path, name:it.name, w:it.w, h:it.h}); return next();
+    }, function(e){ throw {name:it.name, e:e}; });
+  }
+  return next();
+}
+// Signed links for private images: asked for in one batch, kept for six hours, refreshed before they run out.
+var SIGN={}, SIGNQ={}, SIGNFAIL={}, signT=null, SIGN_TTL=6*3600;
+function signedUrl(path){
+  var s=SIGN[path], now=Date.now();
+  if(s && s.exp>now+5*60000) return s.url;
+  if(!SB || (SIGNFAIL[path]||0)>now) return s?s.url:'';
+  SIGNQ[path]=1; if(!signT) signT=setTimeout(flushSign,0);
+  return s?s.url:'';
+}
+function flushSign(){
+  signT=null; var ps=Object.keys(SIGNQ); SIGNQ={}; if(!ps.length) return;
+  SB.storage.from('work').createSignedUrls(ps, SIGN_TTL).then(function(r){
+    var got={}; (r.data||[]).forEach(function(x){ if(x && x.signedUrl){ SIGN[x.path]={url:x.signedUrl, exp:Date.now()+SIGN_TTL*1000}; got[x.path]=1; } });
+    ps.forEach(function(p){ if(!got[p]) SIGNFAIL[p]=Date.now()+60000; });
+    render();
+  }, function(){ ps.forEach(function(p){ SIGNFAIL[p]=Date.now()+60000; }); });
+}
+
+// ---------- Submit form: images, YouTube, other links ----------
+function ytChip(v){ if(!v) return ''; var id=ytId(v); return '<span class="chip '+(id?'ok':'red')+'">'+(id?ICON.check+esc(L('YouTube video')):esc(L('Not a YouTube link')))+'</span>'; }
+function submitMedia(md){
+  var imgs=md.imgs||[], links=md.links||[];
+  var h=field(L('Images'), '<label class="dropz sm'+(md.over?' over':'')+'" data-imgdrop="1"><input type="file" id="imgin" multiple accept="image/*" class="sr">'+ICON.upload+'<span class="dz-t"><b>'+esc(L('Drop images here, paste, or choose'))+'</b><span class="muted s13">'+esc(L('PNG, JPG or WebP. You can add several.'))+'</span></span></label>'+
+    (imgs.length?'<div class="thumbs">'+imgs.map(function(it,i){ return '<div class="thumb" data-key="th'+i+'"><img src="'+esc(it.prev||it.data)+'" alt="'+esc(it.name)+'"><button class="icon-btn sm" data-act="rmimg" data-i="'+i+'" aria-label="'+esc(L('Remove'))+' '+esc(it.name)+'">'+ICON.x+'</button></div>'; }).join('')+'</div>':''));
+  h+=field(L('YouTube link'), '<div class="linkrow"><input class="input" id="ytl" placeholder="'+esc(L('Paste the YouTube link'))+'" value="'+esc(md.yt||'')+'" inputmode="url" autocomplete="off">'+ytChip(md.yt)+'</div><p class="muted s13" style="margin:2px 0 0">'+esc(L('Upload the video to YouTube as Unlisted, then copy its link.'))+'</p>');
+  if(md.other) h+=field(L('Other links'), links.map(function(l,i){ var pl=parseLink(l); return '<div class="linkrow"><input class="input" data-link="'+i+'" placeholder="'+esc(L('Paste a link'))+'" value="'+esc(l)+'" inputmode="url" autocomplete="off">'+(l?'<span class="chip '+(pl?(pl.kind==='drive'?'ok':''):'red')+'">'+(pl?(pl.kind==='drive'?ICON.check+esc(L('Drive file')):pl.kind==='folder'?esc(L('Drive folder')):pl.kind==='youtube'?esc(L('YouTube video')):esc(L('Link'))):'!')+'</span>':'')+(links.length>1?'<button class="icon-btn sm" data-act="rmlink" data-i="'+i+'" aria-label="'+esc(L('Remove'))+'">'+ICON.x+'</button>':'')+'</div>'; }).join('')+'<button class="lnk" data-act="addlink" style="align-self:flex-start">'+esc(L('+ Add another link'))+'</button>', true);
+  else h+='<button class="lnk" data-act="otherlinks" style="align-self:flex-start">'+esc(L('+ Other link (Drive, Figma)'))+'</button>';
+  return h;
+}
+// Everything the person attached, uploaded and ready to save as a version. Rejects with {msg} or {name,e}.
+function collectSubmit(md, progress){
+  var y=(md.yt||'').trim(), files=[], extra=[];
+  if(y){ var id=ytId(y); if(!id) return Promise.reject({msg:L('Not a YouTube link')}); extra.push({kind:'youtube', id:id, url:'https://youtu.be/'+id, start:ytStart(y)||0}); }
+  var bad=false;
+  (md.links||[]).forEach(function(l){ if(!l.trim()) return; var pl=parseLink(l); if(!pl){ bad=true; return; } extra.push(pl); });
+  if(bad) return Promise.reject({msg:L("That doesn't look like a link.")});
+  if(!(md.imgs||[]).length && !extra.length) return Promise.reject({msg:L('Add an image, a YouTube link or another link first.')});
+  return uploadImgs(md, progress).then(function(up){
+    (md.imgs||[]).forEach(function(it){ if(it.prev) URL.revokeObjectURL(it.prev); });
+    return files.concat(up, extra);
+  });
+}
+document.addEventListener('change', function(e){ if(e.target.id==='imgin'){ addImages(e.target.files); e.target.value=''; } });
+document.addEventListener('input', function(e){
+  if(e.target.id!=='ytl') return;
+  var row=e.target.parentNode, old=row.querySelector('.chip'); if(old) old.remove();
+  if(e.target.value) e.target.insertAdjacentHTML('afterend', ytChip(e.target.value));
+});
+function inSubmit(){ return S.modal && S.modal.kind==='submit' && !window.BO_BRIDGE; }
+document.addEventListener('dragover', function(e){ if(!inSubmit()) return; e.preventDefault(); var z=document.querySelector('[data-imgdrop]'); if(z) z.classList.add('over'); });
+document.addEventListener('dragleave', function(e){ if(!inSubmit() || e.relatedTarget) return; var z=document.querySelector('[data-imgdrop]'); if(z) z.classList.remove('over'); });
+document.addEventListener('drop', function(e){ if(!inSubmit()) return; e.preventDefault(); var z=document.querySelector('[data-imgdrop]'); if(z) z.classList.remove('over'); addImages(e.dataTransfer&&e.dataTransfer.files); });
+document.addEventListener('paste', function(e){
+  if(!inSubmit() || !e.clipboardData) return;
+  var fs=Array.prototype.map.call(e.clipboardData.items||[], function(it){ return it.kind==='file'?it.getAsFile():null; }).filter(function(f){ return f && /^image\//.test(f.type); });
+  if(fs.length){ e.preventDefault(); addImages(fs); }
+});
+
+// ---------- YouTube in the viewer ----------
+var YTP={}, YTD={}, YTC={}, YT_FAIL=false, ytLoading=null, tickH=null;
+function ytApi(){
+  if(window.YT && YT.Player) return Promise.resolve();
+  if(!ytLoading) ytLoading=new Promise(function(ok,no){
+    var prev=window.onYouTubeIframeAPIReady, done=false;
+    window.onYouTubeIframeAPIReady=function(){ done=true; if(prev) try{ prev(); }catch(e){} ok(); };
+    var s=document.createElement('script'); s.src='https://www.youtube.com/iframe_api'; s.onerror=function(){ no(); }; document.head.appendChild(s);
+    setTimeout(function(){ if(!done) no(); }, 8000);
+  });
+  return ytLoading;
+}
+// The player box: data-keep stops morph() from touching what the YouTube player puts inside it.
+function ytStage(v, fi, f, cmp){
+  var pk=(cmp?'c':'')+fi, dur=YTD[f.id]||0, cur=YTC[pk]||0;
+  var marks=dur?v.comments.map(function(c,ci){ return (c.file||0)===fi && typeof c.t==='number' ? '<button class="vt-m'+(c.fixed?' fixed':'')+'" style="left:'+Math.min(100,c.t/dur*100).toFixed(2)+'%" data-act="seek" data-pk="'+pk+'" data-t="'+c.t+'" title="'+esc(fmtT(c.t)+'  '+c.text)+'" aria-label="'+esc(L('Jump to {t}',{t:fmtT(c.t)}))+'">'+(ci+1)+'</button>' : ''; }).join(''):'';
+  return '<div class="ytw" data-key="yt-'+esc(f.id)+'-'+pk+'">'+
+    '<div class="stage yt" data-keep="1" data-yt="'+esc(f.id)+'" data-pk="'+pk+'" data-start="'+(+f.start||0)+'"><div class="yt-in"></div></div>'+
+    '<div class="vt" data-vt="'+pk+'"><div class="vt-bar" data-act="scrub" data-pk="'+pk+'"><span class="vt-play" style="left:'+(dur?Math.min(100,cur/dur*100).toFixed(2):0)+'%"></span>'+marks+'</div><span class="vt-time">'+fmtT(cur)+(dur?' / '+fmtT(dur):'')+'</span></div>'+
+    '<div class="stage-a"><a class="btn sm" href="https://youtu.be/'+esc(f.id)+'" target="_blank" rel="noopener">'+ICON.ext+esc(L('Open on YouTube'))+'</a></div></div>';
+}
+function mediaAfter(){
+  Object.keys(YTP).forEach(function(k){ if(!document.body.contains(YTP[k].el)){ try{ YTP[k].p.destroy(); }catch(e){} delete YTP[k]; } });
+  if(!document.querySelector('.stage.yt[data-yt]')) return;
+  ytApi().then(function(){
+    Array.prototype.forEach.call(document.querySelectorAll('.stage.yt[data-yt]'), function(el){
+      if(el._yt) return; el._yt=true;
+      var id=el.dataset.yt, pk=el.dataset.pk, rec={el:el, id:id, pk:pk, ready:false};
+      YTP[pk]=rec;
+      rec.p=new YT.Player(el.querySelector('.yt-in'), {videoId:id, host:'https://www.youtube-nocookie.com',
+        playerVars:{rel:0, playsinline:1, modestbranding:1, start:+el.dataset.start||0},
+        events:{
+          onReady:function(){ rec.ready=true; var d=rec.p.getDuration(); if(d && YTD[id]!==d){ YTD[id]=d; render(); } },
+          onStateChange:function(e){ if(e.data===1){ S.vpk=pk; S.vfreeze=null; startTick(); } var d=rec.p.getDuration(); if(d && YTD[id]!==d){ YTD[id]=d; render(); } tick(); },
+          onError:function(){ el.classList.add('err'); el.setAttribute('data-err', L('This video does not play here. Check that it is Unlisted, not Private.')); }
+        }});
+    });
+  }, function(){
+    // No YouTube API (blocked network): plain embed, notes take a typed time instead
+    if(!YT_FAIL){ YT_FAIL=true; render(); }
+    Array.prototype.forEach.call(document.querySelectorAll('.stage.yt[data-yt]'), function(el){
+      if(el._yt) return; el._yt=true;
+      el.querySelector('.yt-in').outerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(el.dataset.yt)+'?rel=0&playsinline=1" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+    });
+  });
+}
+function startTick(){ if(!tickH) tickH=setInterval(tick,250); }
+function tick(){
+  var playing=false;
+  Object.keys(YTP).forEach(function(k){
+    var r=YTP[k]; if(!r.ready) return;
+    var t=r.p.getCurrentTime()||0, d=r.p.getDuration()||YTD[r.id]||0;
+    if(r.p.getPlayerState()===1) playing=true;
+    YTC[k]=t;
+    var w=document.querySelector('[data-vt="'+k+'"]');
+    if(w){ var ph=w.querySelector('.vt-play'); if(ph && d) ph.style.left=Math.min(100,t/d*100).toFixed(2)+'%'; var tt=w.querySelector('.vt-time'); if(tt) tt.textContent=fmtT(t)+(d?' / '+fmtT(d):''); }
+    Array.prototype.forEach.call(document.querySelectorAll('.nt[data-t][data-pk="'+k+'"]'), function(n){ n.classList.toggle('now', Math.abs(+n.dataset.t-t)<1.5); });
+  });
+  var ch=document.getElementById('vtchip');
+  if(ch && !S.vfreeze){ var b=ch.querySelector('b'); if(b) b.textContent=fmtT(YTC[vpk()]||0); }
+  if(!playing && tickH){ clearInterval(tickH); tickH=null; }
+}
+function vpk(){ if(S.vpk!=null && YTP[S.vpk]) return S.vpk; var el=document.querySelector('.stage.yt[data-yt]:not([data-pk^="c"])'); return el?el.dataset.pk:'0'; }
+function seekTo(pk, t){ var r=YTP[pk]; if(!r || !r.ready) return; r.p.seekTo(t, true); r.p.pauseVideo(); YTC[pk]=t; S.vpk=pk; tick(); }
+// The time chip in the note form: on = the note is pinned to the moment the video is paused at.
+function vnoteHtml(){
+  if(YT_FAIL) return '<input class="input sm" id="cts" placeholder="'+esc(L('Time in video, e.g. 0:12'))+'" style="width:170px">';
+  var on=S.vtOn!==false, t=S.vfreeze?S.vfreeze.t:(YTC[vpk()]||0);
+  return '<button type="button" class="tchip" id="vtchip" data-act="vtoggle" aria-pressed="'+on+'" title="'+esc(on?L('Note without a time'):L('At {t}',{t:fmtT(t)}))+'">'+ICON.clock+(on?'<b>'+esc(fmtT(t))+'</b>':'<span>'+esc(L('Note without a time'))+'</span>')+'</button>';
+}
+function vnoteTake(){
+  var hasYT=!!document.querySelector('.stage.yt[data-yt]'); if(!hasYT) return null;
+  if(YT_FAIL){ var ts=$('#cts'), v=ts?parseT(ts.value):null; return v==null?null:{t:v, file:+(vpk().replace('c',''))}; }
+  if(S.vtOn===false){ S.vtOn=true; return null; }
+  var pk=vpk(), t=S.vfreeze?S.vfreeze.t:(YTP[pk]&&YTP[pk].ready?YTP[pk].p.getCurrentTime():YTC[pk]||0);
+  S.vfreeze=null;
+  return {t:Math.round(t*10)/10, file:+(pk.replace('c',''))};
+}
+// Writing a note pauses the video and holds the moment
+document.addEventListener('focusin', function(e){
+  if(e.target.id!=='ct' || S.vtOn===false || YT_FAIL) return;
+  var pk=vpk(), r=YTP[pk]; if(!r || !r.ready) return;
+  if(r.p.getPlayerState()===1) r.p.pauseVideo();
+  S.vfreeze={pk:pk, t:r.p.getCurrentTime()||0}; tick();
+  var b=document.querySelector('#vtchip b'); if(b) b.textContent=fmtT(S.vfreeze.t);
+});
+document.addEventListener('click', function(e){
+  var b=e.target.closest('[data-act="seek"],[data-act="scrub"],[data-act="vtoggle"],[data-act="rmimg"],[data-act="otherlinks"]'); if(!b) return;
+  var a=b.dataset.act;
+  if(a==='seek'){ e.stopPropagation(); seekTo(b.dataset.pk, +b.dataset.t); return; }
+  if(a==='scrub'){ var r=b.getBoundingClientRect(), d=YTD[(YTP[b.dataset.pk]||{}).id]; if(d) seekTo(b.dataset.pk, Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*d); return; }
+  if(a==='vtoggle'){ S.vtOn=S.vtOn===false; render(); var ta=$('#ct'); if(ta) ta.focus({preventScroll:true}); return; }
+  if(a==='rmimg'){ e.stopPropagation(); dropImg(+b.dataset.i); return; }
+  if(a==='otherlinks'){ e.stopPropagation(); keep(); S.modal.other=true; if(!(S.modal.links||[]).length) S.modal.links=['']; renderModal(); var ls=document.querySelectorAll('[data-link]'); if(ls.length) ls[ls.length-1].focus(); return; }
+}, true);
+// J K L like Premiere: back 5s, play or pause, forward 5s
+document.addEventListener('keydown', function(e){
+  if(S.view!=='review' || S.modal || e.ctrlKey || e.metaKey || e.altKey) return;
+  var a=document.activeElement; if(a && (/INPUT|TEXTAREA|SELECT/.test(a.tagName) || a.isContentEditable)) return;
+  var k=e.key.toLowerCase(); if(k!=='j' && k!=='k' && k!=='l') return;
+  var pk=vpk(), r=YTP[pk]; if(!r || !r.ready) return;
+  e.preventDefault(); S.vpk=pk; S.vfreeze=null;
+  if(k==='k'){ if(r.p.getPlayerState()===1) r.p.pauseVideo(); else r.p.playVideo(); }
+  else { var t=Math.max(0,(r.p.getCurrentTime()||0)+(k==='j'?-5:5)); r.p.seekTo(t,true); YTC[pk]=t; }
+  tick();
+});
 
 // ================= Application frame: workspaces, selection, inspector, panels =================
 // Adapted from how Photoshop, Illustrator and Premiere Pro work: pick a workspace, select on the canvas,
@@ -3756,11 +4051,10 @@ function renderModal(){
     var t=task(md.id), v=last(t), links=md.links||[''];
     body='<h2>'+esc(L('Send your work'))+'</h2><p class="muted s13" style="margin-top:-10px">'+esc(L('{title}. {name} reviews it.',{title:t.title,name:pmOf(t).name}))+'</p>'+
       (window.BO_BRIDGE && typeof demoFile==='function' ? field(L('File'), '<div class="demo-file"><img src="'+esc(demoFile(t).url)+'" alt=""><div><b>'+esc(demoFile(t).name)+'</b><span class="muted s13">'+esc(L('Sample file for the demo. In real work you paste your Drive link here.'))+'</span></div></div>') :
-      field(L('Drive link'), links.map(function(l,i){ var pl=parseLink(l); return '<div class="linkrow"><input class="input" data-link="'+i+'" placeholder="'+esc(L('Paste the Google Drive link'))+'" value="'+esc(l)+'" inputmode="url" autocomplete="off">'+(l?'<span class="chip '+(pl?(pl.kind==='drive'?'ok':''):'red')+'">'+(pl?(pl.kind==='drive'?ICON.check+esc(L('Drive file')):pl.kind==='folder'?esc(L('Drive folder')):esc(L('Link'))):'!')+'</span>':'')+(links.length>1?'<button class="icon-btn sm" data-act="rmlink" data-i="'+i+'" aria-label="'+esc(L('Remove'))+'">'+ICON.x+'</button>':'')+'</div>'; }).join('')+
-        '<p class="muted s13" style="margin:2px 0 0">'+esc(L('In Drive: Share, then Copy link. Set it so anyone at Brand On can view.'))+'</p><button class="lnk" data-act="addlink" style="align-self:flex-start">'+esc(L('+ Add another link'))+'</button>'))+
-      (changesAsked(t)?field(L('Did you fix these?'), '<div class="fixlist">'+v.comments.map(function(c,ci){ return '<label class="fixrow"><input type="checkbox" data-fix="'+ci+'"'+((md.fixes||{})[ci]?' checked':'')+'><span>'+esc(c.text)+'</span></label>'; }).join('')+'</div>'):'')+
+      submitMedia(md))+
+      (changesAsked(t)?field(L('Did you fix these?'), '<div class="fixlist">'+v.comments.map(function(c,ci){ return '<label class="fixrow"><input type="checkbox" data-fix="'+ci+'"'+((md.fixes||{})[ci]?' checked':'')+'><span>'+(c.t!=null&&c.t!==''?'<b>'+esc(tLabel(c))+'</b> ':'')+esc(c.text)+'</span></label>'; }).join('')+'</div>'):'')+
       field(L('Anything to say?'), '<input class="input" id="sn" placeholder="'+esc(L('e.g. Opened up the P, tested at small size'))+'" value="'+esc(md.note||'')+'">', true)+
-      '<p class="err" id="serr" role="alert"></p><div class="m-a"><button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" data-act="sendsub">'+esc(L('Send for review'))+'</button></div>';
+      '<p class="err" id="serr" role="alert"></p><div class="m-a"><button class="btn ghost" data-act="close"'+(md.busy?' disabled':'')+'>'+esc(L('Cancel'))+'</button><button class="btn primary xl" data-act="sendsub"'+(md.busy?' disabled aria-busy="true"':'')+'>'+esc(md.busy?L('Uploading {i} of {n}',{i:md.busy.i,n:md.busy.n}):L('Send for review'))+'</button></div>';
   }
   if(md.kind==='task'){
     var edit=!!md.id, cands=crew().slice().sort(function(a,b){ return (a.id===S.me?-1:b.id===S.me?1:0) || active(a.id)-active(b.id); });
@@ -3818,7 +4112,7 @@ function renderModal(){
       '<p class="err" id="derr" role="alert"></p><div class="m-a"><button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" data-act="savedeliver">'+ICON.check+esc(L('Mark as delivered'))+'</button></div>';
   }
   if(md.kind==='keys'){
-    var K=[['Ctrl/⌘ K','Search or jump to'],['1-5','Switch workspace'],['V','Select tool'],['N','New'],['↵','Open the selection'],['E','Edit the selection'],['Space','Open the work full size'],['↑ ↓','Move the selection'],['Shift / Ctrl + click','Select'],['Ctrl/⌘ A','Select all'],['Tab','Hide or show panels'],['[ ]','Previous or next period'],['Ctrl/⌘ Z','Undo'],['Esc','Clear the selection'],['?','Keyboard shortcuts'],['A · S · M','Approve, send back, mark (viewer)'],['← →','Versions'],['1-9','Pick a person']];
+    var K=[['Ctrl/⌘ K','Search or jump to'],['1-5','Switch workspace'],['V','Select tool'],['N','New'],['↵','Open the selection'],['E','Edit the selection'],['Space','Open the work full size'],['↑ ↓','Move the selection'],['Shift / Ctrl + click','Select'],['Ctrl/⌘ A','Select all'],['Tab','Hide or show panels'],['[ ]','Previous or next period'],['Ctrl/⌘ Z','Undo'],['Esc','Clear the selection'],['?','Keyboard shortcuts'],['A · S · M','Approve, send back, mark (viewer)'],['J · K · L','Back 5s, play or pause, forward 5s (video)'],['← →','Versions'],['1-9','Pick a person']];
     body='<h2>'+esc(L('Keyboard shortcuts'))+'</h2><div class="keys">'+K.map(function(k){ return '<div><span>'+esc(L(k[1]))+'</span><kbd>'+esc(k[0])+'</kbd></div>'; }).join('')+'</div><div class="m-a"><button class="btn" data-act="close">'+esc(L('Close'))+'</button></div>';
   }
   if(md.kind==='join'){
@@ -3836,12 +4130,12 @@ function keep(){
   var md=S.modal; if(!md) return;
   if(md.kind==='ftx'||md.kind==='fdeal'||md.kind==='fstaff'){ keepFin(); return; }
   var g=function(id){ var e=document.getElementById(id); return e?e.value:undefined; };
-  if(md.kind==='submit'){ md.links=Array.prototype.map.call(document.querySelectorAll('[data-link]'),function(e){return e.value;}); md.note=g('sn'); md.fixes={}; Array.prototype.forEach.call(document.querySelectorAll('[data-fix]'),function(e){ if(e.checked) md.fixes[e.dataset.fix]=true; }); }
+  if(md.kind==='submit'){ var yl=g('ytl'); if(yl!=null) md.yt=yl; if(md.other) md.links=Array.prototype.map.call(document.querySelectorAll('[data-link]'),function(e){return e.value;}); md.note=g('sn'); md.fixes={}; Array.prototype.forEach.call(document.querySelectorAll('[data-fix]'),function(e){ if(e.checked) md.fixes[e.dataset.fix]=true; }); }
   if(md.kind==='task'){ md.title=g('tt'); if(g('tp')!=null) md.project=g('tp'); if(g('tb')!=null) md.brief=g('tb'); if(g('tshootp')!=null) md.shoot=g('tshootp'); var sh=$('#tshoot'); if(sh) md.shootOn=sh.checked; }
   if(md.kind==='event'){ md.title=g('et'); md.time=g('eh'); md.place=g('ep'); }
   if(md.kind==='proj'){ md.client=g('pc'); md.name=g('pn'); md.drive=g('pd'); md.deadline=g('pdl'); md.contact=g('pct'); md.brief=g('pbr'); }
   if(md.kind==='keys'){
-    var K=[['Ctrl/⌘ K','Search or jump to'],['1-5','Switch workspace'],['V','Select tool'],['N','New'],['↵','Open the selection'],['E','Edit the selection'],['Space','Open the work full size'],['↑ ↓','Move the selection'],['Shift / Ctrl + click','Select'],['Ctrl/⌘ A','Select all'],['Tab','Hide or show panels'],['[ ]','Previous or next period'],['Ctrl/⌘ Z','Undo'],['Esc','Clear the selection'],['?','Keyboard shortcuts'],['A · S · M','Approve, send back, mark (viewer)'],['← →','Versions'],['1-9','Pick a person']];
+    var K=[['Ctrl/⌘ K','Search or jump to'],['1-5','Switch workspace'],['V','Select tool'],['N','New'],['↵','Open the selection'],['E','Edit the selection'],['Space','Open the work full size'],['↑ ↓','Move the selection'],['Shift / Ctrl + click','Select'],['Ctrl/⌘ A','Select all'],['Tab','Hide or show panels'],['[ ]','Previous or next period'],['Ctrl/⌘ Z','Undo'],['Esc','Clear the selection'],['?','Keyboard shortcuts'],['A · S · M','Approve, send back, mark (viewer)'],['J · K · L','Back 5s, play or pause, forward 5s (video)'],['← →','Versions'],['1-9','Pick a person']];
     body='<h2>'+esc(L('Keyboard shortcuts'))+'</h2><div class="keys">'+K.map(function(k){ return '<div><span>'+esc(L(k[1]))+'</span><kbd>'+esc(k[0])+'</kbd></div>'; }).join('')+'</div><div class="m-a"><button class="btn" data-act="close">'+esc(L('Close'))+'</button></div>';
   }
   if(md.kind==='join'){ md.name=g('jn'); }
@@ -3897,18 +4191,23 @@ document.addEventListener('click', function(e){
   if(a==='close'){ closeModal(); return; }
   // crew flow
   if(a==='start'){ var before=t.status; t.status='doing'; persist('tasks',t); render(); toast(L('Started. Send it when it is ready.'), function(){ t.status=before; persist('tasks',t); }); return; }
-  if(a==='submit'){ openModal({kind:'submit', id:id, links:['']}); return; }
+  if(a==='submit'){ openModal({kind:'submit', id:id, links:[], imgs:[], yt:''}); return; }
   if(a==='addlink'){ keep(); S.modal.links.push(''); renderModal(); var ls=document.querySelectorAll('[data-link]'); ls[ls.length-1].focus(); return; }
   if(a==='rmlink'){ keep(); S.modal.links.splice(+b.dataset.i,1); renderModal(); return; }
   if(a==='sendsub'){
-    keep(); var md=S.modal, tk=task(md.id), files=[], bad=false;
-    if(window.BO_BRIDGE && typeof demoFile==='function') files.push(demoFile(tk));
-    else md.links.forEach(function(l){ if(!l.trim()) return; var pl=parseLink(l); if(!pl){ bad=true; return; } files.push(pl); });
-    if(bad){ $('#serr').textContent=L("That doesn't look like a link."); return; }
-    if(!files.length){ $('#serr').textContent=L('Paste a link first.'); return; }
-    var lv=last(tk); if(changesAsked(tk) && lv) lv.comments.forEach(function(c,ci){ if(md.fixes&&md.fixes[ci]) c.fixed=true; });
-    tk.versions.push({files:files, note:(md.note||'').trim(), by:S.me, date:iso(TODAY), comments:[], decision:null}); tk.status='review';
-    persist('tasks',tk); S.modal=null; S.trail=[]; go(home()); toast(L('Sent. {name} reviews it next.',{name:pmOf(tk).name})); return;
+    keep(); var md=S.modal, tk=task(md.id); if(md.busy) return;
+    var finish=function(files){
+      var lv=last(tk); if(changesAsked(tk) && lv) lv.comments.forEach(function(c,ci){ if(md.fixes&&md.fixes[ci]) c.fixed=true; });
+      tk.versions.push({files:files, note:(md.note||'').trim(), by:S.me, date:iso(TODAY), comments:[], decision:null}); tk.status='review';
+      persist('tasks',tk); S.modal=null; S.trail=[]; go(home()); toast(L('Sent. {name} reviews it next.',{name:pmOf(tk).name}));
+    };
+    if(window.BO_BRIDGE && typeof demoFile==='function'){ finish([demoFile(tk)]); return; }
+    collectSubmit(md, function(i,n){ md.busy={i:i,n:n}; if(S.modal===md) renderModal(); }).then(function(files){ md.busy=null; if(S.modal===md) finish(files); }, function(x){
+      md.busy=null; if(S.modal!==md) return; renderModal();
+      if(x && x.e) console.error(x.e);
+      var er=$('#serr'); if(er) er.textContent=x&&x.msg?x.msg:L('Could not upload {name}. Try again.',{name:(x&&x.name)||''});
+    });
+    return;
   }
   // review
   if(a==='ver'){ S.ver=+b.dataset.i; S.pending=null; S.compare=false; render(); return; }
@@ -4013,7 +4312,7 @@ document.addEventListener('input', function(e){
     if(!ch){ ch=document.createElement('span'); row.insertBefore(ch, e.target.nextSibling); }
     if(!e.target.value){ ch.remove(); return; }
     ch.className='chip '+(pl?(pl.kind==='drive'?'ok':''):'red');
-    ch.innerHTML=pl?(pl.kind==='drive'?ICON.check+esc(L('Drive file')):pl.kind==='folder'?esc(L('Drive folder')):esc(L('Link'))):'!';
+    ch.innerHTML=pl?(pl.kind==='drive'?ICON.check+esc(L('Drive file')):pl.kind==='folder'?esc(L('Drive folder')):pl.kind==='youtube'?esc(L('YouTube video')):esc(L('Link'))):'!';
   }
 });
 document.addEventListener('error', function(e){ var el=e.target; if(el && el.hasAttribute && el.hasAttribute('data-fallback')) el.remove(); }, true);
@@ -4032,7 +4331,9 @@ document.addEventListener('submit', function(e){
     var txt=$('#ct').value.trim(); if(!txt){ $('#ct').focus(); return; }
     var tr=task(S.task), v=last(tr), c={by:S.me, text:txt}, ts=$('#cts');
     if(S.pending){ c.x=+S.pending.x.toFixed(2); c.y=+S.pending.y.toFixed(2); c.file=S.pending.file; }
-    if(ts && ts.value.trim()) c.t=ts.value.trim();
+    var vt=S.pending?null:vnoteTake();
+    if(vt){ c.t=vt.t; c.file=vt.file; }
+    else if(ts && ts.value.trim()) c.t=ts.value.trim();
     v.comments.push(c); S.pending=null; S.marking=false; persist('tasks',tr); render();
   }
 });

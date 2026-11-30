@@ -13,6 +13,7 @@ You will make three free accounts: **Supabase** (the database), **Telegram BotFa
    - Region: **Southeast Asia (Singapore)**, the closest to Ulaanbaatar
    - Choose a database password and save it somewhere safe. You won't need it day to day.
 2. When the project is ready, open **SQL Editor**, press **New query**, paste everything from `supabase/schema.sql`, and press **Run**. This creates the table and adds the team.
+   Then do the same with `supabase/storage.sql`. This makes the private place where uploaded work images are kept.
 3. Open **Authentication > Users > Add user > Create new user**.
    - Email: `downloads.brandon@gmail.com`
    - Password: choose the **studio password**. You will tell the team this one in person.
