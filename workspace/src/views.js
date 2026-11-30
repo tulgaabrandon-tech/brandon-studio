@@ -8,7 +8,7 @@ function verb(t){
   return null;
 }
 function sentence(t){
-  if(isPersonalT(t)) return t.status==='done'?L('Done'):t.status==='doing'?L('Personal. Only you see this.'):L('Personal. Not started yet.');
+  if(isPersonalT(t)) return t.status==='done'?L('Done'):t.status==='doing'?L('Personal. No review needed.'):L('Personal. Not started yet.');
   if(t.status==='review' && unassigned(t)) return L('Waiting for a PM to review');
   if(changesAsked(t)) return L('{name} asked for changes',{name:pmOf(t).name});
   if(t.status==='doing') return L('You are working on this');
@@ -329,7 +329,7 @@ function clientRows(list){
   return '<div class="rows">'+list.map(function(c){
     var ps=clientProjects(c.id).filter(function(p){ return !p.archived; }), ts=clientTasks(c.id), open=ts.filter(function(t){ return t.status!=='done'; }).length, lo=looseTasks(c.id).length, st=clientStatus(c.id);
     var team=[]; ts.forEach(function(t){ if(t.status!=='done' && team.indexOf(t.who)<0) team.push(t.who); });
-    return '<button class="rw rw-btn" data-act="openclient" data-id="'+esc(c.id)+'"><span class="pdot" style="background:'+esc(c.color||NOCLIENT.color)+'"></span><span class="rw-m"><b>'+esc(c.name)+'</b><span class="muted">'+esc(L('{n} projects',{n:ps.length}))+' · '+esc(L('{n} open tasks',{n:open}))+(lo?' · '+esc(L('{n} without a project',{n:lo})):'')+(c.personal?' · '+esc(L('Only you see your personal work')):c.pm&&person(c.pm).id?' · PM '+esc(person(c.pm).name):' · <span class="red">'+esc(L('No PM'))+'</span>')+'</span></span><span class="avs hide-s">'+team.map(function(id){return av(person(id));}).join('')+'</span>'+chip(st)+'</button>';
+    return '<button class="rw rw-btn" data-act="openclient" data-id="'+esc(c.id)+'"><span class="pdot" style="background:'+esc(c.color||NOCLIENT.color)+'"></span><span class="rw-m"><b>'+esc(c.name)+'</b><span class="muted">'+esc(L('{n} projects',{n:ps.length}))+' · '+esc(L('{n} open tasks',{n:open}))+(lo?' · '+esc(L('{n} without a project',{n:lo})):'')+(c.personal?' · '+esc(L('PMs see it to plan, nobody reviews it')):c.pm&&person(c.pm).id?' · PM '+esc(person(c.pm).name):' · <span class="red">'+esc(L('No PM'))+'</span>')+'</span></span><span class="avs hide-s">'+team.map(function(id){return av(person(id));}).join('')+'</span>'+chip(st)+'</button>';
   }).join('')+'</div>';
 }
 function vClients(){
@@ -354,7 +354,7 @@ function vClient(){
   var c=client(S.client); if(!c.id){ S.view='clients'; return vClients(); }
   var ps=clientProjects(c.id), live=ps.filter(function(p){ return !p.archived; }), arch=ps.filter(function(p){ return p.archived; });
   var ts=clientTasks(c.id), lo=looseTasks(c.id), dn=ts.filter(function(t){ return t.status==='done'; }).length, drive=safeUrl(c.drive), mine=!!c.personal, ed=isPM()&&!S.readonly&&!mine;
-  var h='<button class="btn ghost sm back" data-act="back">'+ICON.back+esc(L('Back'))+'</button><header class="ph-head"><div><div class="tp"><span class="pdot" style="background:'+esc(c.color||NOCLIENT.color)+'"></span>'+esc(mine?L('Personal'):L('Client'))+' '+chip(clientStatus(c.id))+(mine?'<span class="muted">'+esc(L('Only you see your personal work'))+'</span>':person(c.pm).id?'<span class="muted">PM '+esc(person(c.pm).name)+'</span>':'<span class="chip red">'+esc(L('No PM'))+'</span>')+'</div><h1 class="display">'+esc(mine?L('My personal work'):c.name)+'</h1>'+wavy(ts.length?dn/ts.length:0, L('{a}/{b} done',{a:dn,b:ts.length}))+'</div><div class="ph-tools">'+
+  var h='<button class="btn ghost sm back" data-act="back">'+ICON.back+esc(L('Back'))+'</button><header class="ph-head"><div><div class="tp"><span class="pdot" style="background:'+esc(c.color||NOCLIENT.color)+'"></span>'+esc(mine?L('Personal'):L('Client'))+' '+chip(clientStatus(c.id))+(mine?'<span class="muted">'+esc(L('PMs see it to plan, nobody reviews it'))+'</span>':person(c.pm).id?'<span class="muted">PM '+esc(person(c.pm).name)+'</span>':'<span class="chip red">'+esc(L('No PM'))+'</span>')+'</div><h1 class="display">'+esc(mine?(isPM()?L('Other (personal)'):L('My personal work')):c.name)+'</h1>'+wavy(ts.length?dn/ts.length:0, L('{a}/{b} done',{a:dn,b:ts.length}))+'</div><div class="ph-tools">'+
     (drive?'<a class="btn ghost" href="'+esc(drive)+'" target="_blank" rel="noopener">'+ICON.folder+esc(L('Open Drive folder'))+'</a>':'')+
     (ed?'<button class="btn ghost" data-act="editclient" data-id="'+esc(c.id)+'">'+esc(L('Edit'))+'</button>':'')+(ed||(mine&&!S.readonly)?'<button class="btn ghost" data-act="newproj" data-client="'+esc(c.id)+'">'+ICON.folder+esc(L(mine?'New personal project':'New project'))+'</button>':'')+
     (S.readonly?'':'<button class="btn primary" data-act="newtask" data-client="'+esc(c.id)+'">'+ICON.plus+esc(L('Add task'))+'</button>')+'</div></header>';
@@ -364,7 +364,7 @@ function vClient(){
   h+='<div class="sec"><h3>'+esc(L('Projects'))+'</h3><span class="muted">'+live.length+'</span></div>'+(live.length?projRows(live,true):'<p class="muted s13">'+esc(L('No projects yet.'))+'</p>');
   if(arch.length) h+='<details class="done"><summary>'+esc(L('Archive {n}',{n:arch.length}))+'</summary>'+projRows(arch,true)+'</details>';
   h+='<div class="sec"><h3>'+esc(L('Tasks without a project'))+'</h3><span class="muted">'+lo.length+'</span></div>';
-  h+=lo.length?taskRowsByStatus(lo).replace(/<div class="sec"><h3>/g,'<div class="sec sub"><h3>'):'<p class="muted s13">'+esc(mine?L('Things you do for yourself: practice, portfolio, learning. Nobody reviews them and only you see them.'):L('Small one-off tasks for this client go here. Add one with Add task and leave the project empty.'))+'</p>';
+  h+=lo.length?taskRowsByStatus(lo).replace(/<div class="sec"><h3>/g,'<div class="sec sub"><h3>'):'<p class="muted s13">'+esc(mine?L('Things you do for yourself: practice, portfolio, learning. Nobody reviews them; PMs see them when planning workload.'):L('Small one-off tasks for this client go here. Add one with Add task and leave the project empty.'))+'</p>';
   return h;
 }
 // Money for this client, from Finance. Only people with finance access, and only once finance is open.
@@ -380,10 +380,10 @@ function clientMoney(c){
 function vProject(){
   var p=project(S.project); if(!p.id){ S.view=home(); return vNeeds(); }
   var ts=VT().filter(function(t){return t.project===p.id;}), drive=safeUrl(p.drive), dn=ts.filter(function(t){return t.status==='done';}).length;
-  var h='<button class="btn ghost sm back" data-act="back">'+ICON.back+esc(L('Back'))+'</button><header class="ph-head"><div><div class="tp"><span class="pdot" style="background:'+esc(p.color)+'"></span>'+(client(p.clientId).id?'<button class="lnk" data-act="openclient" data-id="'+esc(p.clientId)+'" data-nosel="1">'+esc(p.client)+'</button>':esc(p.client))+' '+chip(projStatus(p.id))+(isPersonalP(p)?'<span class="muted">'+esc(L('Only you see your personal work'))+'</span>':'<span class="muted">PM '+esc(person(p.pm).name)+'</span>')+'</div><h1 class="display">'+esc(p.name||p.client)+'</h1>'+wavy(ts.length?dn/ts.length:0, L('{a}/{b} done',{a:dn,b:ts.length}))+'</div><div class="ph-tools">'+
+  var h='<button class="btn ghost sm back" data-act="back">'+ICON.back+esc(L('Back'))+'</button><header class="ph-head"><div><div class="tp"><span class="pdot" style="background:'+esc(p.color)+'"></span>'+(client(p.clientId).id?'<button class="lnk" data-act="openclient" data-id="'+esc(p.clientId)+'" data-nosel="1">'+esc(p.client)+'</button>':esc(p.client))+' '+chip(projStatus(p.id))+(isPersonalP(p)?'<span class="muted">'+esc(L('PMs see it to plan, nobody reviews it'))+'</span>':'<span class="muted">PM '+esc(person(p.pm).name)+'</span>')+'</div><h1 class="display">'+esc(p.name||p.client)+'</h1>'+wavy(ts.length?dn/ts.length:0, L('{a}/{b} done',{a:dn,b:ts.length}))+'</div><div class="ph-tools">'+
     (drive?'<a class="btn ghost" href="'+esc(drive)+'" target="_blank" rel="noopener">'+ICON.folder+esc(L('Open Drive folder'))+'</a>':'')+
     (canEditProj(p)?'<button class="btn ghost" data-act="editproj" data-id="'+esc(p.id)+'">'+esc(L('Edit'))+'</button>':'')+
-    (S.readonly?'':'<button class="btn primary" data-act="newtask" data-proj="'+esc(p.id)+'">'+ICON.plus+esc(L('Add task'))+'</button>')+'</div></header>';
+    (S.readonly||(isPersonalP(p)&&p.owner!==S.me)?'':'<button class="btn primary" data-act="newtask" data-proj="'+esc(p.id)+'">'+ICON.plus+esc(L('Add task'))+'</button>')+'</div></header>';
   var allDone=ts.length&&dn===ts.length&&!isPersonalP(p);
   if(p.delivered) h+='<div class="deliv card"><span class="ann-ic" style="background:var(--ok)">'+ICON.check+'</span><div style="flex:1"><b>'+esc(L('Delivered to the client on {d}',{d:short(p.delivered.at)}))+'</b><div class="muted s13">'+esc(person(p.delivered.by).name)+'</div></div>'+(safeUrl(p.delivered.link)?'<a class="btn" href="'+esc(safeUrl(p.delivered.link))+'" target="_blank" rel="noopener">'+ICON.folder+esc(L('Final files'))+'</a>':'')+(isPM()&&!S.readonly?'<button class="btn ghost sm" data-act="undeliver" data-id="'+esc(p.id)+'">'+esc(L('Undo'))+'</button>':'')+'</div>';
   else if(allDone && isPM() && !S.readonly) h+='<div class="deliv card"><span class="ann-ic">'+ICON.spark+'</span><div style="flex:1"><b>'+esc(L('Everything is approved.'))+'</b><div class="muted s13">'+esc(L('Send it to the client, then mark it delivered here.'))+'</div></div><button class="btn primary" data-act="deliver" data-id="'+esc(p.id)+'">'+esc(L('Deliver to client'))+'</button></div>';

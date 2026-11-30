@@ -237,7 +237,7 @@ document.addEventListener('scroll', function(e){ if(e.target && e.target.id==='c
 window.addEventListener('resize', function(){ var was=S._small, now=isSmall(); S._small=now; if(S.me && was!==now) render(); else placeTaskBar(); });
 
 // ---------- task bar (one selected) and action bar (several) ----------
-function canEditTask(t){ return !S.readonly && t && (isPM() || t.who===S.me || t.by===S.me); }
+function canEditTask(t){ return !S.readonly && t && (isPersonalT(t) ? ownsT(t) : (isPM() || t.who===S.me || t.by===S.me)); }
 function selBars(){
   if(!S.sel.length || isSmall()&&S.sel.length===1) return '';
   if(S.sel.length===1){
@@ -329,7 +329,7 @@ function insProject(id, implicit){
 function insClient(id, implicit){
   var c=client(id); if(!c.id) return '';
   if(c.personal){ var mts=clientTasks(c.id), mps=clientProjects(c.id);
-    return insHead(c.color, L('Personal'), L('My personal work'))+'<p class="muted s13">'+esc(L('Only you see your personal work'))+'</p>'+
+    return insHead(c.color, L('Personal'), isPM()?L('Other (personal)'):L('My personal work'))+'<p class="muted s13">'+esc(L('PMs see it to plan, nobody reviews it'))+'</p>'+
       insSec(L('Projects')+' · '+mps.length, mps.map(function(p){ return '<button class="ins-item" data-act="openproj" data-id="'+esc(p.id)+'" data-nosel="1"><b>'+esc(p.name)+'</b><span class="muted">'+esc(L(STATUS[projStatus(p.id)]))+'</span></button>'; }).join('')||'<p class="muted s13">0</p>')+
       insSec(L('Open tasks')+' · '+mts.filter(function(t){ return t.status!=='done'; }).length, '')+
       '<div class="ins-a">'+(S.readonly?'':'<button class="btn sm ghost" data-act="newtask" data-client="other">'+ICON.plus+esc(L('Personal task'))+'</button>')+'</div>'; }

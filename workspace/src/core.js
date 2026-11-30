@@ -158,6 +158,7 @@ function migrateClients(){
   if(S.readonly || S.migrating) return;
   var needP=S.projects.filter(function(p){ return !p.clientId || !client(p.clientId).id; });
   var needT=S.tasks.filter(function(t){ var p=t.project?project(t.project):null; return p&&p.id&&p.clientId&&t.clientId!==p.clientId; });
+  if((S.tasks.some(function(t){ return t.clientId===OTHER; }) || S.projects.some(function(p){ return p.clientId===OTHER; })) && !S.clients.some(function(c){ return c.id===OTHER; })) ensureOther();
   if(!needP.length && !needT.length) return;
   S.migrating=true;
   needP.forEach(function(p){
@@ -217,18 +218,20 @@ function unassigned(t){ return !isPersonalT(t) && !person(taskProj(t).pm).id; }
 function normName(n){ return String(n||'').trim().toLowerCase().replace(/[.,'"«»]/g,'').replace(/\s+/g,' '); }
 // "Nomad Coffee" and "Nomad Coffee LLC": close enough to ask before adding a second one
 function similarClient(name, exceptId){ var n=normName(name); if(n.length<3) return null; return S.clients.filter(function(c){ if(c.id===exceptId||c.id===OTHER) return false; var m=normName(c.name); return m!==n && m.length>=3 && (m.indexOf(n)===0 || n.indexOf(m)===0); })[0]||null; }
-function canEditProj(p){ return !S.readonly && !!p && !!p.id && (isPersonalP(p) ? (p.owner===S.me||p.pm===S.me) : isPM()); }
+function canEditProj(p){ return !S.readonly && !!p && !!p.id && (isPersonalP(p) ? p.owner===S.me : isPM()); }
 // ================= Personal work: the "Other" client =================
 // Designers and videographers (anyone, in fact) can keep their own tasks and projects under one shared client, "Other".
-// No PM, no review: the owner starts it and marks it done. Only the owner sees their personal work in the app.
+// No PM, no review: the owner starts it and marks it done. The owner and the PMs see it (PMs plan around it, read only);
+// other designers and videographers do not.
 var OTHER='other';
 function isPersonalT(t){ return !!t && taskClientId(t)===OTHER; }
 function isPersonalP(p){ return !!p && p.clientId===OTHER; }
-function canSeeT(t){ return !isPersonalT(t) || t.who===S.me || t.by===S.me; }
-function canSeeP(p){ return !isPersonalP(p) || p.owner===S.me || p.pm===S.me; }
+function ownsT(t){ return t.who===S.me || t.by===S.me; }
+function canSeeT(t){ return !isPersonalT(t) || ownsT(t) || isPM(); }
+function canSeeP(p){ return !isPersonalP(p) || p.owner===S.me || isPM(); }
 function VT(){ return S.tasks.filter(canSeeT); }
 function VP(){ return S.projects.filter(canSeeP); }
-function ensureOther(){ var c=client(OTHER); if(c.id) return c; return add('clients',{id:OTHER, name:'Other', personal:true, color:'#5B6575', created:iso(TODAY)}); }
+function ensureOther(){ var c=S.clients.filter(function(x){ return x.id===OTHER; })[0]; if(c) return c; return add('clients',{id:OTHER, name:'Other', personal:true, color:'#5B6575', created:iso(TODAY)}); }
 // The Other client's name follows the language on screen (in memory only)
 function syncOtherName(){ var nm=L('Other'), c=S.clients.filter(function(x){ return x.id===OTHER; })[0]; if(c) c.name=nm; S.projects.forEach(function(p){ if(p.clientId===OTHER) p.client=nm; }); }
 
