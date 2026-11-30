@@ -36,6 +36,14 @@ Look: Adobe Spectrum 2 (`src/spectrum.css` on top of `src/style.css`), frame mod
 ## Just built (30 Nov)
 Feedback without Drive: images upload straight to the private Storage bucket `work` (`supabase/storage.sql`), videos are YouTube links that play in the viewer with timestamped notes, timeline markers and J/K/L keys. Code: `src/media.js`, plus edits in `views.js`, `actions.js`, `core.js` (`data-keep` in morph, YouTube in `parseLink`). Tested with a mocked YouTube player only: check a real Unlisted video once live.
 
+## Clients, super admin, reset (30 Nov, later)
+- **Data:** Client > Project > Task. New collection `clients` in `docs` (`name, color, pm, contact, drive, notes, archived`). Projects carry `clientId` and still keep the client name in `client` (Telegram and the CSV export read it; renaming a client updates it). Tasks carry `clientId`; `project` is optional (`''` means the task sits straight under the client). Rule: a task in a project always has that project's client (`setTaskProject`, `setTaskClient`, `setProjectClient` in `core.js`).
+- **Migration:** `migrateClients()` in `core.js` runs after data loads. Each distinct project client name becomes one client (id from the name, so two devices converge) and tasks get their project's client. Idempotent.
+- **Views:** Production opens on Clients (`vClients`), then a client page (`vClient`) with its projects and tasks without a project. Browser panel groups by client. Inspector has a client panel and client/project pickers on tasks and projects.
+- **Tasks without a project** get their PM from the client (`taskProj(t)`). `supabase/functions/notify` was updated the same way: **redeploy `rapid-api`** for it to take effect.
+- **Super admin:** `people.tulgaa.admin = true`. After Tulgaa comes in with their PIN, that browser tab opens anyone's account without a PIN until Tulgaa presses Lock; a blue bar shows whose account is open. Only the admin can reset the admin's PIN; nobody can remove the admin from the app. PINs are checked in the browser (one shared studio login), so this keeps honest people in their own accounts; it is not a security wall.
+- **Reset:** `supabase/reset.sql` empties all work and PINs, keeps the team, Telegram links and Finance. Storage images are removed by hand (Storage > work).
+
 ## Rules that keep coming up
 - Never use em dashes anywhere (code comments, UI copy, docs, commits). `build.py` asserts this.
 - Never put secrets in chat or in the repo: bot token, studio password, finance code, database password, service_role or secret keys. The user pastes those into Supabase directly.

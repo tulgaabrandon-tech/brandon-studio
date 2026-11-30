@@ -41,6 +41,7 @@ function bootHosted(){
 function startHosted(){
   DB=supaDB(SB); S.uid='studio';
   try{ var rm=localStorage.getItem('bo.me'); if(rm) S.remember=rm; }catch(e){}
+  try{ var ad=sessionStorage.getItem('bo.admin'); if(ad) S.admin=ad; }catch(e){}
   startLive();
 }
 function studioLogin(pw){
@@ -58,16 +59,24 @@ function sha(text){
 }
 function pinHash(pid,pin){ return sha('brandon:'+pid+':'+pin); }
 function enterAs(pid){
-  S.me=pid; S.trail=[]; S.allAnn=false; S.view=null; S.recurDone=false;
-  if(S.hosted){ try{ localStorage.setItem('bo.me',pid); }catch(e){} }
+  if(person(pid).admin) setAdmin(pid);
+  S.me=pid; S.trail=[]; S.allAnn=false; S.view=null; S.recurDone=false; S.layout={}; S.sel=[];
+  // while the super admin is inside someone else's account, this device still remembers the admin
+  if(S.hosted){ try{ localStorage.setItem('bo.me', adminOn()&&S.admin!==pid?S.admin:pid); }catch(e){} }
   S.modal=null; go(home()); setTimeout(openDeepLink,60);
 }
+// ================= Super admin =================
+// After the admin has come in with their own PIN (or on their own remembered device), this browser tab opens
+// any account without that person's PIN, until the admin locks it. Everyone else always needs their own PIN.
+function setAdmin(pid){ S.admin=pid; try{ if(pid) sessionStorage.setItem('bo.admin',pid); else sessionStorage.removeItem('bo.admin'); }catch(e){} }
+function adminOn(){ return !!(S.admin && person(S.admin).admin); }
+function needsPin(pid){ return S.hosted && S.remember!==pid && !adminOn(); }
 function pinBody(md){
   var p=person(md.id), create=!p.pinHash;
   var title=create?(md.step2?L('Repeat your PIN'):L('Create your 4-digit PIN')):L('Enter your PIN');
   return '<div style="display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center">'+av(p,true)+'<h2>'+esc(p.name)+'</h2><p class="muted" style="margin:-6px 0 0">'+esc(title)+'</p>'+
     '<input class="input pin-in" id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]*" aria-label="PIN" style="width:180px;text-align:center;font-size:28px;letter-spacing:.5em;font-weight:800">'+
-    '<p class="err" id="pinerr" role="alert"></p>'+(create?'':'<p class="muted s13" style="margin:0">'+esc(L('Forgot it? Ask Suvdaa or Reka to reset your PIN.'))+'</p>')+'</div><div class="m-a" style="justify-content:center"><button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button></div>';
+    '<p class="err" id="pinerr" role="alert"></p>'+(create?'':'<p class="muted s13" style="margin:0">'+esc(L('Forgot it? Ask Tulgaa, Suvdaa or Reka to reset your PIN.'))+'</p>')+'</div><div class="m-a" style="justify-content:center"><button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button></div>';
 }
 function checkPin(val){
   var md=S.modal, p=person(md.id);
@@ -114,12 +123,12 @@ var TEMPLATES={
   custom:{label:'Custom', tasks:[]}
 };
 function leastBusy(role){ var c=S.people.filter(function(p){ return p.role===role; }).sort(function(a,b){ return active(a.id)-active(b.id); })[0]; return (c||crew()[0]||me()).id; }
-function templateTasks(type, deadline, pid, by){
+function templateTasks(type, deadline, pid, by, cid){
   var tp=TEMPLATES[type]; if(!tp) return [];
   var span=Math.max(1, days(deadline||iso(d(14)))), load={};
   S.people.forEach(function(p){ load[p.id]=active(p.id); });
   function pickFor(role){ var c=S.people.filter(function(p){ return p.role===role; }).sort(function(a,b){ return load[a.id]-load[b.id]; })[0]; var id=(c||crew()[0]||me()).id; load[id]=(load[id]||0)+1; return id; }
-  return tp.tasks.map(function(t){ var off=Math.max(1, Math.round(t[2]*span)); return {id:newId('t'), project:pid, title:L(t[0]), who:pickFor(t[1]), due:iso(d(off)), status:'todo', by:by, created:iso(TODAY), versions:[], brief:'', shoot:t[3]?'?':''}; });
+  return tp.tasks.map(function(t){ var off=Math.max(1, Math.round(t[2]*span)); return {id:newId('t'), project:pid, clientId:cid||'', title:L(t[0]), who:pickFor(t[1]), due:iso(d(off)), status:'todo', by:by, created:iso(TODAY), versions:[], brief:'', shoot:t[3]?'?':''}; });
 }
 
 // ================= Repeating work for retainers =================
@@ -131,7 +140,7 @@ function runRecurring(){
     var key=periodKey(p.recur.every); if(p.recur.last===key) return;
     var make=function(){
       if(p.recur.last===key) return;
-      p.recur.items.forEach(function(it){ add('tasks',{id:newId('t'), project:p.id, title:it[0]+' · '+periodLabel(p.recur.every), who:leastBusy(it[1]), due:periodDue(p.recur.every), status:'todo', by:p.pm, created:iso(TODAY), versions:[], brief:'', shoot:'', recurring:true}); });
+      p.recur.items.forEach(function(it){ add('tasks',{id:newId('t'), project:p.id, clientId:p.clientId||'', title:it[0]+' · '+periodLabel(p.recur.every), who:leastBusy(it[1]), due:periodDue(p.recur.every), status:'todo', by:p.pm, created:iso(TODAY), versions:[], brief:'', shoot:'', recurring:true}); });
       p.recur.last=key; persist('projects',p); softRender();
     };
     if(S.mode==='live' && DB) DB.doc('meta/recur-'+p.id+'-'+key).acquire({holder:S.me||'x', ttlMs:600000}).then(function(r){ if(r.acquired) make(); }).catch(function(){});
@@ -143,7 +152,7 @@ function runRecurring(){
 function exportCsv(){
   if(window.claude && !S.hosted){ toast(L('Could not download here. Open the hosted version to export.')); return; }
   var rows=[[L('Client'),L('Project'),L('Task'),L('Who'),L('Status'),L('Due'),L('Versions'),L('Last decision')]];
-  S.tasks.forEach(function(t){ var p=project(t.project), v=last(t); rows.push([p.client,p.name,t.title,person(t.who).name,L(STATUS[t.status]),t.due,t.versions.length,v&&v.decision?L(v.decision==='approved'?'Approved':'Sent back with notes'):'']); });
+  S.tasks.forEach(function(t){ var p=taskProj(t), v=last(t); rows.push([p.client,p.name,t.title,person(t.who).name,L(STATUS[t.status]),t.due,t.versions.length,v&&v.decision?L(v.decision==='approved'?'Approved':'Sent back with notes'):'']); });
   var csv='﻿'+rows.map(function(r){ return r.map(function(c){ c=String(c==null?'':c); return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c; }).join(','); }).join('\n');
   try{ var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download='brandon-studio-'+iso(TODAY)+'.csv'; document.body.appendChild(a); a.click(); a.remove(); toast(L('Spreadsheet downloaded')); }
   catch(e){ toast(L('Could not download here. Open the hosted version to export.')); }

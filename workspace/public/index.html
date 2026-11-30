@@ -1319,6 +1319,19 @@ select.input{padding-right:34px;background-position:calc(100% - 18px) 50%,calc(1
 .v-stage > *{flex-shrink:0}
 .v-foot .row .btn{min-width:0;flex:1 1 0;padding-inline:14px;white-space:normal;line-height:1.15}
 
+/* Clients: a client heading in the browser panel opens the client page */
+.pl-client{display:block;width:calc(100% - 8px);margin:14px 4px 4px;padding:4px;border:0;border-radius:8px;background:none;font:inherit;font-size:12px;font-weight:700;text-align:left;color:var(--muted);cursor:pointer}
+.pl-client:hover{background:var(--surface);color:var(--ink)}
+.pl-client.cur,.pl-client.is-sel{background:var(--sel-soft);color:var(--sel)}
+.pl-loose .pl-m b{font-weight:400;color:var(--muted)}
+.pdot.hollow{background:none;box-shadow:inset 0 0 0 2px var(--muted)}
+.sec.sub{margin:20px 0 10px}
+.sec.sub h3{font-size:12px;color:var(--muted)}
+/* Super admin: in someone else's account, and the picker banner */
+.demo-bar.admin-bar{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;background:#274DEA;color:#fff}
+.demo-bar.admin-bar .btn{min-height:24px}
+.admin-pick{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;width:min(720px,100%);margin:0 auto 20px;padding:12px 16px}
+
 </style>
 </head>
 <body>
@@ -1572,7 +1585,8 @@ var MN = {
   "Management":"Удирдлага","Dashboard":"Самбар","My work":"Миний ажил","Finance":"Санхүү","Agency overview":"Агентлагийн тойм","Finance access":"Санхүүгийн эрхтэй","No finance":"Санхүүгүй",
   "Here is how the agency is doing today.":"Агентлагийн өнөөдрийн байдал.","Active projects":"Идэвхтэй төсөл","Approved this week":"Энэ долоо хоногт батлагдсан","What everyone is on":"Хэн юун дээр ажиллаж байна",
   "Open finance":"Санхүү нээх","Money in and out, sales against the plan, payroll":"Орлого, зарлага, борлуулалтын гүйцэтгэл, цалин",
-  'Removed {name}':'{name}-г хаслаа', 'Write a name.':'Нэр бичнэ үү.', 'Reset sign-in':'Нэвтрэлтийг цэвэрлэх'
+  'Removed {name}':'{name}-г хаслаа', 'Write a name.':'Нэр бичнэ үү.', 'Reset sign-in':'Нэвтрэлтийг цэвэрлэх',
+  "Clients":"Харилцагчид", "All clients":"Бүх харилцагч", "New client":"Шинэ харилцагч", "Edit client":"Харилцагч засах", "Delete client":"Харилцагч устгах", "No client":"Харилцагчгүй", "Choose a client":"Харилцагч сонгох", "Choose a client.":"Харилцагчаа сонгоно уу.", "Add a client first.":"Эхлээд харилцагч нэмнэ үү.", "+ New client":"+ Шинэ харилцагч", "No project":"Төсөлгүй", "{n} open tasks":"{n} нээлттэй ажил", "{n} without a project":"төсөлгүй {n} ажил", "{n} clients":"{n} харилцагч", "Every project and task belongs to a client. Open one to see all its work.":"Төсөл, ажил бүр нэг харилцагчид харьяалагдана. Харилцагчаа нээж бүх ажлыг нь харна.", "Active":"Идэвхтэй", "No clients yet. Add the first one.":"Харилцагч алга. Эхнийхийг нэмээрэй.", "Open tasks":"Нээлттэй ажил", "No projects yet.":"Төсөл алга.", "Tasks without a project":"Төсөлгүй ажил", "Without a project":"Төсөлгүй", "Small one-off tasks for this client go here. Add one with Add task and leave the project empty.":"Энэ харилцагчийн жижиг, нэг удаагийн ажил энд орно. Ажил нэмэх дээр дарж төслийг хоосон үлдээгээрэй.", "Search clients and projects":"Харилцагч, төсөл хайх", "Client saved":"Харилцагч хадгалагдлаа", "Client added":"Харилцагч нэмэгдлээ", "Client deleted":"Харилцагч устлаа", "What to know about this client":"Энэ харилцагчийн талаар мэдэх зүйл", "Move or delete its projects and tasks first.":"Эхлээд төсөл, ажлуудыг нь шилжүүлэх эсвэл устгана уу.", "{name} is already a client.":"{name} харилцагчаар бүртгэлтэй байна.", "You are in {name}'s account as super admin.":"Та супер админаар {name}-н эрхээр орсон байна.", "Back to {name}":"{name} руу буцах", "Super admin: {name}. Tap anyone to open their account without a PIN.":"Супер админ: {name}. Хэний ч нэр дээр дарж PIN-гүйгээр орно.", "Lock":"Түгжих", "Super admin":"Супер админ", "Open account":"Эрхээр нь орох", "Super admin locked. Every account needs its own PIN again.":"Супер админ түгжигдлээ. Одоо хүн бүр өөрийн PIN-ээр орно.", "Forgot it? Ask Tulgaa, Suvdaa or Reka to reset your PIN.":"Мартсан уу? Tulgaa, Suvdaa эсвэл Reka-аар PIN кодоо шинэчлүүлээрэй."
 };
 function L(en, vars){
   var s = (LANG==='mn' && MN[en]) ? MN[en] : en;
@@ -1621,7 +1635,7 @@ var S = {
   mode:'loading', me:null, uid:null, view:null, project:null, task:null, ver:null, modal:null, pending:null, marking:false, compare:false,
   dark:(function(){ try{ return localStorage.getItem('bo.dark')==='1'; }catch(e){ return false; } })(),
   menu:false, fab:false, palette:null, wk:0, aud:'all', allAnn:false, trail:[], readonly:false, slow:false,
-  people:[], projects:[], tasks:[], ann:[], events:[]
+  people:[], clients:[], projects:[], tasks:[], ann:[], events:[]
 };
 
 // ================= Store: live shared data, or demo in memory =================
@@ -1655,13 +1669,13 @@ function saveFailed(e){
   toast(L('Could not save. Check your connection.'));
 }
 
-var COLS=['people','projects','tasks','ann','events'];
+var COLS=['people','clients','projects','tasks','ann','events'];
 function startLive(){
   S.mode='live'; var got={}, timer=setTimeout(function(){ S.slow=true; render(); },10000);
   COLS.forEach(function(col){
     DB.collection(col).onSnapshot(function(snap){
       S[col]=snap.docs.map(function(x){ var o=clone(x.data()); o.id=x.id; return o; });
-      if(!snap.metadata.fromCache){ got[col]=true; if(COLS.every(function(c){return got[c];})){ clearTimeout(timer); S.slow=false; if(!S.ready){ S.ready=true; maybeSeed(); setTimeout(openDeepLink,80); } } }
+      if(!snap.metadata.fromCache){ got[col]=true; if(COLS.every(function(c){return got[c];})){ clearTimeout(timer); S.slow=false; if(!S.ready){ S.ready=true; maybeSeed(); setTimeout(openDeepLink,80); } migrateClients(); } }
       if(col==='people' && S.me && !S.people.some(function(p){return p.id===S.me;})) S.me=null;
       if(col==='people' && !S.me && S.remember && S.people.some(function(p){return p.id===S.remember;})){ S.me=S.remember; S.view=null; }
       softRender();
@@ -1724,13 +1738,37 @@ function maybeSeed(){
       return ref.get().then(function(again){
         if(again.exists && again.data() && again.data().at) return;
         var s=sampleSet(), list=[];
-        ['projects','tasks','ann','events'].forEach(function(col){ s[col].forEach(function(o){ list.push([col,o]); }); });
+        ['clients','projects','tasks','ann','events'].forEach(function(col){ (s[col]||[]).forEach(function(o){ list.push([col,o]); }); });
         var p=ref.set({at:new Date().toISOString()});
         list.forEach(function(x){ p=p.then(function(){ return DB.doc(x[0]+'/'+x[1].id).set(body(x[1])); }); });
         return p;
       });
     });
   }).catch(function(){});
+}
+// ================= Clients: one-time move from the client name on each project to client records =================
+// Old data kept the client as a name on each project. Each distinct name becomes one client record; its id comes from the
+// name, so two devices migrating at once write the same records. Projects keep the name (Telegram and exports read it).
+function clientKey(name){ var n=String(name||'').trim().toLowerCase().replace(/\s+/g,' '), h=0; for(var i=0;i<n.length;i++){ h=(h*31+n.charCodeAt(i))|0; } return 'c'+(h>>>0).toString(36); }
+function findClientByName(name){ var n=String(name||'').trim().toLowerCase().replace(/\s+/g,' '); return S.clients.filter(function(c){ return String(c.name||'').trim().toLowerCase().replace(/\s+/g,' ')===n; })[0]; }
+function ensureClient(name, extra){
+  var c=findClientByName(name); if(c) return c;
+  var id=clientKey(name); if(client(id).id) id=newId('c');
+  return add('clients', Object.assign({id:id, name:String(name).trim(), color:COLORS[S.clients.length%COLORS.length], created:iso(TODAY)}, extra||{}));
+}
+function migrateClients(){
+  if(S.readonly || S.migrating) return;
+  var needP=S.projects.filter(function(p){ return !p.clientId || !client(p.clientId).id; });
+  var needT=S.tasks.filter(function(t){ var p=t.project?project(t.project):null; return p&&p.id&&p.clientId&&t.clientId!==p.clientId; });
+  if(!needP.length && !needT.length) return;
+  S.migrating=true;
+  needP.forEach(function(p){
+    var nm=String(p.client||'').trim()||L('No client'), c=ensureClient(nm, {pm:p.pm||'', contact:p.contact||'', color:p.color||COLORS[0], sample:p.sample||undefined});
+    if(c.sample && !p.sample){ delete c.sample; persist('clients',c); }
+    p.clientId=c.id; p.client=c.name; persist('projects',p);
+  });
+  S.tasks.forEach(function(t){ var p=t.project?project(t.project):null; if(p&&p.id&&p.clientId&&t.clientId!==p.clientId){ t.clientId=p.clientId; persist('tasks',t); } });
+  S.migrating=false; softRender();
 }
 function boot(){
   render();
@@ -1758,14 +1796,56 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){retu
 function safeUrl(u){ u=String(u||'').trim(); return /^https:\/\//i.test(u)?u:''; }
 var NOBODY={id:'', name:'?', role:'designer', color:'#8A8F99'};
 var NOPROJ={id:'', client:'?', name:'', color:'#8A8F99'};
+var NOCLIENT={id:'', name:'?', color:'#8A8F99'};
 function person(id){ return S.people.filter(function(p){return p.id===id;})[0] || NOBODY; }
 function project(id){ return S.projects.filter(function(p){return p.id===id;})[0] || NOPROJ; }
 function task(id){ return S.tasks.filter(function(t){return t.id===id;})[0]; }
+function client(id){ return S.clients.filter(function(c){return c.id===id;})[0] || NOCLIENT; }
+// A task belongs to one client, and optionally to one of that client's projects
+function taskClientId(t){ var p=t.project?project(t.project):null; return (p&&p.id&&p.clientId)||t.clientId||''; }
+function taskClient(t){ return client(taskClientId(t)); }
+// What a task is shown under: its project, or for a task without a project, its client dressed as one
+function taskProj(t){
+  var p=t.project?project(t.project):NOPROJ; if(p.id) return p;
+  var c=taskClient(t); if(!c.id) return NOPROJ;
+  return {id:'', clientId:c.id, client:c.name, name:'', color:c.color||NOPROJ.color, pm:c.pm, drive:c.drive, contact:c.contact};
+}
+function clientProjects(cid){ return S.projects.filter(function(p){ return p.clientId===cid; }); }
+function clientTasks(cid){ return S.tasks.filter(function(t){ return taskClientId(t)===cid; }); }
+function looseTasks(cid){ return S.tasks.filter(function(t){ return !(t.project&&project(t.project).id) && t.clientId===cid; }); }
+function clientLabel(p){ return p.client+(p.name?': '+p.name:''); }
+// Keep the rule: a task in a project always has that project's client
+function setTaskProject(t, pid){ var p=pid?project(pid):NOPROJ; t.project=p.id||''; if(p.id&&p.clientId) t.clientId=p.clientId; }
+function setTaskClient(t, cid){ t.clientId=cid||''; if(t.project && project(t.project).clientId!==t.clientId) t.project=''; }
+// Moving a project to another client moves its tasks too; returns what to put back on undo
+function setProjectClient(p, cid){
+  var c=client(cid); if(!c.id) return null;
+  var back={clientId:p.clientId, client:p.client, tasks:[]};
+  p.clientId=c.id; p.client=c.name; persist('projects',p);
+  S.tasks.forEach(function(t){ if(t.project===p.id && t.clientId!==c.id){ back.tasks.push([t,t.clientId]); t.clientId=c.id; persist('tasks',t); } });
+  return back;
+}
+// A renamed client: its projects keep a copy of the name for Telegram messages and exports
+function renameClient(c, name){ c.name=name; persist('clients',c); clientProjects(c.id).forEach(function(p){ if(p.client!==name){ p.client=name; persist('projects',p); } }); }
+function clientOpts(sel, withNone){ return (withNone?'<option value="">'+esc(L('Choose a client'))+'</option>':'')+S.clients.filter(function(c){ return !c.archived||c.id===sel; }).slice().sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); }).map(function(c){ return '<option value="'+esc(c.id)+'"'+(c.id===sel?' selected':'')+'>'+esc(c.name)+'</option>'; }).join(''); }
+function projOpts(cid, sel){ return '<option value=""'+(sel?'':' selected')+'>'+esc(L('No project'))+'</option>'+S.projects.filter(function(p){ return p.clientId===cid && (!p.archived||p.id===sel); }).map(function(p){ return '<option value="'+esc(p.id)+'"'+(p.id===sel?' selected':'')+'>'+esc(p.name||p.client)+'</option>'; }).join(''); }
+// Where a new task starts: the client or project on screen, or the first project this PM runs
+function taskDefaults(extra){
+  var pid=(S.view==='project'?S.project:null)||(S.view==='review'&&task(S.task)?task(S.task).project:null), cid=null;
+  if(S.view==='client') cid=S.client;
+  if(S.view==='review'&&task(S.task)) cid=taskClientId(task(S.task));
+  if(!pid && !cid){ var fp=S.projects.filter(function(p){return p.pm===S.me&&!p.archived;})[0]||S.projects.filter(function(p){return !p.archived;})[0]; if(fp){ pid=fp.id; } }
+  if(pid && !cid) cid=project(pid).clientId;
+  if(!cid && S.clients.length===1) cid=S.clients[0].id;
+  return Object.assign({kind:'task', project:pid||'', clientId:cid||'', due:iso(d(nextFriday()))}, extra||{});
+}
 function me(){ return person(S.me); }
 function isPM(){ return me().role==='pm'; }
-function pmOf(t){ var p=project(t.project); return person(p.pm); }
+function pmOf(t){ return person(taskProj(t).pm); }
 function crew(){ return S.people.filter(function(p){return p.role==='designer'||p.role==='video';}); }
 function isExec(){ return me().role==='exec'; }
+// Super admin (Tulgaa): opens anyone's account without their PIN and manages the team. The role itself stays as it is.
+function isAdmin(){ return !!me().admin; }
 function initials(n){ return String(n||'?').split(/[\s-]+/).map(function(w){return w[0]||'';}).join('').slice(0,2).toUpperCase(); }
 function av(p,lg){ var col=esc(p.color||'#8A8F99'); return '<span class="'+(lg?'av-lg':'av')+'" style="background:'+col+';--c:'+col+'" title="'+esc(p.name)+'">'+esc(initials(p.name))+'</span>'; }
 var TONE={todo:'',doing:'warn',review:'red',done:'ok'};
@@ -1846,6 +1926,7 @@ function bootHosted(){
 function startHosted(){
   DB=supaDB(SB); S.uid='studio';
   try{ var rm=localStorage.getItem('bo.me'); if(rm) S.remember=rm; }catch(e){}
+  try{ var ad=sessionStorage.getItem('bo.admin'); if(ad) S.admin=ad; }catch(e){}
   startLive();
 }
 function studioLogin(pw){
@@ -1863,16 +1944,24 @@ function sha(text){
 }
 function pinHash(pid,pin){ return sha('brandon:'+pid+':'+pin); }
 function enterAs(pid){
-  S.me=pid; S.trail=[]; S.allAnn=false; S.view=null; S.recurDone=false;
-  if(S.hosted){ try{ localStorage.setItem('bo.me',pid); }catch(e){} }
+  if(person(pid).admin) setAdmin(pid);
+  S.me=pid; S.trail=[]; S.allAnn=false; S.view=null; S.recurDone=false; S.layout={}; S.sel=[];
+  // while the super admin is inside someone else's account, this device still remembers the admin
+  if(S.hosted){ try{ localStorage.setItem('bo.me', adminOn()&&S.admin!==pid?S.admin:pid); }catch(e){} }
   S.modal=null; go(home()); setTimeout(openDeepLink,60);
 }
+// ================= Super admin =================
+// After the admin has come in with their own PIN (or on their own remembered device), this browser tab opens
+// any account without that person's PIN, until the admin locks it. Everyone else always needs their own PIN.
+function setAdmin(pid){ S.admin=pid; try{ if(pid) sessionStorage.setItem('bo.admin',pid); else sessionStorage.removeItem('bo.admin'); }catch(e){} }
+function adminOn(){ return !!(S.admin && person(S.admin).admin); }
+function needsPin(pid){ return S.hosted && S.remember!==pid && !adminOn(); }
 function pinBody(md){
   var p=person(md.id), create=!p.pinHash;
   var title=create?(md.step2?L('Repeat your PIN'):L('Create your 4-digit PIN')):L('Enter your PIN');
   return '<div style="display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center">'+av(p,true)+'<h2>'+esc(p.name)+'</h2><p class="muted" style="margin:-6px 0 0">'+esc(title)+'</p>'+
     '<input class="input pin-in" id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]*" aria-label="PIN" style="width:180px;text-align:center;font-size:28px;letter-spacing:.5em;font-weight:800">'+
-    '<p class="err" id="pinerr" role="alert"></p>'+(create?'':'<p class="muted s13" style="margin:0">'+esc(L('Forgot it? Ask Suvdaa or Reka to reset your PIN.'))+'</p>')+'</div><div class="m-a" style="justify-content:center"><button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button></div>';
+    '<p class="err" id="pinerr" role="alert"></p>'+(create?'':'<p class="muted s13" style="margin:0">'+esc(L('Forgot it? Ask Tulgaa, Suvdaa or Reka to reset your PIN.'))+'</p>')+'</div><div class="m-a" style="justify-content:center"><button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button></div>';
 }
 function checkPin(val){
   var md=S.modal, p=person(md.id);
@@ -1919,12 +2008,12 @@ var TEMPLATES={
   custom:{label:'Custom', tasks:[]}
 };
 function leastBusy(role){ var c=S.people.filter(function(p){ return p.role===role; }).sort(function(a,b){ return active(a.id)-active(b.id); })[0]; return (c||crew()[0]||me()).id; }
-function templateTasks(type, deadline, pid, by){
+function templateTasks(type, deadline, pid, by, cid){
   var tp=TEMPLATES[type]; if(!tp) return [];
   var span=Math.max(1, days(deadline||iso(d(14)))), load={};
   S.people.forEach(function(p){ load[p.id]=active(p.id); });
   function pickFor(role){ var c=S.people.filter(function(p){ return p.role===role; }).sort(function(a,b){ return load[a.id]-load[b.id]; })[0]; var id=(c||crew()[0]||me()).id; load[id]=(load[id]||0)+1; return id; }
-  return tp.tasks.map(function(t){ var off=Math.max(1, Math.round(t[2]*span)); return {id:newId('t'), project:pid, title:L(t[0]), who:pickFor(t[1]), due:iso(d(off)), status:'todo', by:by, created:iso(TODAY), versions:[], brief:'', shoot:t[3]?'?':''}; });
+  return tp.tasks.map(function(t){ var off=Math.max(1, Math.round(t[2]*span)); return {id:newId('t'), project:pid, clientId:cid||'', title:L(t[0]), who:pickFor(t[1]), due:iso(d(off)), status:'todo', by:by, created:iso(TODAY), versions:[], brief:'', shoot:t[3]?'?':''}; });
 }
 
 // ================= Repeating work for retainers =================
@@ -1936,7 +2025,7 @@ function runRecurring(){
     var key=periodKey(p.recur.every); if(p.recur.last===key) return;
     var make=function(){
       if(p.recur.last===key) return;
-      p.recur.items.forEach(function(it){ add('tasks',{id:newId('t'), project:p.id, title:it[0]+' · '+periodLabel(p.recur.every), who:leastBusy(it[1]), due:periodDue(p.recur.every), status:'todo', by:p.pm, created:iso(TODAY), versions:[], brief:'', shoot:'', recurring:true}); });
+      p.recur.items.forEach(function(it){ add('tasks',{id:newId('t'), project:p.id, clientId:p.clientId||'', title:it[0]+' · '+periodLabel(p.recur.every), who:leastBusy(it[1]), due:periodDue(p.recur.every), status:'todo', by:p.pm, created:iso(TODAY), versions:[], brief:'', shoot:'', recurring:true}); });
       p.recur.last=key; persist('projects',p); softRender();
     };
     if(S.mode==='live' && DB) DB.doc('meta/recur-'+p.id+'-'+key).acquire({holder:S.me||'x', ttlMs:600000}).then(function(r){ if(r.acquired) make(); }).catch(function(){});
@@ -1948,7 +2037,7 @@ function runRecurring(){
 function exportCsv(){
   if(window.claude && !S.hosted){ toast(L('Could not download here. Open the hosted version to export.')); return; }
   var rows=[[L('Client'),L('Project'),L('Task'),L('Who'),L('Status'),L('Due'),L('Versions'),L('Last decision')]];
-  S.tasks.forEach(function(t){ var p=project(t.project), v=last(t); rows.push([p.client,p.name,t.title,person(t.who).name,L(STATUS[t.status]),t.due,t.versions.length,v&&v.decision?L(v.decision==='approved'?'Approved':'Sent back with notes'):'']); });
+  S.tasks.forEach(function(t){ var p=taskProj(t), v=last(t); rows.push([p.client,p.name,t.title,person(t.who).name,L(STATUS[t.status]),t.due,t.versions.length,v&&v.decision?L(v.decision==='approved'?'Approved':'Sent back with notes'):'']); });
   var csv='﻿'+rows.map(function(r){ return r.map(function(c){ c=String(c==null?'':c); return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c; }).join(','); }).join('\n');
   try{ var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download='brandon-studio-'+iso(TODAY)+'.csv'; document.body.appendChild(a); a.click(); a.remove(); toast(L('Spreadsheet downloaded')); }
   catch(e){ toast(L('Could not download here. Open the hosted version to export.')); }
@@ -2925,8 +3014,10 @@ function render(){
   if(S.mode==='login'){ morph(root,vLogin()); renderModal(); renderPalette(); setTimeout(function(){ var x=$('#spw'); if(x&&document.activeElement!==x) x.focus(); },30); return; }
   if(S.mode==='loading' || (S.mode==='live' && !S.ready && !S.people.length)){ morph(root,vLoading()); renderModal(); renderPalette(); return; }
   if(!S.me){ document.body.classList.remove('framed'); morph(root, S.people.length ? vPick() : vSetup()); renderModal(); renderPalette(); return; }
+  if(isAdmin() && S.admin!==S.me) setAdmin(S.me);
   if(!S.view) S.view=home();
-  var allowed=isExec()?['dash','projects','project','review','finance']:isPM()?null:['home','review','finance'];
+  var allowed=isExec()?['dash','clients','client','projects','project','review','finance']:isPM()?null:['home','review','finance'];
+  if(allowed && isAdmin()) allowed=allowed.concat(['settings']);
   if(allowed && allowed.indexOf(S.view)<0) S.view=home();
   if(S.view==='finance' && !hasFinance()) S.view=home();
   if(S.ready && isPM() && !S.recurDone){ S.recurDone=true; setTimeout(runRecurring,400); }
@@ -2936,16 +3027,17 @@ function render(){
   var u=me(), pm=isPM(), h='';
   if(S.mode==='demo' && !window.BO_BRIDGE) h+='<div class="demo-bar">'+esc(L('Demo mode. Changes are not saved.'))+'</div>';
   if(S.readonly) h+='<div class="demo-bar warn">'+esc(L("You can view this, but you can't make changes. Ask Suvdaa or Reka for access."))+'</div>';
+  if(adminOn() && S.admin!==S.me) h+='<div class="demo-bar admin-bar"><span>'+esc(L("You are in {name}'s account as super admin.",{name:u.name}))+'</span><button class="btn sm" data-act="pick" data-id="'+esc(S.admin)+'">'+esc(L('Back to {name}',{name:person(S.admin).name}))+'</button></div>';
   if(S.slow) h+='<div class="demo-bar warn">'+esc(L("Can't reach the data yet. Check your connection."))+'</div>';
   h+='<header class="topbar"><div class="bar-in"><button class="brand" data-act="go" data-v="'+home()+'" aria-label="BrandOn Studio"><span class="mark">'+LOGO+'</span><b>BrandOn <span>Studio</span></b></button>';
   h+=wsSwitcher();
   h+='<div class="bar-r"><button class="search" data-act="palette" aria-label="'+esc(L('Search'))+'">'+ICON.search+'<span>'+esc(L('Search or jump to'))+'</span><kbd>'+(IS_MAC?'⌘':'Ctrl')+' K</kbd></button>'+
     '<button class="icon-btn" data-act="switch" title="'+esc(L('Switch person'))+'" aria-label="'+esc(L('Switch person'))+'">'+ICON.swap+'</button>'+
     '<div class="menu-w"><button class="userbtn" data-act="menu" aria-haspopup="true" aria-expanded="'+S.menu+'">'+av(u)+'<span class="hide-s">'+esc(u.name)+'</span>'+ICON.down+'</button>'+(S.menu?vMenu():'')+'</div></div></div></header>';
-  var V={home:vHome, needs:vNeeds, projects:vProjects, project:vProject, agency:vAgency, settings:vSettings, finance:vFinance, dash:vDash};
+  var V={home:vHome, needs:vNeeds, clients:vClients, client:vClient, projects:vProjects, project:vProject, agency:vAgency, settings:vSettings, finance:vFinance, dash:vDash};
   if(S.view!=='settings') S.wsCur=wsOf(S.view);
   // drop selections that no longer exist (deleted elsewhere, or finance locked)
-  S.sel=S.sel.filter(function(s){ return s.k==='task'?!!task(s.id):s.k==='project'?!!project(s.id).id:s.k==='event'?S.events.some(function(x){return x.id===s.id;}):s.k==='person'?!!person(s.id).id:FIN.unlocked; });
+  S.sel=S.sel.filter(function(s){ return s.k==='task'?!!task(s.id):s.k==='project'?!!project(s.id).id:s.k==='client'?!!client(s.id).id:s.k==='event'?S.events.some(function(x){return x.id===s.id;}):s.k==='person'?!!person(s.id).id:FIN.unlocked; });
   h+=frameHtml((V[S.view]||vHome)(), entering);
   // phones keep the round add button; on a desktop the tools rail does the same job (N)
   if(!S.readonly && isSmall()) h+=(S.view==='finance'?(FIN.unlocked?'<div class="fab-w"><button class="fab" data-act="ftxnew" aria-label="'+esc(F('Гүйлгээ нэмэх','Add transaction'))+'">'+ICON.plus+'</button></div>':''):(isExec()?'':fabHtml()));
@@ -2954,7 +3046,7 @@ function render(){
   renderModal(); renderPalette(); shellAfter();
 }
 function fabHtml(){
-  var items=isPM()?[['newtask',ICON.check,L('New task')],['newproj',ICON.folder,L('New project')],['newevent',ICON.cal,L('Add to planner')],['go-agency',ICON.mega,L('Announce')]]:null;
+  var items=isPM()?[['newtask',ICON.check,L('New task')],['newclient',ICON.users,L('New client')],['newproj',ICON.folder,L('New project')],['newevent',ICON.cal,L('Add to planner')],['go-agency',ICON.mega,L('Announce')]]:null;
   var h=S.fab&&items?'<div class="fab-scrim" data-act="fab"></div>':'';
   h+='<div class="fab-w">';
   if(S.fab&&items) h+='<div class="fab-menu" role="menu">'+items.map(function(x){ return '<button class="fab-item" role="menuitem" data-act="'+(x[0]==='go-agency'?'go':x[0])+'"'+(x[0]==='go-agency'?' data-v="agency"':'')+'>'+x[1]+esc(x[2])+'</button>'; }).join('')+'</div>';
@@ -2967,7 +3059,7 @@ function vMenu(){
     '<button class="menu-item" data-act="theme" role="menuitemcheckbox" aria-checked="'+S.dark+'">'+ICON.moon+esc(L('Dark mode'))+'<span class="switch'+(S.dark?' on':'')+'" aria-hidden="true"></span></button>'+
     (tgOn()?'<button class="menu-item" data-act="tg" role="menuitem">'+ICON.send+esc(me().tgChat?L('Telegram connected'):L('Connect Telegram'))+(me().tgChat?'<span class="chip ok" style="margin-left:auto">'+ICON.check+'</span>':'')+'</button>':'')+
     '<button class="menu-item" data-act="keys" role="menuitem">'+ICON.key+esc(L('Keyboard shortcuts'))+'<kbd>?</kbd></button>'+
-    (isPM()?'<button class="menu-item" data-act="go" data-v="settings" role="menuitem">'+ICON.users+esc(L('Team settings'))+'</button>':'')+
+    (isPM()||isAdmin()?'<button class="menu-item" data-act="go" data-v="settings" role="menuitem">'+ICON.users+esc(L('Team settings'))+'</button>':'')+
     '<button class="menu-item" data-act="switch" role="menuitem">'+ICON.swap+esc(L('Switch person'))+'</button>'+
   '</div>';
 }
@@ -2981,12 +3073,13 @@ function vPick(){
     return '<div class="group-l">'+esc(L(g[1]))+'</div>'+ps.map(function(p){
       k++; var load='';
       if(p.role==='exec'){ load='<span class="chip">'+esc(L('Agency overview'))+'</span>'; }
-      else if(p.role==='pm'){ var r=S.tasks.filter(function(t){return t.status==='review'&&project(t.project).pm===p.id;}).length; load=r?'<span class="chip warn">'+esc(L('{n} to review',{n:r}))+'</span>':'<span class="chip ok">'+ICON.check+esc(L('Nothing to review'))+'</span>'; }
+      else if(p.role==='pm'){ var r=S.tasks.filter(function(t){return t.status==='review'&&taskProj(t).pm===p.id;}).length; load=r?'<span class="chip warn">'+esc(L('{n} to review',{n:r}))+'</span>':'<span class="chip ok">'+ICON.check+esc(L('Nothing to review'))+'</span>'; }
       else { var a=active(p.id), ch=S.tasks.filter(function(t){return t.who===p.id&&changesAsked(t);}).length; load='<span class="chip">'+esc(L('{n} active',{n:a}))+'</span>'+(ch?'<span class="chip red">'+esc(L('{n} to fix',{n:ch}))+'</span>':''); }
       return '<button class="person" data-act="pick" data-id="'+esc(p.id)+'">'+av(p,true)+'<div style="min-width:0"><b>'+esc(p.name)+'</b><div class="muted">'+esc(L(ROLES[p.role]))+'</div><div class="load">'+load+'</div></div>'+(k<10?'<kbd>'+k+'</kbd>':'')+'</button>';
     }).join('');
   }).join('')+'</div>';
-  return '<div class="login"><div class="login-h"><span class="mark" style="width:52px;height:52px;border-radius:16px">'+LOGO+'</span><div class="eyebrow">BrandOn Studio · '+esc(today())+'</div><h1 class="display">'+esc(L("Who's working today?"))+'</h1><p class="lede" style="text-align:center">'+esc(S.mode==='demo'?L('Demo: tap a name to see their view. Nothing is saved.'):L('Tap your name to go in. The Switch person button at the top brings you back here.'))+'</p></div>'+grid+'<div class="login-f">'+langSeg()+'<button class="btn ghost sm" data-act="theme">'+(S.dark?ICON.sun:ICON.moon)+esc(L(S.dark?'Light mode':'Dark mode'))+'</button></div></div>';
+  var adm=adminOn()&&S.hosted?'<div class="card admin-pick"><span>'+esc(L('Super admin: {name}. Tap anyone to open their account without a PIN.',{name:person(S.admin).name}))+'</span><button class="btn sm" data-act="adminlock">'+ICON.lock+esc(L('Lock'))+'</button></div>':'';
+  return '<div class="login"><div class="login-h"><span class="mark" style="width:52px;height:52px;border-radius:16px">'+LOGO+'</span><div class="eyebrow">BrandOn Studio · '+esc(today())+'</div><h1 class="display">'+esc(L("Who's working today?"))+'</h1><p class="lede" style="text-align:center">'+esc(S.mode==='demo'?L('Demo: tap a name to see their view. Nothing is saved.'):L('Tap your name to go in. The Switch person button at the top brings you back here.'))+'</p></div>'+adm+grid+'<div class="login-f">'+langSeg()+'<button class="btn ghost sm" data-act="theme">'+(S.dark?ICON.sun:ICON.moon)+esc(L(S.dark?'Light mode':'Dark mode'))+'</button></div></div>';
 }
 function vSetup(){ return '<div class="login"><div class="login-h"><span class="mark" style="width:52px;height:52px;border-radius:16px">'+LOGO+'</span><h1 class="display">'+esc(L('Set up your team'))+'</h1><p class="lede" style="text-align:center">'+esc(L('Nobody is here yet. Add yourself first, then add the team in Team settings.'))+'</p>'+langSeg()+'<button class="btn primary xl" data-act="join">'+esc(L('Join the team'))+'</button></div></div>'; }
 
@@ -3002,7 +3095,7 @@ function vHome(){
   h+=annBlock();
   if(!next) h+=zeroBlock();
   else {
-    var p=project(next.project), due=dueLabel(next.due), vb=verb(next), v=last(next), drive=safeUrl(p.drive), ch=changesAsked(next);
+    var p=taskProj(next), due=dueLabel(next.due), vb=verb(next), v=last(next), drive=safeUrl(p.drive), ch=changesAsked(next);
     if(!hinted()) h+='<div class="hint-pop" role="note">'+esc(L('This card is always your next step. Finish it and the next one moves up.'))+'<button class="btn sm" data-act="hinted">'+esc(L('OK'))+'</button></div>';
     h+='<section class="focus" aria-label="'+esc(L('Next task'))+'"><div class="focus-b">'+
       '<div class="focus-top"><span class="pdot" style="background:'+esc(p.color)+'"></span>'+esc(p.client)+'<span class="chip '+due.tone+'">'+esc(due.t)+'</span>'+(drive?'<a class="tp-link" href="'+esc(drive)+'" target="_blank" rel="noopener">'+ICON.folder+esc(L('Drive folder'))+'</a>':'')+'</div>'+
@@ -3040,7 +3133,7 @@ function approvedWork(){ return S.tasks.filter(function(t){ var v=last(t); retur
 function wallBlock(){
   var list=approvedWork().slice(0,6); if(!list.length) return '';
   return '<div class="sec"><h3>'+esc(L('Studio wall'))+'</h3><span class="muted">'+esc(L('Recently approved, by the whole team'))+'</span></div><div class="wall">'+list.map(function(t){
-    var v=last(t), p=project(t.project);
+    var v=last(t), p=taskProj(t);
     return '<figure><button class="wimg" data-act="openreview" data-id="'+esc(t.id)+'" aria-label="'+esc(t.title)+'" style="display:block;width:100%">'+coverHtml(t,'')+'</button><figcaption>'+av(person(t.who))+'<div style="min-width:0"><b>'+esc(t.title)+'</b><span class="muted">'+esc(p.client)+' · '+esc(person(t.who).name)+'</span></div></figcaption></figure>';
   }).join('')+'</div>';
 }
@@ -3065,7 +3158,7 @@ function weekBlock(editable){
 }
 function hinted(){ if(window.BO_BRIDGE) return true; try{ return localStorage.getItem('bo.hint.'+S.me)==='1'; }catch(e){ return !!S.hintDone; } }
 function row(t){
-  var p=project(t.project), due=dueLabel(t.due), vb=S.readonly?null:verb(t);
+  var p=taskProj(t), due=dueLabel(t.due), vb=S.readonly?null:verb(t);
   var right = vb ? '<button class="btn'+(vb.act==='submit'?' primary':'')+'" data-act="'+vb.act+'" data-id="'+esc(t.id)+'">'+esc(vb.label)+'</button>'
     : t.status==='review' ? '<span class="chip red hide-s"><span class="dot"></span>'+esc(L('Needs feedback'))+'</span>' : t.status==='done' ? '<span class="chip ok">'+ICON.check+esc(L('Completed'))+'</span>' : '';
   return '<div class="rw"><span class="pdot" style="background:'+esc(p.color)+'"></span><button class="rw-m" data-act="'+(t.versions.length?'openreview':'info')+'" data-id="'+esc(t.id)+'"><b>'+esc(t.title)+'</b><span class="muted">'+esc(p.client)+(t.status==='done'?'':' · <span class="'+(due.tone==='red'?'red':'')+'">'+esc(due.t)+'</span>')+(t.shoot?' · '+esc(t.shoot):'')+'</span></button>'+right+'</div>';
@@ -3085,7 +3178,7 @@ function stageFor(v, fi, f, can, cmp){
 }
 function vReview(){
   var t=task(S.task); if(!t){ S.view=home(); return ''; }
-  var p=project(t.project); S.curSample=!!t.sample;
+  var p=taskProj(t); S.curSample=!!t.sample;
   var vi=S.ver==null?t.versions.length-1:S.ver, v=t.versions[vi];
   var canComment = !!v && !S.readonly && isPM() && vi===t.versions.length-1 && t.status==='review';
   var prev = S.compare && vi>0 ? t.versions[vi-1] : null;
@@ -3134,7 +3227,7 @@ function weekStats(){
 }
 function waitLabel(v){ var n=days(v.date); return n===0?L('sent today'):L('waiting {n} days',{n:-n}); }
 function vNeeds(){
-  var mineP=function(t){ return project(t.project).pm===S.me; };
+  var mineP=function(t){ return taskProj(t).pm===S.me; };
   var fb=S.tasks.filter(function(t){return t.status==='review'&&mineP(t);}).sort(function(a,b){return a.due.localeCompare(b.due);});
   var fbo=S.tasks.filter(function(t){return t.status==='review'&&!mineP(t);});
   var late=S.tasks.filter(function(t){return (t.status==='todo'||t.status==='doing')&&days(t.due)<0&&mineP(t);});
@@ -3142,18 +3235,18 @@ function vNeeds(){
   var h='<header><div class="eyebrow">'+esc(today())+'</div><h1 class="display">'+esc(greeting())+', '+esc(me().name)+'<span class="dot">.</span></h1><p class="lede">'+esc(fb.length?L('{n} pieces of work are waiting for your eye.',{n:fb.length}):L('Nothing waiting for you. The team is heads down.'))+'</p></header>';
   h+=annBlock();
   h+='<div class="stats"><div class="stat ink"><b>'+st.approved+'</b><span>'+esc(L('approved this week'))+'</span></div><div class="stat"><b>'+st.back+'</b><span>'+esc(L('sent back this week'))+'</span></div><div class="stat"><b'+(st.late?' class="red"':'')+'>'+st.late+'</b><span>'+esc(L('running late'))+'</span></div></div>';
-  if(fb.length) h+='<div class="sec"><h3>'+esc(L('Waiting for you'))+'</h3><span class="muted">'+fb.length+'</span></div><div class="queue">'+fb.map(function(t){ var p=project(t.project), v=last(t); return '<button class="qcard" data-act="openreview" data-id="'+esc(t.id)+'"><div class="qimg">'+coverHtml(t)+'<span class="tag">v'+t.versions.length+'</span></div><div class="qb"><span class="tp"><span class="pdot" style="background:'+esc(p.color)+'"></span>'+esc(p.client)+'</span><b class="t">'+esc(t.title)+'</b><span class="qmeta">'+av(person(t.who))+esc(person(t.who).name)+' · '+esc(waitLabel(v))+'</span></div></button>'; }).join('')+'</div>';
-  if(late.length) h+='<div class="sec"><h3>'+esc(L('Running late'))+'</h3></div><div class="rows">'+late.map(function(t){ var p=project(t.project); return '<div class="rw"><span class="pdot" style="background:'+esc(p.color)+'"></span><button class="rw-m" data-act="info" data-id="'+esc(t.id)+'"><b>'+esc(t.title)+'</b><span class="muted">'+esc(p.client)+' · '+esc(person(t.who).name)+' · <span class="red">'+esc(dueLabel(t.due).t)+'</span></span></button>'+av(person(t.who))+'</div>'; }).join('')+'</div>';
+  if(fb.length) h+='<div class="sec"><h3>'+esc(L('Waiting for you'))+'</h3><span class="muted">'+fb.length+'</span></div><div class="queue">'+fb.map(function(t){ var p=taskProj(t), v=last(t); return '<button class="qcard" data-act="openreview" data-id="'+esc(t.id)+'"><div class="qimg">'+coverHtml(t)+'<span class="tag">v'+t.versions.length+'</span></div><div class="qb"><span class="tp"><span class="pdot" style="background:'+esc(p.color)+'"></span>'+esc(p.client)+'</span><b class="t">'+esc(t.title)+'</b><span class="qmeta">'+av(person(t.who))+esc(person(t.who).name)+' · '+esc(waitLabel(v))+'</span></div></button>'; }).join('')+'</div>';
+  if(late.length) h+='<div class="sec"><h3>'+esc(L('Running late'))+'</h3></div><div class="rows">'+late.map(function(t){ var p=taskProj(t); return '<div class="rw"><span class="pdot" style="background:'+esc(p.color)+'"></span><button class="rw-m" data-act="info" data-id="'+esc(t.id)+'"><b>'+esc(t.title)+'</b><span class="muted">'+esc(p.client)+' · '+esc(person(t.who).name)+' · <span class="red">'+esc(dueLabel(t.due).t)+'</span></span></button>'+av(person(t.who))+'</div>'; }).join('')+'</div>';
   var myp=S.projects.filter(function(p){return p.pm===S.me&&!p.archived;}), op=S.projects.filter(function(p){return p.pm!==S.me&&!p.archived;});
   if(myp.length) h+='<div class="sec"><h3>'+esc(L('Your projects'))+'</h3><span class="muted">'+myp.length+'</span></div>'+projRows(myp);
   if(op.length) h+='<details class="done"><summary>'+esc(L('Other projects {n}',{n:op.length}))+'</summary>'+projRows(op)+'</details>';
   return h;
 }
-function projRows(list){
+function projRows(list, inClient){
   return '<div class="rows">'+list.map(function(p){
     var ts=S.tasks.filter(function(t){return t.project===p.id;}), st=projStatus(p.id), dn=ts.filter(function(t){return t.status==='done';}).length;
     var team=[]; ts.forEach(function(t){ if(t.status!=='done' && team.indexOf(t.who)<0) team.push(t.who); });
-    return '<button class="rw rw-btn" data-act="openproj" data-id="'+esc(p.id)+'"><span class="pdot" style="background:'+esc(p.color)+'"></span><span class="rw-m"><b>'+esc(p.client)+'</b><span class="muted">'+esc(p.name)+' · '+esc(L('{a}/{b} done',{a:dn,b:ts.length}))+' · PM '+esc(person(p.pm).name)+(p.deadline&&!p.delivered?' · '+esc(dueLabel(p.deadline).t):'')+(p.recur?' · '+esc(L(p.recur.every==='month'?'Every month':'Every week')):'')+'</span></span><span class="avs hide-s">'+team.map(function(id){return av(person(id));}).join('')+'</span>'+(p.delivered?'<span class="chip ok">'+ICON.check+esc(L('Delivered'))+'</span>':chip(st))+'</button>';
+    return '<button class="rw rw-btn" data-act="openproj" data-id="'+esc(p.id)+'"><span class="pdot" style="background:'+esc(p.color)+'"></span><span class="rw-m"><b>'+esc(inClient?(p.name||p.client):p.client)+'</b><span class="muted">'+(inClient?'':esc(p.name)+' · ')+esc(L('{a}/{b} done',{a:dn,b:ts.length}))+' · PM '+esc(person(p.pm).name)+(p.deadline&&!p.delivered?' · '+esc(dueLabel(p.deadline).t):'')+(p.recur?' · '+esc(L(p.recur.every==='month'?'Every month':'Every week')):'')+'</span></span><span class="avs hide-s">'+team.map(function(id){return av(person(id));}).join('')+'</span>'+(p.delivered?'<span class="chip ok">'+ICON.check+esc(L('Delivered'))+'</span>':chip(st))+'</button>';
   }).join('')+'</div>';
 }
 function vProjects(){
@@ -3167,10 +3260,59 @@ function vProjects(){
   if(!S.projects.length) h+='<div class="empty" style="margin-top:28px">'+esc(L('Add a project first.'))+'</div>';
   return h;
 }
+// ================= Clients: the top level. Each client holds its projects, and tasks that sit under no project =================
+function clientStatus(cid){
+  var ts=clientTasks(cid);
+  if(!ts.length || ts.every(function(t){return t.status==='todo';})) return 'todo';
+  if(ts.every(function(t){return t.status==='done';})) return 'done';
+  if(ts.some(function(t){return t.status==='review';})) return 'review';
+  return 'doing';
+}
+function clientRows(list){
+  return '<div class="rows">'+list.map(function(c){
+    var ps=clientProjects(c.id).filter(function(p){ return !p.archived; }), ts=clientTasks(c.id), open=ts.filter(function(t){ return t.status!=='done'; }).length, lo=looseTasks(c.id).length, st=clientStatus(c.id);
+    var team=[]; ts.forEach(function(t){ if(t.status!=='done' && team.indexOf(t.who)<0) team.push(t.who); });
+    return '<button class="rw rw-btn" data-act="openclient" data-id="'+esc(c.id)+'"><span class="pdot" style="background:'+esc(c.color||NOCLIENT.color)+'"></span><span class="rw-m"><b>'+esc(c.name)+'</b><span class="muted">'+esc(L('{n} projects',{n:ps.length}))+' · '+esc(L('{n} open tasks',{n:open}))+(lo?' · '+esc(L('{n} without a project',{n:lo})):'')+(c.pm?' · PM '+esc(person(c.pm).name):'')+'</span></span><span class="avs hide-s">'+team.map(function(id){return av(person(id));}).join('')+'</span>'+chip(st)+'</button>';
+  }).join('')+'</div>';
+}
+function vClients(){
+  var live=S.clients.filter(function(c){ return !c.archived; }).sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); }), arch=S.clients.filter(function(c){ return c.archived; });
+  var h='<header class="ph-head"><div><div class="eyebrow">'+esc(L('{n} clients',{n:live.length}))+'</div><h1 class="display">'+esc(L('Clients'))+'</h1><p class="lede">'+esc(L('Every project and task belongs to a client. Open one to see all its work.'))+'</p></div>'+(isPM()&&!S.readonly?'<div class="ph-tools"><button class="btn" data-act="newclient">'+ICON.plus+esc(L('New client'))+'</button><button class="btn ghost" data-act="go" data-v="projects">'+ICON.folder+esc(L('All projects'))+'</button></div>':'<div class="ph-tools"><button class="btn ghost" data-act="go" data-v="projects">'+ICON.folder+esc(L('All projects'))+'</button></div>')+'</header>';
+  var act=live.filter(function(c){ return clientStatus(c.id)!=='done'; }), quiet=live.filter(function(c){ return clientStatus(c.id)==='done'; });
+  if(act.length) h+='<div class="sec"><h3>'+esc(L('Active'))+'</h3><span class="muted">'+act.length+'</span></div>'+clientRows(act);
+  if(quiet.length) h+='<div class="sec"><h3>'+esc(L('Completed'))+'</h3><span class="muted">'+quiet.length+'</span></div>'+clientRows(quiet);
+  if(arch.length) h+='<details class="done"><summary>'+esc(L('Archive {n}',{n:arch.length}))+'</summary>'+clientRows(arch)+'</details>';
+  if(!S.clients.length) h+='<div class="empty" style="margin-top:28px">'+esc(L('No clients yet. Add the first one.'))+'</div>';
+  return h;
+}
+function taskRowsByStatus(ts){
+  var h='';
+  ['review','doing','todo','done'].forEach(function(s){
+    var list=ts.filter(function(t){return t.status===s;});
+    if(list.length) h+='<div class="sec"><h3>'+esc(L(STATUS[s]))+'</h3><span class="muted">'+list.length+'</span></div><div class="rows">'+list.map(function(t){ return '<div class="rw">'+av(person(t.who))+'<button class="rw-m" data-act="'+(t.versions.length?'openreview':'info')+'" data-id="'+esc(t.id)+'"><b>'+esc(t.title)+'</b><span class="muted">'+esc(person(t.who).name)+(t.status==='done'?'':' · '+esc(dueLabel(t.due).t))+(changesAsked(t)?' · <span class="red">'+esc(L('changes asked'))+'</span>':'')+'</span></button><button class="icon-btn sm" data-act="info" data-id="'+esc(t.id)+'" aria-label="'+esc(L('Edit task'))+'">'+ICON.dots+'</button></div>'; }).join('')+'</div>';
+  });
+  return h;
+}
+function vClient(){
+  var c=client(S.client); if(!c.id){ S.view='clients'; return vClients(); }
+  var ps=clientProjects(c.id), live=ps.filter(function(p){ return !p.archived; }), arch=ps.filter(function(p){ return p.archived; });
+  var ts=clientTasks(c.id), lo=looseTasks(c.id), dn=ts.filter(function(t){ return t.status==='done'; }).length, drive=safeUrl(c.drive), ed=isPM()&&!S.readonly;
+  var h='<button class="btn ghost sm back" data-act="back">'+ICON.back+esc(L('Back'))+'</button><header class="ph-head"><div><div class="tp"><span class="pdot" style="background:'+esc(c.color||NOCLIENT.color)+'"></span>'+esc(L('Client'))+' '+chip(clientStatus(c.id))+(c.pm?'<span class="muted">PM '+esc(person(c.pm).name)+'</span>':'')+'</div><h1 class="display">'+esc(c.name)+'</h1>'+wavy(ts.length?dn/ts.length:0, L('{a}/{b} done',{a:dn,b:ts.length}))+'</div><div class="ph-tools">'+
+    (drive?'<a class="btn ghost" href="'+esc(drive)+'" target="_blank" rel="noopener">'+ICON.folder+esc(L('Open Drive folder'))+'</a>':'')+
+    (ed?'<button class="btn ghost" data-act="editclient" data-id="'+esc(c.id)+'">'+esc(L('Edit'))+'</button><button class="btn ghost" data-act="newproj" data-client="'+esc(c.id)+'">'+ICON.folder+esc(L('New project'))+'</button>':'')+
+    (S.readonly?'':'<button class="btn primary" data-act="newtask" data-client="'+esc(c.id)+'">'+ICON.plus+esc(L('Add task'))+'</button>')+'</div></header>';
+  h+='<div class="fin-stats">'+statTile(L('Projects'), String(live.length), '')+statTile(L('Open tasks'), String(ts.filter(function(t){ return t.status!=='done'; }).length), '')+statTile(L('Waiting for review'), String(ts.filter(function(t){ return t.status==='review'; }).length), '')+statTile(L('Without a project'), String(lo.length), '')+'</div>';
+  if(c.contact||c.notes) h+='<div class="pinfo">'+(c.notes?'<div class="pbrief"><div class="eyebrow">'+esc(L('Notes'))+'</div><p>'+esc(c.notes)+'</p></div>':'')+'<div class="pmeta">'+(c.contact?'<div><div class="eyebrow">'+esc(L('Client contact'))+'</div><b>'+esc(c.contact)+'</b></div>':'')+'</div></div>';
+  h+='<div class="sec"><h3>'+esc(L('Projects'))+'</h3><span class="muted">'+live.length+'</span></div>'+(live.length?projRows(live,true):'<p class="muted s13">'+esc(L('No projects yet.'))+'</p>');
+  if(arch.length) h+='<details class="done"><summary>'+esc(L('Archive {n}',{n:arch.length}))+'</summary>'+projRows(arch,true)+'</details>';
+  h+='<div class="sec"><h3>'+esc(L('Tasks without a project'))+'</h3><span class="muted">'+lo.length+'</span></div>';
+  h+=lo.length?taskRowsByStatus(lo).replace(/<div class="sec"><h3>/g,'<div class="sec sub"><h3>'):'<p class="muted s13">'+esc(L('Small one-off tasks for this client go here. Add one with Add task and leave the project empty.'))+'</p>';
+  return h;
+}
 function vProject(){
   var p=project(S.project); if(!p.id){ S.view=home(); return vNeeds(); }
   var ts=S.tasks.filter(function(t){return t.project===p.id;}), drive=safeUrl(p.drive), dn=ts.filter(function(t){return t.status==='done';}).length;
-  var h='<button class="btn ghost sm back" data-act="back">'+ICON.back+esc(L('Back'))+'</button><header class="ph-head"><div><div class="tp"><span class="pdot" style="background:'+esc(p.color)+'"></span>'+esc(p.client)+' '+chip(projStatus(p.id))+'<span class="muted">PM '+esc(person(p.pm).name)+'</span></div><h1 class="display">'+esc(p.name||p.client)+'</h1>'+wavy(ts.length?dn/ts.length:0, L('{a}/{b} done',{a:dn,b:ts.length}))+'</div><div class="ph-tools">'+
+  var h='<button class="btn ghost sm back" data-act="back">'+ICON.back+esc(L('Back'))+'</button><header class="ph-head"><div><div class="tp"><span class="pdot" style="background:'+esc(p.color)+'"></span>'+(client(p.clientId).id?'<button class="lnk" data-act="openclient" data-id="'+esc(p.clientId)+'" data-nosel="1">'+esc(p.client)+'</button>':esc(p.client))+' '+chip(projStatus(p.id))+'<span class="muted">PM '+esc(person(p.pm).name)+'</span></div><h1 class="display">'+esc(p.name||p.client)+'</h1>'+wavy(ts.length?dn/ts.length:0, L('{a}/{b} done',{a:dn,b:ts.length}))+'</div><div class="ph-tools">'+
     (drive?'<a class="btn ghost" href="'+esc(drive)+'" target="_blank" rel="noopener">'+ICON.folder+esc(L('Open Drive folder'))+'</a>':'')+
     (isPM()&&!S.readonly?'<button class="btn ghost" data-act="editproj" data-id="'+esc(p.id)+'">'+esc(L('Edit'))+'</button>':'')+
     (S.readonly?'':'<button class="btn primary" data-act="newtask" data-proj="'+esc(p.id)+'">'+ICON.plus+esc(L('Add task'))+'</button>')+'</div></header>';
@@ -3200,11 +3342,11 @@ function vDash(){
   h+=annBlock();
   h+='<div class="fin-stats">'+statTile(L('Active projects'), String(act.length), '')+statTile(L('Waiting for review'), String(rev), '')+statTile(L('Running late'), String(late), '', late?'neg':'')+statTile(L('Approved this week'), String(st.approved), '', 'ink')+'</div>';
   var people=S.people.filter(function(p){ return p.role==='designer'||p.role==='video'||p.role==='pm'; });
-  var maxA=Math.max(1,Math.max.apply(null,people.map(function(p){ return p.role==='pm'?S.tasks.filter(function(t){return t.status==='review'&&project(t.project).pm===p.id;}).length:active(p.id); })));
+  var maxA=Math.max(1,Math.max.apply(null,people.map(function(p){ return p.role==='pm'?S.tasks.filter(function(t){return t.status==='review'&&taskProj(t).pm===p.id;}).length:active(p.id); })));
   h+='<div class="sec"><h3>'+esc(L('Team'))+'</h3><span class="muted">'+esc(L('What everyone is on'))+'</span></div><div class="rows">'+people.map(function(p){
-    var n=p.role==='pm'?S.tasks.filter(function(t){return t.status==='review'&&project(t.project).pm===p.id;}).length:active(p.id);
+    var n=p.role==='pm'?S.tasks.filter(function(t){return t.status==='review'&&taskProj(t).pm===p.id;}).length:active(p.id);
     var cur=S.tasks.filter(function(t){ return t.who===p.id&&(t.status==='doing'||t.status==='todo'); }).sort(function(a,b){return rank(a)-rank(b);})[0];
-    return '<div class="rw">'+av(p)+'<span class="rw-m"><b>'+esc(p.name)+'</b><span class="muted">'+esc(p.role==='pm'?L('{n} to review',{n:n}):cur?cur.title+' · '+project(cur.project).client:L('Nothing to do right now. New tasks show up here.'))+'</span></span><div class="load-bar hide-s"><i style="width:'+Math.round(n/maxA*100)+'%"></i></div><span class="chip">'+esc(p.role==='pm'?n:L('{n} active',{n:n}))+'</span></div>';
+    return '<div class="rw">'+av(p)+'<span class="rw-m"><b>'+esc(p.name)+'</b><span class="muted">'+esc(p.role==='pm'?L('{n} to review',{n:n}):cur?cur.title+' · '+taskProj(cur).client:L('Nothing to do right now. New tasks show up here.'))+'</span></span><div class="load-bar hide-s"><i style="width:'+Math.round(n/maxA*100)+'%"></i></div><span class="chip">'+esc(p.role==='pm'?n:L('{n} active',{n:n}))+'</span></div>';
   }).join('')+'</div>';
   if(act.length) h+='<div class="sec"><h3>'+esc(L('Projects'))+'</h3><span class="muted">'+act.length+'</span></div>'+projRows(act);
   if(hasFinance()) h+='<div class="sec"><h3>'+esc(L('Finance'))+'</h3></div><button class="card fin-link" data-act="go" data-v="finance"><span class="fin-lock">'+ICON.lock+'</span><span class="rw-m"><b>'+esc(L('Open finance'))+'</b><span class="muted">'+esc(L('Money in and out, sales against the plan, payroll'))+'</span></span>'+ICON.arrow+'</button>';
@@ -3255,7 +3397,8 @@ function monthBlock(mref){
 function vSettings(){
   var h='<button class="btn ghost sm back" data-act="back">'+ICON.back+esc(L('Back'))+'</button><header><h1 class="display">'+esc(L('Team settings'))+'</h1></header>';
   h+='<div class="sec"><h3>'+esc(L('Team'))+'</h3><span class="muted">'+S.people.length+'</span></div><div class="rows">'+S.people.map(function(p){
-    return '<div class="rw">'+av(p)+'<span class="rw-m"><b>'+esc(p.name)+'</b><span class="muted">'+esc(L(ROLES[p.role]))+(tgOn()?' · '+esc(p.tgChat?L('Telegram connected'):L('Telegram not connected')):'')+(S.hosted?' · '+esc(p.pinHash?L('PIN set'):L('No PIN yet')):'')+'</span></span>'+(hasFinance()&&!S.readonly?'<button class="btn ghost sm'+(p.finance?' on':'')+'" data-act="finaccess" data-id="'+esc(p.id)+'" aria-pressed="'+(!!p.finance)+'">'+ICON.lock+esc(p.finance?L('Finance access'):L('No finance'))+'</button>':'')+(S.readonly?'':(S.hosted&&p.pinHash?'<button class="btn ghost sm" data-act="resetpin" data-id="'+esc(p.id)+'">'+esc(L('Reset PIN'))+'</button>':'')+(p.id===S.me?'':'<button class="btn ghost sm" data-act="rmperson" data-id="'+esc(p.id)+'">'+esc(L('Remove'))+'</button>'))+'</div>';
+    var guard=p.admin&&!isAdmin();
+    return '<div class="rw">'+av(p)+'<span class="rw-m"><b>'+esc(p.name)+'</b><span class="muted">'+esc(L(ROLES[p.role]))+(p.admin?' · '+esc(L('Super admin')):'')+(tgOn()?' · '+esc(p.tgChat?L('Telegram connected'):L('Telegram not connected')):'')+(S.hosted?' · '+esc(p.pinHash?L('PIN set'):L('No PIN yet')):'')+'</span></span>'+(isAdmin()&&p.id!==S.me?'<button class="btn ghost sm" data-act="pick" data-id="'+esc(p.id)+'">'+esc(L('Open account'))+'</button>':'')+(hasFinance()&&!S.readonly&&!guard?'<button class="btn ghost sm'+(p.finance?' on':'')+'" data-act="finaccess" data-id="'+esc(p.id)+'" aria-pressed="'+(!!p.finance)+'">'+ICON.lock+esc(p.finance?L('Finance access'):L('No finance'))+'</button>':'')+(S.readonly||guard?'':(S.hosted&&p.pinHash?'<button class="btn ghost sm" data-act="resetpin" data-id="'+esc(p.id)+'">'+esc(L('Reset PIN'))+'</button>':'')+(p.id===S.me||p.admin?'':'<button class="btn ghost sm" data-act="rmperson" data-id="'+esc(p.id)+'">'+esc(L('Remove'))+'</button>'))+'</div>';
   }).join('')+'</div>';
   if(!S.readonly) h+='<form data-form="person" class="card addp"><b>'+esc(L('Add a person'))+'</b><div class="addp-r"><label class="sr" for="np">'+esc(L('Name'))+'</label><input class="input" id="np" placeholder="'+esc(L('Name'))+'"><div class="chips" role="group" aria-label="'+esc(L('Role'))+'">'+['designer','video','pm','exec'].map(function(r){ return '<button type="button" class="pick" data-act="prole" data-r="'+r+'" aria-pressed="'+((S.prole||'designer')===r)+'">'+esc(L(ROLES[r]))+'</button>'; }).join('')+'</div><button class="btn primary" type="submit">'+ICON.plus+esc(L('Add a person'))+'</button></div><p class="err" id="perr" role="alert"></p></form>';
   var nSample=['projects','tasks','ann','events'].reduce(function(n,c){ return n+S[c].filter(function(x){return x.sample;}).length; },0);
@@ -3271,17 +3414,19 @@ function palItems(){
   function m(s){ return !q || String(s).toLowerCase().indexOf(q)>=0; }
   var acts=[
     {g:'Actions', icon:ICON.plus, label:L('New task'), kbd:'N', run:'newtask'},
+    isPM()?{g:'Actions', icon:ICON.users, label:L('New client'), run:'newclient'}:null,
     isPM()?{g:'Actions', icon:ICON.folder, label:L('New project'), run:'newproj'}:null,
     isPM()?{g:'Actions', icon:ICON.cal, label:L('Add to planner'), run:'newevent'}:null,
     {g:'Actions', icon:S.dark?ICON.sun:ICON.moon, label:L(S.dark?'Light mode':'Dark mode'), run:'theme'},
     {g:'Actions', icon:ICON.globe, label:LANG==='mn'?'English':'Монгол', run:'lang', arg:LANG==='mn'?'en':'mn'},
     {g:'Actions', icon:ICON.swap, label:L('Switch person'), run:'switch'}
   ].filter(Boolean);
-  if(isPM()) [['needs','Review'],['projects','Projects'],['agency','Agency']].forEach(function(x){ acts.push({g:'Go to', icon:ICON.arrow, label:L(x[1]), run:'go', arg:x[0]}); });
+  if(isPM()) [['needs','Review'],['clients','Clients'],['projects','Projects'],['agency','Agency']].forEach(function(x){ acts.push({g:'Go to', icon:ICON.arrow, label:L(x[1]), run:'go', arg:x[0]}); });
   if(hasFinance()) acts.push({g:'Go to', icon:ICON.lock, label:L('Finance'), run:'go', arg:'finance'});
   acts.forEach(function(a){ if(m(a.label)) out.push(a); });
-  var tasks=S.tasks.filter(function(t){ return (isPM()||t.who===S.me) && (m(t.title)||m(project(t.project).client)); }).slice(0,8);
-  tasks.forEach(function(t){ out.push({g:'Tasks', icon:'<span class="pdot" style="background:'+esc(project(t.project).color)+'"></span>', label:t.title, sub:project(t.project).client+' · '+L(STATUS[t.status]), run:t.versions.length?'openreview':'info', arg:t.id}); });
+  var tasks=S.tasks.filter(function(t){ return (isPM()||t.who===S.me) && (m(t.title)||m(taskProj(t).client)); }).slice(0,8);
+  tasks.forEach(function(t){ out.push({g:'Tasks', icon:'<span class="pdot" style="background:'+esc(taskProj(t).color)+'"></span>', label:t.title, sub:taskProj(t).client+' · '+L(STATUS[t.status]), run:t.versions.length?'openreview':'info', arg:t.id}); });
+  if(isPM()||isExec()) S.clients.filter(function(c){ return m(c.name); }).slice(0,5).forEach(function(c){ out.push({g:'Clients', icon:'<span class="pdot" style="background:'+esc(c.color||NOCLIENT.color)+'"></span>', label:c.name, sub:L('{n} projects',{n:clientProjects(c.id).length}), run:'openclient', arg:c.id}); });
   if(isPM()) S.projects.filter(function(p){ return m(p.client)||m(p.name); }).slice(0,5).forEach(function(p){ out.push({g:'Projects', icon:'<span class="pdot" style="background:'+esc(p.color)+'"></span>', label:p.client, sub:p.name, run:'openproj', arg:p.id}); });
   if(q) S.people.filter(function(p){ return m(p.name); }).forEach(function(p){ out.push({g:'People', icon:av(p), label:L('View as {name}',{name:p.name}), sub:L(ROLES[p.role]), run:'pick', arg:p.id}); });
   return out;
@@ -3546,7 +3691,7 @@ document.addEventListener('keydown', function(e){
 Object.assign(MN, {
   'Today':'Өнөөдөр', 'Production':'Үйлдвэрлэл', 'Planning':'Төлөвлөлт', 'Money':'Мөнгө', 'Workspaces':'Ажлын орчин',
   'Inspector':'Шинж чанар', 'Nothing selected':'Юу ч сонгоогүй', '{n} selected':'{n} сонгосон', 'Select':'Сонгох', 'Select tool':'Сонгох хэрэгсэл',
-  'Browser':'Төслүүд', 'Review queue':'Хянах дараалал', 'Team':'Баг', 'History':'Түүх', 'Shortcuts':'Товчлол', 'Reset workspace':'Ажлын орчныг сэргээх',
+  'Browser':'Харилцагчид', 'Review queue':'Хянах дараалал', 'Team':'Баг', 'History':'Түүх', 'Shortcuts':'Товчлол', 'Reset workspace':'Ажлын орчныг сэргээх',
   'Hide panel':'Самбар нуух', 'Show panel':'Самбар харуулах', 'Move to the other side':'Нөгөө тал руу зөөх', 'Panel width':'Самбарын өргөн',
   'Synced':'Хадгалагдсан', 'Saving...':'Хадгалж байна...', 'Offline':'Холболтгүй', 'Demo':'Туршилт', 'Saved':'Хадгалсан',
   'Open':'Нээх', 'Open viewer':'Харагч нээх', 'Open thread':'Харилцаа нээх', 'Assignee':'Хариуцагч', 'Due':'Хугацаа', 'Project':'Төсөл', 'Status':'Төлөв',
@@ -3579,7 +3724,7 @@ Object.assign(MN, {
 var WORKSPACES=[
   {id:'today', icon:'spark', label:'Today', views:['home','dash']},
   {id:'review', icon:'eye', label:'Review', views:['needs','review']},
-  {id:'production', icon:'folder', label:'Production', views:['projects','project']},
+  {id:'production', icon:'folder', label:'Production', views:['clients','client','projects','project']},
   {id:'planning', icon:'cal', label:'Planning', views:['agency']},
   {id:'money', icon:'wallet', label:'Money', views:['finance']}
 ];
@@ -3597,7 +3742,7 @@ function wsList(){
 function wsOf(view){ var w=WORKSPACES.filter(function(x){ return x.views.indexOf(view)>=0; })[0]; return w?w.id:(S.wsCur||'today'); }
 function wsHome(id){
   if(S.wsLast[id]) return S.wsLast[id];
-  return {today:isExec()?'dash':'home', review:'needs', production:'projects', planning:'agency', money:'finance'}[id];
+  return {today:isExec()?'dash':'home', review:'needs', production:'clients', planning:'agency', money:'finance'}[id];
 }
 function wsGo(id){
   var w=wsList().filter(function(x){ return x.id===id; })[0]; if(!w) return;
@@ -3606,7 +3751,7 @@ function wsGo(id){
   S.trail=[]; S.sel=[]; go(wsHome(id));
 }
 function wsCount(id){
-  if(id==='review') return S.tasks.filter(function(t){ return t.status==='review' && project(t.project).pm===S.me; }).length;
+  if(id==='review') return S.tasks.filter(function(t){ return t.status==='review' && taskProj(t).pm===S.me; }).length;
   return 0;
 }
 function wsSwitcher(){
@@ -3661,7 +3806,7 @@ function stripHtml(name, which){
 function railHtml(ws){
   var tools=[['tool-select',ICON.cursor,L('Select tool'),'V',true]];
   var nk=newKind(ws); if(nk) tools.push(['tool-new',ICON.plus,nk.label,'N',false]);
-  if(ws==='production'&&isPM()&&!S.readonly) tools.push(['newproj',ICON.folder,L('New project'),'',false]);
+  if(ws==='production'&&isPM()&&!S.readonly){ tools.push(['newclient',ICON.users,L('New client'),'',false]); tools.push(['newproj',ICON.folder,L('New project'),'',false]); }
   tools.push(['palette',ICON.search,L('Search or jump to'),IS_MAC?'⌘K':'Ctrl K',false]);
   var r='<nav class="rail" aria-label="Tools">'+tools.map(function(t){ return '<button class="rail-b'+(t[4]?' on':'')+'" data-act="'+t[0]+'" title="'+esc(t[2])+(t[3]?' ('+t[3]+')':'')+'" aria-label="'+esc(t[2])+'"'+(t[4]?' aria-pressed="true"':'')+'>'+t[1]+'</button>'; }).join('');
   r+='<span class="rail-sp"></span><button class="rail-b" data-act="keys" title="'+esc(L('Shortcuts'))+' (?)" aria-label="'+esc(L('Shortcuts'))+'">'+ICON.key+'</button></nav>';
@@ -3672,7 +3817,7 @@ function newKind(ws){
   if(ws==='planning') return isPM()?{label:L('Add to planner'), run:function(){ openModal({kind:'event'}); }}:null;
   if(ws==='money') return FIN.unlocked?{label:L('Add transaction'), run:function(){ var b=document.createElement('button'); b.dataset.act='ftxnew'; finAction('ftxnew',b); }}:null;
   if(isExec()) return null;
-  return {label:L('New task'), run:function(){ openModal({kind:'task', project:(S.view==='project'?S.project:((S.projects.filter(function(p){return p.pm===S.me;})[0]||S.projects[0]||{}).id)), due:iso(d(nextFriday()))}); }};
+  return {label:L('New task'), run:function(){ openModal(taskDefaults()); }};
 }
 function bottomNav(){
   var list=wsList(); if(list.length<2) return '';
@@ -3685,6 +3830,7 @@ function statusHtml(ws){
   if(ws==='money' && FIN.unlocked) ctx=perLabel();
   else if(ws==='planning'){ var dd=weekDays(S.wk*7); ctx=S.calView==='month'?'':md(dd[0])+' - '+md(dd[6]); }
   else if(S.view==='project') ctx=project(S.project).client;
+  else if(S.view==='client') ctx=client(S.client).name;
   return '<footer class="statusbar"><span class="sb-i">'+esc(S.sel.length?L('{n} selected',{n:S.sel.length}):L('Nothing selected'))+'</span><span class="sb-i"><i class="sb-dot'+(S.slow?' off':'')+'"></i>'+esc(sync)+'</span>'+(ctx?'<span class="sb-i">'+esc(ctx)+'</span>':'')+
     '<span class="sb-sp"></span><button class="sb-b" data-act="history">'+esc(L('History'))+(S.hist.length?' <b>'+S.hist.length+'</b>':'')+'</button><button class="sb-b" data-act="resetlay">'+esc(L('Reset workspace'))+'</button><button class="sb-b" data-act="keys">? '+esc(L('Shortcuts'))+'</button></footer>';
 }
@@ -3692,10 +3838,10 @@ function statusHtml(ws){
 // ---------- left panels ----------
 function leftHtml(ws){
   if(ws==='review'){
-    var mineP=function(t){ return project(t.project).pm===S.me; };
+    var mineP=function(t){ return taskProj(t).pm===S.me; };
     var q=S.tasks.filter(function(t){ return t.status==='review'; }).sort(function(a,b){ return (mineP(b)-mineP(a)) || String((last(a)||{}).date||'').localeCompare(String((last(b)||{}).date||'')); });
     if(!q.length) return '<p class="muted s13 pad">'+esc(L('Nothing waiting for you. The team is heads down.'))+'</p>';
-    return '<div class="plist">'+q.map(function(t){ var p=project(t.project), v=last(t), n=v?-days(v.date):0;
+    return '<div class="plist">'+q.map(function(t){ var p=taskProj(t), v=last(t), n=v?-days(v.date):0;
       return '<button class="pl-r" data-act="openreview" data-id="'+esc(t.id)+'"><span class="pdot" style="background:'+esc(p.color)+'"></span><span class="pl-m"><b>'+esc(t.title)+'</b><span class="muted">'+esc(p.client+' · '+person(t.who).name)+'</span></span><span class="chip '+(n>=3?'warn':'')+'">'+esc(n?n+L('d'):L('new'))+'</span></button>'; }).join('')+'</div>';
   }
   if(ws==='planning'){
@@ -3703,21 +3849,24 @@ function leftHtml(ws){
     return '<div class="plist">'+S.people.map(function(p){ var n=active(p.id), e=ev.filter(function(x){ return x.date>=a && x.date<=b && (x.who==='all'||(x.who||[]).indexOf(p.id)>=0); }).length;
       return '<button class="pl-r" data-act="selperson" data-id="'+esc(p.id)+'">'+av(p)+'<span class="pl-m"><b>'+esc(p.name)+'</b><span class="muted">'+esc(L(ROLES[p.role]||p.role))+'</span></span><span class="pl-n" title="'+esc(L('Active tasks'))+'">'+n+'</span><span class="pl-n quiet" title="'+esc(L('Events this week'))+'">'+e+'</span></button>'; }).join('')+'</div>';
   }
-  // production: projects as bins by client
+  // production: clients, each with its projects and its tasks without a project
   var q2=nrm(S.browseQ), live=S.projects.filter(function(p){ return !p.archived && (!q2 || nrm(p.client+' '+p.name).indexOf(q2)>=0); });
-  var by={}; live.forEach(function(p){ (by[p.client]=by[p.client]||[]).push(p); });
-  var h='<div class="pl-search"><input class="input sm" id="browseq" placeholder="'+esc(L('Search projects'))+'" value="'+esc(S.browseQ)+'" aria-label="'+esc(L('Search projects'))+'"></div>';
-  h+='<button class="pl-r'+(S.view==='projects'?' cur':'')+'" data-act="go" data-v="projects" data-nosel="1">'+ICON.folder+'<span class="pl-m"><b>'+esc(L('All projects'))+'</b></span><span class="pl-n">'+live.length+'</span></button>';
-  Object.keys(by).sort(function(x,y){ return x.localeCompare(y); }).forEach(function(c){
-    h+='<div class="pl-group">'+esc(c)+'</div>'+by[c].map(function(p){ var ts=S.tasks.filter(function(t){ return t.project===p.id; }), dn=ts.filter(function(t){ return t.status==='done'; }).length;
-      return '<button class="pl-r'+(S.view==='project'&&S.project===p.id?' cur':'')+'" data-act="openproj" data-id="'+esc(p.id)+'" data-nosel="1"><span class="pdot" style="background:'+esc(p.color)+'"></span><span class="pl-m"><b>'+esc(p.name||p.client)+'</b><span class="muted">'+esc(dn+'/'+ts.length)+' · <span class="pl-st '+(TONE[projStatus(p.id)]||'')+'"><span class="dot"></span>'+esc(L(STATUS[projStatus(p.id)]))+'</span></span></span></button>'; }).join('');
+  var cls=S.clients.filter(function(c){ return !c.archived && (!q2 || nrm(c.name).indexOf(q2)>=0 || live.some(function(p){ return p.clientId===c.id; })); }).sort(function(x,y){ return String(x.name).localeCompare(String(y.name)); });
+  var h='<div class="pl-search"><input class="input sm" id="browseq" placeholder="'+esc(L('Search clients and projects'))+'" value="'+esc(S.browseQ)+'" aria-label="'+esc(L('Search clients and projects'))+'"></div>';
+  h+='<button class="pl-r'+(S.view==='clients'?' cur':'')+'" data-act="go" data-v="clients" data-nosel="1">'+ICON.users+'<span class="pl-m"><b>'+esc(L('All clients'))+'</b></span><span class="pl-n">'+S.clients.filter(function(c){ return !c.archived; }).length+'</span></button>';
+  h+='<button class="pl-r'+(S.view==='projects'?' cur':'')+'" data-act="go" data-v="projects" data-nosel="1">'+ICON.folder+'<span class="pl-m"><b>'+esc(L('All projects'))+'</b></span><span class="pl-n">'+S.projects.filter(function(p){ return !p.archived; }).length+'</span></button>';
+  cls.forEach(function(c){
+    var ps=live.filter(function(p){ return p.clientId===c.id; }), lo=looseTasks(c.id).filter(function(t){ return t.status!=='done'; }).length;
+    h+='<button class="pl-group pl-client'+(S.view==='client'&&S.client===c.id?' cur':'')+'" data-act="openclient" data-id="'+esc(c.id)+'" data-nosel="1">'+esc(c.name)+'</button>'+ps.map(function(p){ var ts=S.tasks.filter(function(t){ return t.project===p.id; }), dn=ts.filter(function(t){ return t.status==='done'; }).length;
+      return '<button class="pl-r'+(S.view==='project'&&S.project===p.id?' cur':'')+'" data-act="openproj" data-id="'+esc(p.id)+'" data-nosel="1"><span class="pdot" style="background:'+esc(p.color)+'"></span><span class="pl-m"><b>'+esc(p.name||p.client)+'</b><span class="muted">'+esc(dn+'/'+ts.length)+' · <span class="pl-st '+(TONE[projStatus(p.id)]||'')+'"><span class="dot"></span>'+esc(L(STATUS[projStatus(p.id)]))+'</span></span></span></button>'; }).join('')+
+      (lo?'<button class="pl-r pl-loose" data-act="openclient" data-id="'+esc(c.id)+'" data-nosel="1"><span class="pdot hollow"></span><span class="pl-m"><b>'+esc(L('Tasks without a project'))+'</b></span><span class="pl-n">'+lo+'</span></button>':'');
   });
   return h;
 }
 
 // ---------- selection ----------
 // Existing rows already say what they are (data-act + data-id); the frame reads that, so every list joins the same model
-var SEL_KIND={info:'task', openreview:'task', evauto:'task', openproj:'project', editevent:'event', selperson:'person', ftxedit:'tx', fdeal:'deal'};
+var SEL_KIND={info:'task', openreview:'task', evauto:'task', openproj:'project', openclient:'client', editevent:'event', selperson:'person', ftxedit:'tx', fdeal:'deal'};
 function selKey(k,id){ return k+':'+id; }
 function isSel(k,id){ return S.sel.some(function(s){ return s.k===k && s.id===id; }); }
 function selectEl(el, ev){
@@ -3742,7 +3891,8 @@ function openSel(){
   var s=S.sel[0], el=document.querySelector('#canvas [data-id="'+cssEsc(s.id)+'"][data-act]')||document.querySelector('[data-id="'+cssEsc(s.id)+'"][data-act]');
   if(s.k==='task'){ var t=task(s.id); if(!t) return; if(t.versions.length){ S.task=t.id; S.ver=null; pushGo('review'); } else openTask(t); return; }
   if(s.k==='project'){ S.project=s.id; pushGo('project'); return; }
-  if(s.k==='person'){ openModal({kind:'task', who:s.id, project:((S.projects.filter(function(p){return p.pm===S.me;})[0]||S.projects[0]||{}).id), due:iso(d(nextFriday()))}); return; }
+  if(s.k==='client'){ S.client=s.id; pushGo('client'); return; }
+  if(s.k==='person'){ openModal(taskDefaults({who:s.id})); return; }
   if(el){ S.bypass=true; el.click(); S.bypass=false; }
 }
 function cssEsc(s){ return String(s).replace(/["\\]/g,'\\$&'); }
@@ -3804,6 +3954,7 @@ function taskBarActs(s){
     out.push({label:L('Open thread'), attrs:'data-act="thread" data-id="'+esc(t.id)+'"'});
   }
   if(s.k==='project'){ out.push({label:L('Open'), attrs:'data-act="openproj" data-id="'+esc(s.id)+'" data-nosel="1"', primary:true, key:'↵'}); if(!S.readonly) out.push({label:L('New task'), attrs:'data-act="newtask" data-proj="'+esc(s.id)+'"'}); }
+  if(s.k==='client'){ out.push({label:L('Open'), attrs:'data-act="openclient" data-id="'+esc(s.id)+'" data-nosel="1"', primary:true, key:'↵'}); if(!S.readonly) out.push({label:L('New task'), attrs:'data-act="newtask" data-client="'+esc(s.id)+'"'}); }
   if(s.k==='event' && isPM() && !S.readonly) out.push({label:L('Edit all fields'), attrs:'data-act="editevent" data-id="'+esc(s.id)+'" data-nosel="1"', primary:true, key:'↵'});
   if(s.k==='person' && !S.readonly && !isExec()) out.push({label:L('Assign a task'), attrs:'data-act="selopen"', primary:true, key:'↵'});
   if(s.k==='tx') out.push({label:L('Edit all fields'), attrs:'data-act="ftxedit" data-id="'+esc(s.id)+'" data-nosel="1"', primary:true, key:'↵'});
@@ -3816,14 +3967,15 @@ function insRow(label, inner){ return '<div class="ins-r"><span class="ins-l">'+
 function insSec(name, body, open){ return '<details class="ins-s"'+(open===false?'':' open')+'><summary>'+esc(name)+'</summary><div class="ins-sb">'+body+'</div></details>'; }
 function inspectorHtml(ws){
   if(S.sel.length>1) return '<div class="ins-empty"><b>'+esc(L('{n} selected',{n:S.sel.length}))+'</b><p class="muted s13">'+esc(L('Use the bar at the bottom to change them together.'))+'</p></div>';
-  if(S.sel.length===1){ var s=S.sel[0], f={task:insTask, project:insProject, event:insEvent, person:insPerson, tx:insTx, deal:insDeal}[s.k]; if(f){ var out=f(s.id); if(out) return out; } }
+  if(S.sel.length===1){ var s=S.sel[0], f={task:insTask, project:insProject, client:insClient, event:insEvent, person:insPerson, tx:insTx, deal:insDeal}[s.k]; if(f){ var out=f(s.id); if(out) return out; } }
   if(ws==='production' && S.view==='project') return insProject(S.project, true);
+  if(ws==='production' && S.view==='client') return insClient(S.client, true);
   return insSummary(ws);
 }
 function insHead(color, kicker, title){ return '<div class="ins-h">'+(color?'<span class="pdot" style="background:'+esc(color)+'"></span>':'')+'<span class="eyebrow">'+esc(kicker)+'</span><h3>'+esc(title)+'</h3></div>'; }
 function insTask(id){
   var t=task(id); if(!t) return '';
-  var p=project(t.project), ed=canEditTask(t), dis=ed?'':' disabled', v=last(t), due=dueLabel(t.due);
+  var p=taskProj(t), ed=canEditTask(t), dis=ed?'':' disabled', v=last(t), due=dueLabel(t.due);
   var people=S.people.filter(function(x){ return x.role!=='exec'; });
   var h=insHead(p.color, p.client, t.title);
   h+='<div class="ins-state">'+chip(t.status)+'<span class="muted s13">'+esc(sentence(t))+'</span></div>';
@@ -3832,7 +3984,8 @@ function insTask(id){
     insRow(L('Title'), '<input class="input sm" data-ins="task:'+esc(t.id)+':title" value="'+esc(t.title)+'"'+dis+'>')+
     insRow(L('Assignee'), '<select class="input sm" data-ins="task:'+esc(t.id)+':who"'+dis+'>'+people.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===t.who?' selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+'</select>')+
     insRow(L('Due'), '<input class="input sm" type="date" data-ins="task:'+esc(t.id)+':due" value="'+esc(t.due||'')+'"'+dis+'><span class="chip '+due.tone+'">'+esc(due.t)+'</span>')+
-    insRow(L('Project'), '<select class="input sm" data-ins="task:'+esc(t.id)+':project"'+dis+'>'+S.projects.filter(function(x){ return !x.archived||x.id===t.project; }).map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===t.project?' selected':'')+'>'+esc(x.client+(x.name?': '+x.name:''))+'</option>'; }).join('')+'</select>')+
+    insRow(L('Client'), '<select class="input sm" data-ins="task:'+esc(t.id)+':clientId"'+dis+'>'+clientOpts(taskClientId(t), !taskClientId(t))+'</select>')+
+    insRow(L('Project'), '<select class="input sm" data-ins="task:'+esc(t.id)+':project"'+dis+'>'+projOpts(taskClientId(t), t.project&&project(t.project).id?t.project:'')+'</select>')+
     (t.shoot?insRow(L('Place'), '<input class="input sm" data-ins="task:'+esc(t.id)+':shoot" value="'+esc(t.shoot)+'"'+dis+'>'):''));
   h+=insSec(L('Brief'), '<textarea class="input sm" rows="4" data-ins="task:'+esc(t.id)+':brief"'+dis+' placeholder="'+esc(L('What, for whom, must-haves, reference links'))+'">'+esc(t.brief||'')+'</textarea>');
   if(v) h+=insSec(L('Last version'), insRow(L('Sent by'), esc(person(t.who).name))+insRow(L('Date'), esc(short(v.date)))+(v.comments&&v.comments.length?insRow(L('Notes'), esc(String(v.comments.length))):'')+((v.files||[]).filter(function(f){ return safeUrl(f.url); }).map(function(f){ return '<a class="ins-link" href="'+esc(safeUrl(f.url))+'" target="_blank" rel="noopener">'+ICON.link+esc(f.name||L('Drive link'))+'</a>'; }).join('')));
@@ -3847,7 +4000,7 @@ function insProject(id, implicit){
   var h=insHead(p.color, L('Project'), p.client+(p.name?': '+p.name:''));
   h+='<div class="ins-state">'+chip(projStatus(p.id))+'<span class="muted s13">'+esc(L('{a}/{b} done',{a:dn,b:ts.length}))+'</span></div>'+wavy(ts.length?dn/ts.length:0, '');
   h+=insSec(L('Properties'),
-    insRow(L('Client'), '<input class="input sm" data-ins="project:'+esc(p.id)+':client" value="'+esc(p.client||'')+'"'+dis+'>')+
+    insRow(L('Client'), '<select class="input sm" data-ins="project:'+esc(p.id)+':clientId"'+dis+'>'+clientOpts(p.clientId, !client(p.clientId).id)+'</select>')+
     insRow(L('Project'), '<input class="input sm" data-ins="project:'+esc(p.id)+':name" value="'+esc(p.name||'')+'"'+dis+'>')+
     insRow('PM', '<select class="input sm" data-ins="project:'+esc(p.id)+':pm"'+dis+'>'+pms.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===p.pm?' selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+'</select>')+
     insRow(L('Final deadline'), '<input class="input sm" type="date" data-ins="project:'+esc(p.id)+':deadline" value="'+esc(p.deadline||'')+'"'+dis+'>')+
@@ -3857,6 +4010,22 @@ function insProject(id, implicit){
   var team={}; ts.forEach(function(t){ if(t.status!=='done') team[t.who]=(team[t.who]||0)+1; });
   if(Object.keys(team).length) h+=insSec(L('Team'), Object.keys(team).map(function(w){ return '<div class="ins-person">'+av(person(w))+'<span>'+esc(person(w).name)+'</span><span class="muted s13">'+team[w]+'</span></div>'; }).join(''));
   h+='<div class="ins-a">'+(implicit?'':'<button class="btn sm" data-act="openproj" data-id="'+esc(p.id)+'" data-nosel="1">'+esc(L('Open'))+'</button>')+(S.readonly?'':'<button class="btn sm ghost" data-act="newtask" data-proj="'+esc(p.id)+'">'+ICON.plus+esc(L('New task'))+'</button>')+(ed?'<button class="btn sm ghost" data-act="editproj" data-id="'+esc(p.id)+'">'+esc(L('Edit all fields'))+'</button>':'')+'</div>';
+  return h;
+}
+function insClient(id, implicit){
+  var c=client(id); if(!c.id) return '';
+  var ed=isPM()&&!S.readonly, dis=ed?'':' disabled', ts=clientTasks(c.id), dn=ts.filter(function(t){ return t.status==='done'; }).length;
+  var pms=S.people.filter(function(x){ return x.role==='pm'; });
+  var h=insHead(c.color, L('Client'), c.name);
+  h+='<div class="ins-state">'+chip(clientStatus(c.id))+'<span class="muted s13">'+esc(L('{a}/{b} done',{a:dn,b:ts.length}))+'</span></div>'+wavy(ts.length?dn/ts.length:0, '');
+  h+=insSec(L('Properties'),
+    insRow(L('Name'), '<input class="input sm" data-ins="client:'+esc(c.id)+':name" value="'+esc(c.name||'')+'"'+dis+'>')+
+    insRow('PM', '<select class="input sm" data-ins="client:'+esc(c.id)+':pm"'+dis+'><option value=""></option>'+pms.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===c.pm?' selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+'</select>')+
+    insRow(L('Contact'), '<input class="input sm" data-ins="client:'+esc(c.id)+':contact" value="'+esc(c.contact||'')+'"'+dis+'>')+
+    insRow(L('Drive folder'), '<input class="input sm" data-ins="client:'+esc(c.id)+':drive" value="'+esc(c.drive||'')+'" inputmode="url"'+dis+'>'));
+  h+=insSec(L('Notes'), '<textarea class="input sm" rows="4" data-ins="client:'+esc(c.id)+':notes"'+dis+'>'+esc(c.notes||'')+'</textarea>');
+  h+=insSec(L('Projects')+' · '+clientProjects(c.id).length, clientProjects(c.id).map(function(p){ return '<button class="ins-item" data-act="openproj" data-id="'+esc(p.id)+'" data-nosel="1"><b>'+esc(p.name||p.client)+'</b><span class="muted">'+esc(L(STATUS[projStatus(p.id)]))+'</span></button>'; }).join('')||'<p class="muted s13">0</p>');
+  h+='<div class="ins-a">'+(implicit?'':'<button class="btn sm" data-act="openclient" data-id="'+esc(c.id)+'" data-nosel="1">'+esc(L('Open'))+'</button>')+(S.readonly?'':'<button class="btn sm ghost" data-act="newtask" data-client="'+esc(c.id)+'">'+ICON.plus+esc(L('New task'))+'</button>')+(ed?'<button class="btn sm ghost" data-act="editclient" data-id="'+esc(c.id)+'">'+esc(L('Edit all fields'))+'</button>':'')+'</div>';
   return h;
 }
 function insEvent(id){
@@ -3878,7 +4047,7 @@ function insPerson(id){
   var mine=S.tasks.filter(function(t){ return t.who===p.id && t.status!=='done'; }).sort(function(a,b){ return String(a.due).localeCompare(String(b.due)); });
   var dd=weekDays(S.wk*7), a=iso(dd[0]), b=iso(dd[6]), ev=allEvents().filter(function(x){ return x.date>=a && x.date<=b && (x.who==='all'||(x.who||[]).indexOf(p.id)>=0); });
   var h='<div class="ins-h ins-ph">'+av(p,'av-lg')+'<div><span class="eyebrow">'+esc(L(ROLES[p.role]||p.role))+'</span><h3>'+esc(p.name)+'</h3></div></div>';
-  h+=insSec(L('Active tasks')+' · '+mine.length, mine.length?mine.map(function(t){ var due=dueLabel(t.due); return '<button class="ins-item" data-act="info" data-id="'+esc(t.id)+'"><b>'+esc(t.title)+'</b><span class="muted">'+esc(project(t.project).client)+' · <span class="'+(due.tone==='red'?'red':'')+'">'+esc(due.t)+'</span></span></button>'; }).join(''):'<p class="muted s13">0</p>');
+  h+=insSec(L('Active tasks')+' · '+mine.length, mine.length?mine.map(function(t){ var due=dueLabel(t.due); return '<button class="ins-item" data-act="info" data-id="'+esc(t.id)+'"><b>'+esc(t.title)+'</b><span class="muted">'+esc(taskProj(t).client)+' · <span class="'+(due.tone==='red'?'red':'')+'">'+esc(due.t)+'</span></span></button>'; }).join(''):'<p class="muted s13">0</p>');
   h+=insSec(L('This week')+' · '+ev.length, ev.length?ev.map(function(e){ return '<div class="ins-ev" style="--k:'+(KINDS[e.kind]||KINDS.meeting).color+'"><b>'+esc(dshort(e.date)+(e.time?' '+e.time:''))+'</b> '+esc(e.title)+'</div>'; }).join(''):'<p class="muted s13">0</p>');
   if(!S.readonly && !isExec()) h+='<div class="ins-a"><button class="btn sm" data-act="selopen">'+ICON.plus+esc(L('Assign a task'))+'</button></div>';
   return h;
@@ -3918,7 +4087,7 @@ function insSummary(ws){
     var mine=S.tasks.filter(function(t){ return t.who===S.me && t.status!=='done'; }), nx=mine.filter(function(t){ return t.status!=='review'; }).sort(function(a,b){ return String(a.due).localeCompare(String(b.due)); })[0];
     h+=stat(L('Active tasks'), mine.filter(function(t){ return t.status!=='review'; }).length)+stat(L('Waiting for review'), mine.filter(function(t){ return t.status==='review'; }).length)+stat(L('Events today'), allEvents().filter(function(e){ return e.date===iso(TODAY) && forMe(e); }).length)+(nx?stat(L('Next deadline'), dueLabel(nx.due).t, dueLabel(nx.due).tone==='red'?'red':''):'');
   } else if(ws==='review'){
-    var q=S.tasks.filter(function(t){ return t.status==='review' && project(t.project).pm===S.me; }), old=q.reduce(function(m,t){ var v=last(t); return Math.max(m, v?-days(v.date):0); },0);
+    var q=S.tasks.filter(function(t){ return t.status==='review' && taskProj(t).pm===S.me; }), old=q.reduce(function(m,t){ var v=last(t); return Math.max(m, v?-days(v.date):0); },0);
     h+=stat(L('Waiting'), q.length, q.length?'warn-t':'')+stat(L('Oldest wait'), old?L('waited {n} days',{n:old}):'0', old>=3?'warn-t':'');
   } else if(ws==='production'){
     h+=stat(L('Active projects'), S.projects.filter(function(p){ return !p.archived && !p.delivered; }).length)+stat(L('Delivered'), S.projects.filter(function(p){ return p.delivered; }).length)+stat(L('Archived'), S.projects.filter(function(p){ return p.archived; }).length);
@@ -3939,8 +4108,14 @@ document.addEventListener('change', function(e){
   var el=e.target;
   if(el.dataset && el.dataset.ins){
     var parts=el.dataset.ins.split(':'), k=parts[0], id=parts[1], f=parts[2], v=el.value;
-    if(k==='task'){ var t=task(id); if(!canEditTask(t)) return; if(f==='title'&&!v.trim()) { el.value=t.title; return; } var was=t[f]; t[f]=f==='title'?v.trim():v; persist('tasks',t); logChange(L('Task saved'), function(){ t[f]=was; persist('tasks',t); }); }
-    else if(k==='project'){ var p=project(id); if(!isPM()||S.readonly) return; if(f==='client'&&!v.trim()){ el.value=p.client; return; } var wasP=p[f]; p[f]=f==='drive'?safeUrl(v):v; persist('projects',p); logChange(L('Project saved'), function(){ p[f]=wasP; persist('projects',p); }); }
+    if(k==='task'){ var t=task(id); if(!canEditTask(t)) return; if(f==='title'&&!v.trim()) { el.value=t.title; return; }
+      if(f==='project'||f==='clientId'){ if(f==='clientId'&&!v){ render(); return; } var wasPC={project:t.project, clientId:t.clientId}; if(f==='project') setTaskProject(t,v); else setTaskClient(t,v); persist('tasks',t); logChange(L('Task saved'), function(){ t.project=wasPC.project; t.clientId=wasPC.clientId; persist('tasks',t); }); render(); return; }
+      var was=t[f]; t[f]=f==='title'?v.trim():v; persist('tasks',t); logChange(L('Task saved'), function(){ t[f]=was; persist('tasks',t); }); }
+    else if(k==='project'){ var p=project(id); if(!isPM()||S.readonly) return;
+      if(f==='clientId'){ var bk=setProjectClient(p, v); if(bk) logChange(L('Project saved'), function(){ p.clientId=bk.clientId; p.client=bk.client; persist('projects',p); bk.tasks.forEach(function(x){ x[0].clientId=x[1]; persist('tasks',x[0]); }); }); render(); return; }
+      var wasP=p[f]; p[f]=f==='drive'?safeUrl(v):v; persist('projects',p); logChange(L('Project saved'), function(){ p[f]=wasP; persist('projects',p); }); }
+    else if(k==='client'){ var c=client(id); if(!c.id||!isPM()||S.readonly) return; if(f==='name'){ var nm=v.trim(); if(!nm){ el.value=c.name; return; } var wasN=c.name; renameClient(c, nm); logChange(L('Client saved'), function(){ renameClient(c, wasN); }); render(); return; }
+      var wasC=c[f]; c[f]=f==='drive'?safeUrl(v):v; persist('clients',c); logChange(L('Client saved'), function(){ c[f]=wasC; persist('clients',c); }); }
     else if(k==='event'){ var ev=S.events.filter(function(x){ return x.id===id; })[0]; if(!ev||!isPM()||S.readonly) return; var wasE=ev[f]; ev[f]=v; persist('events',ev); logChange(L('Saved'), function(){ ev[f]=wasE; persist('events',ev); }); }
     else if(k==='tx'){ var tx=FIN.data.fin_tx.filter(function(x){ return x.id===id; })[0]; if(!tx||S.readonly) return; var wasT=tx[f]; tx[f]=v; fpersist('fin_tx',tx); logChange(L('Saved'), function(){ tx[f]=wasT; fpersist('fin_tx',tx); }); }
     render(); return;
@@ -4066,7 +4241,7 @@ function renderModal(){
       field(L('What needs doing?'), '<input class="input" id="tt" placeholder="'+esc(L('e.g. Logo directions'))+'" value="'+esc(md.title||'')+'">')+
       field(L('Who?'), '<div class="chips">'+cands.map(function(p){ return '<button class="pick" data-act="twho" data-id="'+esc(p.id)+'" aria-pressed="'+(p.id===who)+'">'+av(p)+esc(p.id===S.me?L('Me'):p.name)+(p.role!=='pm'?' <small>'+esc(L('{n} active',{n:active(p.id)}))+'</small>':'')+'</button>'; }).join('')+'</div>')+
       field(L('By when?'), '<div class="chips">'+dueOpts.map(function(o){ return '<button class="pick" data-act="tdue" data-o="'+o[0]+'" aria-pressed="'+(dueOff===o[0])+'">'+esc(o[1])+'</button>'; }).join('')+'<label class="pick datepick'+(dueOff!=null&&!dueOpts.some(function(o){return o[0]===dueOff;})?' on':'')+'">'+ICON.cal+'<input type="date" id="tdate" value="'+esc(md.due||'')+'" aria-label="'+esc(L('Other date'))+'"></label></div>')+
-      field(L('Project'), S.projects.length?'<select class="input" id="tp">'+S.projects.map(function(p){ return '<option value="'+esc(p.id)+'"'+(p.id===md.project?' selected':'')+'>'+esc(p.client+': '+p.name)+'</option>'; }).join('')+'</select>':'<p class="err">'+esc(L('Add a project first.'))+'</p>')+
+      (S.clients.length?'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">'+field(L('Client'), '<select class="input" id="tc">'+clientOpts(md.clientId, !md.clientId)+'</select>')+field(L('Project'), '<select class="input" id="tp"'+(md.clientId?'':' disabled')+'>'+projOpts(md.clientId, md.project)+'</select>', true)+'</div>':field(L('Client'), '<p class="err">'+esc(L('Add a client first.'))+'</p>'))+
       (whoP.role==='video'?'<label class="fixrow"><input type="checkbox" id="tshoot"'+(md.shootOn?' checked':'')+'><span>'+esc(L('It is a shoot'))+'</span></label>'+(md.shootOn?'<input class="input" id="tshootp" placeholder="'+esc(L('Where is the shoot?'))+'" value="'+esc(md.shoot||'')+'">':''):'')+
       (md.more||md.brief?field(L('Brief'), '<textarea class="input" id="tb" placeholder="'+esc(L('What, for whom, must-haves, reference links'))+'" style="min-height:80px">'+esc(md.brief||'')+'</textarea>', true):'<button class="lnk" data-act="more" style="align-self:flex-start">'+esc(L('+ Add a brief or reference'))+'</button>')+
       '<p class="err" id="terr" role="alert"></p><div class="m-a">'+(edit?'<button class="btn ghost" data-act="rmtask" style="margin-right:auto">'+esc(L('Delete'))+'</button>':'')+'<button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" data-act="savetask">'+esc(L(edit?'Save':'Create'))+'</button></div>';
@@ -4089,18 +4264,27 @@ function renderModal(){
     body='<h2>'+esc(L(md.id?'Edit project':'New project'))+'</h2>'+
       (md.id?'':field(L('What kind of work?'), '<div class="chips">'+Object.keys(TEMPLATES).map(function(k){ return '<button class="pick" data-act="ptype" data-k="'+k+'" aria-pressed="'+(ty===k)+'">'+esc(L(TEMPLATES[k].label))+'</button>'; }).join('')+'</div>'+(preview?'<p class="muted s13" style="margin:2px 0 0">'+esc(preview)+'</p>':'')))+
       (ty==='social'&&!md.id?field(L('Repeat'), '<div class="chips">'+[['week','Every week'],['month','Every month']].map(function(o){ return '<button class="pick" data-act="pevery" data-k="'+o[0]+'" aria-pressed="'+((md.every||'week')===o[0])+'">'+esc(L(o[1]))+'</button>'; }).join('')+'</div>'):'')+
-      '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">'+field(L('Client'), '<input class="input" id="pc" placeholder="'+esc(L('Client or brand'))+'" value="'+esc(md.client||'')+'">')+field(L('Project'), '<input class="input" id="pn" placeholder="'+esc(L('e.g. Brand identity'))+'" value="'+esc(md.name||'')+'">', true)+'</div>'+
+      '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">'+field(L('Client'), '<select class="input" id="pcs">'+clientOpts(md.clientId, !md.clientId)+'<option value="+"'+(md.clientId==='+'?' selected':'')+'>'+esc(L('+ New client'))+'</option></select>'+(md.clientId==='+'||!S.clients.length?'<input class="input" id="pc" placeholder="'+esc(L('Client or brand'))+'" value="'+esc(md.client||'')+'" style="margin-top:8px">':''))+field(L('Project'), '<input class="input" id="pn" placeholder="'+esc(L('e.g. Brand identity'))+'" value="'+esc(md.name||'')+'">', true)+'</div>'+
       '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">'+field(L('Final deadline'), '<input class="input" id="pdl" type="date" value="'+esc(md.deadline||'')+'">', ty==='social')+field(L('Client contact'), '<input class="input" id="pct" placeholder="'+esc(L('Name and phone'))+'" value="'+esc(md.contact||'')+'">', true)+'</div>'+
       field('PM', '<div class="chips">'+pms.map(function(p){ return '<button class="pick" data-act="ppm" data-id="'+esc(p.id)+'" aria-pressed="'+(p.id===pmSel)+'">'+av(p)+esc(p.name)+'</button>'; }).join('')+'</div>')+
       field(L('Brief'), '<textarea class="input" id="pbr" placeholder="'+esc(L('What the client wants, for whom, must-haves, references'))+'" style="min-height:84px">'+esc(md.brief||'')+'</textarea>', true)+
       field(L('Drive folder'), '<input class="input" id="pd" placeholder="'+esc(L('Paste the Drive folder link'))+'" value="'+esc(md.drive||'')+'" inputmode="url">', true)+
       '<p class="err" id="perr2" role="alert"></p><div class="m-a">'+(md.id?'<button class="btn ghost" data-act="rmproj" style="margin-right:auto">'+esc(L('Delete project'))+'</button><button class="btn ghost" data-act="archive">'+esc(L(project(md.id).archived?'Restore from archive':'Archive'))+'</button>':'')+'<button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" data-act="saveproj">'+esc(L(md.id?'Save':'Create'))+'</button></div>';
   }
+  if(md.kind==='client'){
+    var cpms=S.people.filter(function(p){return p.role==='pm';}), cpm=md.pm!=null?md.pm:(isPM()?S.me:(cpms[0]||{}).id), cn=md.id?clientProjects(md.id).length+clientTasks(md.id).length:0;
+    body='<h2>'+esc(L(md.id?'Edit client':'New client'))+'</h2>'+
+      field(L('Client'), '<input class="input" id="cn" placeholder="'+esc(L('Client or brand'))+'" value="'+esc(md.name||'')+'">')+
+      field('PM', '<div class="chips">'+cpms.map(function(p){ return '<button class="pick" data-act="cpm" data-id="'+esc(p.id)+'" aria-pressed="'+(p.id===cpm)+'">'+av(p)+esc(p.name)+'</button>'; }).join('')+'</div>')+
+      '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">'+field(L('Client contact'), '<input class="input" id="cct" placeholder="'+esc(L('Name and phone'))+'" value="'+esc(md.contact||'')+'">', true)+field(L('Drive folder'), '<input class="input" id="cd" placeholder="'+esc(L('Paste the Drive folder link'))+'" value="'+esc(md.drive||'')+'" inputmode="url">', true)+'</div>'+
+      field(L('Notes'), '<textarea class="input" id="cno" placeholder="'+esc(L('What to know about this client'))+'" style="min-height:70px">'+esc(md.notes||'')+'</textarea>', true)+
+      '<p class="err" id="cerr" role="alert"></p><div class="m-a">'+(md.id?'<button class="btn ghost" data-act="rmclient" style="margin-right:auto"'+(cn?' title="'+esc(L('Move or delete its projects and tasks first.'))+'"':'')+'>'+esc(L('Delete client'))+'</button><button class="btn ghost" data-act="archclient">'+esc(L(client(md.id).archived?'Restore from archive':'Archive'))+'</button>':'')+'<button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" data-act="saveclient">'+esc(L(md.id?'Save':'Create'))+'</button></div>';
+  }
   if(md.kind==='pin'){ body=pinBody(md); }
   if(md.kind.charAt(0)==='f' && md.kind!=='fx'){ var fb=finModal(md); if(fb) body=fb; }
   if(md.kind==='thread'){
     var tt=task(md.id), th=tt.thread||[], other=isPM()?person(tt.who):pmOf(tt);
-    body='<h2>'+esc(L('Questions'))+'</h2><p class="muted s13" style="margin:-10px 0 0">'+esc(tt.title)+' · '+esc(project(tt.project).client)+'</p>'+
+    body='<h2>'+esc(L('Questions'))+'</h2><p class="muted s13" style="margin:-10px 0 0">'+esc(tt.title)+' · '+esc(taskProj(tt).client)+'</p>'+
       '<div class="thread">'+(th.length?th.map(function(m){ var mine=m.by===S.me; return '<div class="msg'+(mine?' mine':'')+'">'+(mine?'':av(person(m.by)))+'<div><div class="bubble">'+esc(m.text)+'</div><span class="muted s13">'+esc(person(m.by).name)+' · '+esc(short(String(m.at||'').slice(0,10)))+'</span></div></div>'; }).join(''):'<p class="muted" style="text-align:center;margin:12px 0">'+esc(L('No questions yet. Ask {name} anything about this task.',{name:other.name}))+'</p>')+'</div>'+
       (S.readonly?'':'<div class="field"><label class="sr" for="qx">'+esc(L('Your question'))+'</label><textarea class="input" id="qx" placeholder="'+esc(L('Write to {name}',{name:other.name}))+'" style="min-height:70px"></textarea></div>')+
       '<p class="err" id="qerr" role="alert"></p><div class="m-a"><button class="btn ghost" data-act="close">'+esc(L('Close'))+'</button>'+(S.readonly?'':'<button class="btn primary" data-act="sendq">'+esc(L('Send'))+'</button>')+'</div>';
@@ -4131,14 +4315,15 @@ function keep(){
   if(md.kind==='ftx'||md.kind==='fdeal'||md.kind==='fstaff'){ keepFin(); return; }
   var g=function(id){ var e=document.getElementById(id); return e?e.value:undefined; };
   if(md.kind==='submit'){ var yl=g('ytl'); if(yl!=null) md.yt=yl; if(md.other) md.links=Array.prototype.map.call(document.querySelectorAll('[data-link]'),function(e){return e.value;}); md.note=g('sn'); md.fixes={}; Array.prototype.forEach.call(document.querySelectorAll('[data-fix]'),function(e){ if(e.checked) md.fixes[e.dataset.fix]=true; }); }
-  if(md.kind==='task'){ md.title=g('tt'); if(g('tp')!=null) md.project=g('tp'); if(g('tb')!=null) md.brief=g('tb'); if(g('tshootp')!=null) md.shoot=g('tshootp'); var sh=$('#tshoot'); if(sh) md.shootOn=sh.checked; }
+  if(md.kind==='task'){ md.title=g('tt'); if(g('tc')!=null) md.clientId=g('tc'); if(g('tp')!=null) md.project=g('tp'); if(md.project && project(md.project).clientId!==md.clientId) md.project=''; if(g('tb')!=null) md.brief=g('tb'); if(g('tshootp')!=null) md.shoot=g('tshootp'); var sh=$('#tshoot'); if(sh) md.shootOn=sh.checked; }
   if(md.kind==='event'){ md.title=g('et'); md.time=g('eh'); md.place=g('ep'); }
-  if(md.kind==='proj'){ md.client=g('pc'); md.name=g('pn'); md.drive=g('pd'); md.deadline=g('pdl'); md.contact=g('pct'); md.brief=g('pbr'); }
+  if(md.kind==='proj'){ if(g('pcs')!=null) md.clientId=g('pcs'); if(!S.clients.length) md.clientId='+'; md.client=g('pc'); md.name=g('pn'); md.drive=g('pd'); md.deadline=g('pdl'); md.contact=g('pct'); md.brief=g('pbr'); }
   if(md.kind==='keys'){
     var K=[['Ctrl/⌘ K','Search or jump to'],['1-5','Switch workspace'],['V','Select tool'],['N','New'],['↵','Open the selection'],['E','Edit the selection'],['Space','Open the work full size'],['↑ ↓','Move the selection'],['Shift / Ctrl + click','Select'],['Ctrl/⌘ A','Select all'],['Tab','Hide or show panels'],['[ ]','Previous or next period'],['Ctrl/⌘ Z','Undo'],['Esc','Clear the selection'],['?','Keyboard shortcuts'],['A · S · M','Approve, send back, mark (viewer)'],['J · K · L','Back 5s, play or pause, forward 5s (video)'],['← →','Versions'],['1-9','Pick a person']];
     body='<h2>'+esc(L('Keyboard shortcuts'))+'</h2><div class="keys">'+K.map(function(k){ return '<div><span>'+esc(L(k[1]))+'</span><kbd>'+esc(k[0])+'</kbd></div>'; }).join('')+'</div><div class="m-a"><button class="btn" data-act="close">'+esc(L('Close'))+'</button></div>';
   }
   if(md.kind==='join'){ md.name=g('jn'); }
+  if(md.kind==='client'){ md.name=g('cn'); md.contact=g('cct'); md.drive=g('cd'); md.notes=g('cno'); }
 }
 function openModal(m){ S.modal=m; S.menu=false; S.fab=false; render(); setTimeout(function(){ var f=document.querySelector('#modal input:not([type=checkbox]):not([type=date]), #modal textarea'); if(f && !f.value) f.focus(); },30); }
 function closeModal(){ S.modal=null; if(S.dirty){ S.dirty=false; } render(); }
@@ -4166,9 +4351,10 @@ document.addEventListener('click', function(e){
   if(b.disabled) return;
   var a=b.dataset.act, id=b.dataset.id, t=id?task(id):null;
   if(a.charAt(0)==='f' && finAction(a,b,id)) return;
-  if(a==='finaccess'){ var fp=person(id); fp.finance=!fp.finance; persist('people',fp); render(); return; }
+  if(a==='finaccess'){ var fp=person(id); if(fp.admin&&!isAdmin()) return; fp.finance=!fp.finance; persist('people',fp); render(); return; }
   // sign in
-  if(a==='pick'){ S.palette=null; if(S.hosted && S.remember!==id){ openModal({kind:'pin', id:id}); focusPin(); return; } enterAs(id); return; }
+  if(a==='pick'){ S.palette=null; if(needsPin(id)){ openModal({kind:'pin', id:id}); focusPin(); return; } enterAs(id); return; }
+  if(a==='adminlock'){ setAdmin(null); render(); toast(L('Super admin locked. Every account needs its own PIN again.')); return; }
   if(a==='switch'){ lockFinance(); if(S.hosted){ S.remember=null; try{ localStorage.removeItem('bo.me'); }catch(x){} } S.me=null; S.menu=false; S.view=null; S.modal=null; S.trail=[]; S.pending=null; S.marking=false; S.compare=false; render(); window.scrollTo({top:0}); return; }
   if(a==='join'){ openModal({kind:'join'}); return; }
   if(a==='jrole'){ keep(); S.modal.role=b.dataset.r; renderModal(); return; }
@@ -4187,6 +4373,7 @@ document.addEventListener('click', function(e){
   if(a==='back'){ go(S.trail.pop()||home()); return; }
   if(a==='hinted'){ S.hintDone=true; try{ localStorage.setItem('bo.hint.'+S.me,'1'); }catch(x){} render(); return; }
   if(a==='openproj'){ S.project=id; pushGo('project'); return; }
+  if(a==='openclient'){ S.client=id; pushGo('client'); return; }
   if(a==='openreview'){ S.task=id; S.ver=null; pushGo('review'); return; }
   if(a==='close'){ closeModal(); return; }
   // crew flow
@@ -4248,25 +4435,41 @@ document.addEventListener('click', function(e){
     S.modal=null; render(); toast(L('Saved. The team sees it on their page.')); return; }
   if(a==='rmevent'){ var ge=S.events.filter(function(x){return x.id===S.modal.id;})[0]; destroy('events',ge.id); S.modal=null; render(); toast(L('Removed from the planner'), function(){ add('events',ge); }); return; }
   // tasks
-  if(a==='newtask'){ var pid=b.dataset.proj||(S.view==='project'?S.project:null)||(S.view==='review'&&task(S.task)?task(S.task).project:null)||((S.projects.filter(function(p){return p.pm===S.me;})[0]||S.projects[0]||{}).id);
-    openModal({kind:'task', project:pid, due:iso(d(nextFriday()))}); return; }
+  if(a==='newtask'){ var nd=taskDefaults();
+    if(b.dataset.proj){ nd.project=b.dataset.proj; nd.clientId=project(b.dataset.proj).clientId||''; }
+    else if(b.dataset.client){ nd.clientId=b.dataset.client; nd.project=''; }
+    openModal(nd); return; }
   if(a==='info'){ openTask(t); return; }
   if(a==='twho'){ keep(); S.modal.who=id; renderModal(); return; }
   if(a==='tdue'){ keep(); S.modal.due=iso(d(+b.dataset.o)); renderModal(); return; }
   if(a==='more'){ keep(); S.modal.more=true; renderModal(); var tb=$('#tb'); if(tb) tb.focus(); return; }
   if(a==='savetask'){
     keep(); var m=S.modal; if(!m.title||!m.title.trim()){ $('#terr').textContent=L('Write what needs doing.'); $('#tt').focus(); return; }
-    if(!m.project){ $('#terr').textContent=L('Add a project first.'); return; }
+    if(!m.clientId||!client(m.clientId).id){ $('#terr').textContent=L(S.clients.length?'Choose a client.':'Add a client first.'); var tc=$('#tc'); if(tc) tc.focus(); return; }
+    if(m.project && project(m.project).clientId!==m.clientId) m.project='';
     var whoId=m.who||(isPM()?(crew().slice().sort(function(x,y){return active(x.id)-active(y.id);})[0]||me()).id:S.me);
-    var fields={title:m.title.trim(), who:whoId, due:m.due||iso(d(nextFriday())), project:m.project, brief:(m.brief||'').trim(), shoot:(person(whoId).role==='video'&&m.shootOn)?((m.shoot||'').trim()||'?'):''};
+    var fields={title:m.title.trim(), who:whoId, due:m.due||iso(d(nextFriday())), project:m.project||'', clientId:m.clientId, brief:(m.brief||'').trim(), shoot:(person(whoId).role==='video'&&m.shootOn)?((m.shoot||'').trim()||'?'):''};
     if(m.id){ var et=task(m.id); Object.assign(et,fields); persist('tasks',et); S.modal=null; render(); toast(L('Task saved')); return; }
     var nt=add('tasks', Object.assign({id:newId('t'), status:'todo', by:S.me, created:iso(TODAY), versions:[]}, fields));
     S.modal=null; render(); toast(nt.who===S.me?L('Added to your list'):L('Given to {name}',{name:person(nt.who).name})); return;
   }
   if(a==='rmtask'){ var gt=task(S.modal.id); destroy('tasks',gt.id); S.modal=null; if(S.view==='review'&&S.task===gt.id){ S.trail=[]; S.view=home(); } render(); toast(L('Task deleted'), function(){ add('tasks',gt); }); return; }
   // projects
-  if(a==='newproj'){ openModal({kind:'proj'}); return; }
-  if(a==='editproj'){ var pp=project(id); openModal({kind:'proj', id:pp.id, client:pp.client, name:pp.name, pm:pp.pm, drive:pp.drive, deadline:pp.deadline, contact:pp.contact, brief:pp.brief, type:pp.type}); return; }
+  if(a==='newproj'){ openModal({kind:'proj', clientId:b.dataset.client||(S.view==='client'?S.client:'')}); return; }
+  // clients
+  if(a==='newclient'){ openModal({kind:'client'}); return; }
+  if(a==='editclient'){ var ec=client(id); openModal({kind:'client', id:ec.id, name:ec.name, pm:ec.pm||'', contact:ec.contact, drive:ec.drive, notes:ec.notes}); return; }
+  if(a==='cpm'){ keep(); S.modal.pm=id; renderModal(); return; }
+  if(a==='saveclient'){ keep(); var cm=S.modal, cnm=(cm.name||'').trim(); if(!cnm){ $('#cerr').textContent=L('Write the client name.'); $('#cn').focus(); return; }
+    var dup=findClientByName(cnm); if(dup && dup.id!==cm.id){ $('#cerr').textContent=L('{name} is already a client.',{name:dup.name}); return; }
+    var cf={pm:cm.pm!=null?cm.pm:(isPM()?S.me:''), contact:(cm.contact||'').trim(), drive:safeUrl(cm.drive), notes:(cm.notes||'').trim()};
+    if(cm.id){ var ecl=client(cm.id); Object.assign(ecl,cf); if(ecl.name!==cnm) renameClient(ecl,cnm); else persist('clients',ecl); S.modal=null; render(); toast(L('Client saved')); return; }
+    var ncl=add('clients', Object.assign({id:newId('c'), name:cnm, color:COLORS[S.clients.length%COLORS.length], created:iso(TODAY)}, cf));
+    S.modal=null; S.client=ncl.id; pushGo('client'); toast(L('Client added')); return; }
+  if(a==='archclient'){ var acl=client(S.modal.id); acl.archived=!acl.archived; persist('clients',acl); S.modal=null; S.trail=[]; go('clients'); toast(L(acl.archived?'Moved to the archive':'Restored from the archive')); return; }
+  if(a==='rmclient'){ var rcl=client(S.modal.id); if(clientProjects(rcl.id).length||clientTasks(rcl.id).length){ $('#cerr').textContent=L('Move or delete its projects and tasks first.'); return; }
+    destroy('clients',rcl.id); S.modal=null; S.trail=[]; go('clients'); toast(L('Client deleted'), function(){ add('clients',rcl); }); return; }
+  if(a==='editproj'){ var pp=project(id); openModal({kind:'proj', id:pp.id, clientId:pp.clientId||'', client:pp.client, name:pp.name, pm:pp.pm, drive:pp.drive, deadline:pp.deadline, contact:pp.contact, brief:pp.brief, type:pp.type}); return; }
   if(a==='ptype'){ keep(); S.modal.type=b.dataset.k; renderModal(); return; }
   if(a==='pevery'){ keep(); S.modal.every=b.dataset.k; renderModal(); return; }
   if(a==='archive'){ var ap=project(S.modal.id); ap.archived=!ap.archived; persist('projects',ap); S.modal=null; S.trail=[]; go('projects'); toast(L(ap.archived?'Moved to the archive':'Restored from the archive')); return; }
@@ -4276,16 +4479,20 @@ document.addEventListener('click', function(e){
   if(a==='thread'){ openModal({kind:'thread', id:id}); setTimeout(function(){ var th=document.querySelector('.thread'); if(th) th.scrollTop=th.scrollHeight; },40); return; }
   if(a==='sendq'){ var qt=$('#qx').value.trim(); if(!qt){ $('#qx').focus(); return; } var qtk=task(S.modal.id); qtk.thread=(qtk.thread||[]).concat([{by:S.me, text:qt, at:new Date().toISOString()}]); persist('tasks',qtk); renderModal(); setTimeout(function(){ var th=document.querySelector('.thread'); if(th) th.scrollTop=th.scrollHeight; var q=$('#qx'); if(q) q.focus(); },30); return; }
   if(a==='tg'){ connectTelegram(); S.menu=false; render(); return; }
-  if(a==='resetpin'){ var rp=person(id); delete rp.pinHash; persist('people',rp); render(); toast(L('PIN reset. {name} creates a new one next time.',{name:rp.name})); return; }
+  if(a==='resetpin'){ var rp=person(id); if(rp.admin&&!isAdmin()){ toast(L('Only you can change this.')); return; } delete rp.pinHash; persist('people',rp); render(); toast(L('PIN reset. {name} creates a new one next time.',{name:rp.name})); return; }
   if(a==='export'){ exportCsv(); return; }
   if(a==='ppm'){ keep(); S.modal.pm=id; renderModal(); return; }
-  if(a==='saveproj'){ keep(); var pm2=S.modal, cl=(pm2.client||'').trim(); if(!cl){ $('#perr2').textContent=L('Write the client name.'); $('#pc').focus(); return; }
-    var pf={client:cl, name:(pm2.name||'').trim(), pm:pm2.pm||(isPM()?S.me:((S.people.filter(function(p){return p.role==='pm';})[0])||{}).id), drive:safeUrl(pm2.drive), deadline:pm2.deadline||'', contact:(pm2.contact||'').trim(), brief:(pm2.brief||'').trim()};
-    if(pm2.id){ var ep=project(pm2.id); Object.assign(ep,pf); persist('projects',ep); S.modal=null; render(); toast(L('Project saved')); return; }
+  if(a==='saveproj'){ keep(); var pm2=S.modal, pcl=null;
+    if(pm2.clientId && pm2.clientId!=='+') pcl=client(pm2.clientId);
+    else { var cl=(pm2.client||'').trim(); if(!cl){ $('#perr2').textContent=L(pm2.clientId==='+'||!S.clients.length?'Write the client name.':'Choose a client.'); var pcf=$('#pc')||$('#pcs'); if(pcf) pcf.focus(); return; }
+      pcl=findClientByName(cl)||add('clients',{id:newId('c'), name:cl, color:COLORS[S.clients.length%COLORS.length], pm:pm2.pm||(isPM()?S.me:''), contact:(pm2.contact||'').trim(), created:iso(TODAY)}); }
+    if(!pcl||!pcl.id){ $('#perr2').textContent=L('Choose a client.'); return; }
+    var pf={clientId:pcl.id, client:pcl.name, name:(pm2.name||'').trim(), pm:pm2.pm||(isPM()?S.me:((S.people.filter(function(p){return p.role==='pm';})[0])||{}).id), drive:safeUrl(pm2.drive), deadline:pm2.deadline||'', contact:(pm2.contact||'').trim(), brief:(pm2.brief||'').trim()};
+    if(pm2.id){ var ep=project(pm2.id), pcid=pf.clientId; delete pf.clientId; delete pf.client; Object.assign(ep,pf); persist('projects',ep); if(ep.clientId!==pcid) setProjectClient(ep,pcid); S.modal=null; render(); toast(L('Project saved')); return; }
     var ty=pm2.type||'custom', npj=Object.assign({id:newId('p'), color:COLORS[(S.projects.length+1)%COLORS.length], created:iso(TODAY), type:ty}, pf);
     if(ty==='social') npj.recur={every:pm2.every||'week', items:TEMPLATES.social.recur.map(function(r){ return [L(r[0]), r[1]]; }), last:''};
     add('projects', npj);
-    var made=templateTasks(ty, pf.deadline, npj.id, npj.pm); made.forEach(function(t){ add('tasks',t); });
+    var made=templateTasks(ty, pf.deadline, npj.id, npj.pm, npj.clientId); made.forEach(function(t){ add('tasks',t); });
     if(npj.recur) runRecurring();
     S.modal=null; S.project=npj.id; pushGo('project'); toast(made.length?L('Project created with {n} tasks',{n:made.length}):L('Project created')); return; }
   if(a==='rmproj'){ var gp=project(S.modal.id), gts=S.tasks.filter(function(x){return x.project===gp.id;});
@@ -4293,16 +4500,17 @@ document.addEventListener('click', function(e){
     toast(L('Project deleted'), function(){ add('projects',gp); gts.forEach(function(x){ add('tasks',x); }); }); return; }
   // team
   if(a==='prole'){ var nv=$('#np').value; S.prole=b.dataset.r; render(); $('#np').value=nv; return; }
-  if(a==='rmperson'){ var gpp=person(id); destroy('people',id); render(); toast(L('Removed {name}',{name:gpp.name}), function(){ add('people',gpp); }); return; }
+  if(a==='rmperson'){ var gpp=person(id); if(gpp.admin){ toast(L('Only you can change this.')); return; } destroy('people',id); render(); toast(L('Removed {name}',{name:gpp.name}), function(){ add('people',gpp); }); return; }
 });
 function stamp(text, back){
   if(RM) return;
   var w=document.createElement('div'); w.className='stamp-wrap'; w.innerHTML='<div class="stamp'+(back?' back':'')+'">'+esc(text)+'</div>';
   document.body.appendChild(w); setTimeout(function(){ w.style.transition='opacity .25s'; w.style.opacity='0'; setTimeout(function(){ w.remove(); },260); }, 820);
 }
-function openTask(t){ if(!t) return; openModal({kind:'task', id:t.id, title:t.title, who:t.who, due:t.due, project:t.project, brief:t.brief, shoot:t.shoot, shootOn:!!t.shoot, more:!!t.brief}); }
+function openTask(t){ if(!t) return; openModal({kind:'task', id:t.id, title:t.title, who:t.who, due:t.due, project:(t.project&&project(t.project).id)?t.project:'', clientId:taskClientId(t), brief:t.brief, shoot:t.shoot, shootOn:!!t.shoot, more:!!t.brief}); }
 document.addEventListener('change', function(e){
   if(!S.modal) return;
+  if(e.target.id==='tc'||e.target.id==='pcs'){ keep(); renderModal(); if(e.target.id==='pcs'&&S.modal.clientId==='+'){ var pci=$('#pc'); if(pci) pci.focus(); } return; }
   if(e.target.id==='tdate'){ keep(); S.modal.due=e.target.value||S.modal.due; renderModal(); return; }
   if(e.target.id==='tshoot'){ keep(); renderModal(); var sp=$('#tshootp'); if(sp) sp.focus(); return; }
 });
@@ -4345,8 +4553,9 @@ function runPal(i){
   if(it.run==='lang'){ LANG=it.arg; try{ localStorage.setItem('bo.lang',LANG); }catch(x){} document.documentElement.lang=LANG; render(); return; }
   if(it.run==='openreview'){ S.task=it.arg; S.ver=null; pushGo('review'); return; }
   if(it.run==='openproj'){ S.project=it.arg; pushGo('project'); return; }
+  if(it.run==='openclient'){ S.client=it.arg; pushGo('client'); return; }
   if(it.run==='info'){ openTask(task(it.arg)); return; }
-  if(it.run==='pick'){ if(S.hosted){ openModal({kind:'pin', id:it.arg}); focusPin(); return; } enterAs(it.arg); return; }
+  if(it.run==='pick'){ if(S.hosted && !adminOn()){ openModal({kind:'pin', id:it.arg}); focusPin(); return; } enterAs(it.arg); return; }
   var btn=document.createElement('button'); btn.dataset.act=it.run; if(it.arg) btn.dataset.id=it.arg; btn.style.display='none'; document.body.appendChild(btn); btn.click(); btn.remove();
 }
 function typing(){ var a=document.activeElement; return a && (/INPUT|TEXTAREA|SELECT/.test(a.tagName) || a.isContentEditable); }
@@ -4366,7 +4575,7 @@ document.addEventListener('keydown', function(e){
     if(S.menu){ S.menu=false; render(); return; }
     if(S.fab){ S.fab=false; render(); return; }
     if(S.pending||S.marking){ S.pending=null; S.marking=false; render(); return; }
-    if(S.view==='review'||S.view==='project'||S.view==='settings'){ go(S.trail.pop()||home()); return; }
+    if(S.view==='review'||S.view==='project'||S.view==='client'||S.view==='settings'){ go(S.trail.pop()||home()); return; }
     return;
   }
   if(typing() || S.modal || mod || e.altKey) return;
@@ -4382,7 +4591,7 @@ document.addEventListener('keydown', function(e){
     if(k==='m'||k==='M'){ q('[data-act=mark]'); return; }
     return;
   }
-  if((k==='n'||k==='N') && !S.readonly){ openModal({kind:'task', project:(S.view==='project'?S.project:((S.projects.filter(function(p){return p.pm===S.me;})[0]||S.projects[0]||{}).id)), due:iso(d(nextFriday()))}); return; }
+  if((k==='n'||k==='N') && !S.readonly){ openModal(taskDefaults()); return; }
   if(k==='Enter' && S.view==='home'){ var hb=document.querySelector('.focus-a .btn.primary'); if(hb){ e.preventDefault(); hb.click(); } }
 });
 

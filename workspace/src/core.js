@@ -33,7 +33,7 @@ var S = {
   mode:'loading', me:null, uid:null, view:null, project:null, task:null, ver:null, modal:null, pending:null, marking:false, compare:false,
   dark:(function(){ try{ return localStorage.getItem('bo.dark')==='1'; }catch(e){ return false; } })(),
   menu:false, fab:false, palette:null, wk:0, aud:'all', allAnn:false, trail:[], readonly:false, slow:false,
-  people:[], projects:[], tasks:[], ann:[], events:[]
+  people:[], clients:[], projects:[], tasks:[], ann:[], events:[]
 };
 
 // ================= Store: live shared data, or demo in memory =================
@@ -67,13 +67,13 @@ function saveFailed(e){
   toast(L('Could not save. Check your connection.'));
 }
 
-var COLS=['people','projects','tasks','ann','events'];
+var COLS=['people','clients','projects','tasks','ann','events'];
 function startLive(){
   S.mode='live'; var got={}, timer=setTimeout(function(){ S.slow=true; render(); },10000);
   COLS.forEach(function(col){
     DB.collection(col).onSnapshot(function(snap){
       S[col]=snap.docs.map(function(x){ var o=clone(x.data()); o.id=x.id; return o; });
-      if(!snap.metadata.fromCache){ got[col]=true; if(COLS.every(function(c){return got[c];})){ clearTimeout(timer); S.slow=false; if(!S.ready){ S.ready=true; maybeSeed(); setTimeout(openDeepLink,80); } } }
+      if(!snap.metadata.fromCache){ got[col]=true; if(COLS.every(function(c){return got[c];})){ clearTimeout(timer); S.slow=false; if(!S.ready){ S.ready=true; maybeSeed(); setTimeout(openDeepLink,80); } migrateClients(); } }
       if(col==='people' && S.me && !S.people.some(function(p){return p.id===S.me;})) S.me=null;
       if(col==='people' && !S.me && S.remember && S.people.some(function(p){return p.id===S.remember;})){ S.me=S.remember; S.view=null; }
       softRender();
@@ -136,13 +136,37 @@ function maybeSeed(){
       return ref.get().then(function(again){
         if(again.exists && again.data() && again.data().at) return;
         var s=sampleSet(), list=[];
-        ['projects','tasks','ann','events'].forEach(function(col){ s[col].forEach(function(o){ list.push([col,o]); }); });
+        ['clients','projects','tasks','ann','events'].forEach(function(col){ (s[col]||[]).forEach(function(o){ list.push([col,o]); }); });
         var p=ref.set({at:new Date().toISOString()});
         list.forEach(function(x){ p=p.then(function(){ return DB.doc(x[0]+'/'+x[1].id).set(body(x[1])); }); });
         return p;
       });
     });
   }).catch(function(){});
+}
+// ================= Clients: one-time move from the client name on each project to client records =================
+// Old data kept the client as a name on each project. Each distinct name becomes one client record; its id comes from the
+// name, so two devices migrating at once write the same records. Projects keep the name (Telegram and exports read it).
+function clientKey(name){ var n=String(name||'').trim().toLowerCase().replace(/\s+/g,' '), h=0; for(var i=0;i<n.length;i++){ h=(h*31+n.charCodeAt(i))|0; } return 'c'+(h>>>0).toString(36); }
+function findClientByName(name){ var n=String(name||'').trim().toLowerCase().replace(/\s+/g,' '); return S.clients.filter(function(c){ return String(c.name||'').trim().toLowerCase().replace(/\s+/g,' ')===n; })[0]; }
+function ensureClient(name, extra){
+  var c=findClientByName(name); if(c) return c;
+  var id=clientKey(name); if(client(id).id) id=newId('c');
+  return add('clients', Object.assign({id:id, name:String(name).trim(), color:COLORS[S.clients.length%COLORS.length], created:iso(TODAY)}, extra||{}));
+}
+function migrateClients(){
+  if(S.readonly || S.migrating) return;
+  var needP=S.projects.filter(function(p){ return !p.clientId || !client(p.clientId).id; });
+  var needT=S.tasks.filter(function(t){ var p=t.project?project(t.project):null; return p&&p.id&&p.clientId&&t.clientId!==p.clientId; });
+  if(!needP.length && !needT.length) return;
+  S.migrating=true;
+  needP.forEach(function(p){
+    var nm=String(p.client||'').trim()||L('No client'), c=ensureClient(nm, {pm:p.pm||'', contact:p.contact||'', color:p.color||COLORS[0], sample:p.sample||undefined});
+    if(c.sample && !p.sample){ delete c.sample; persist('clients',c); }
+    p.clientId=c.id; p.client=c.name; persist('projects',p);
+  });
+  S.tasks.forEach(function(t){ var p=t.project?project(t.project):null; if(p&&p.id&&p.clientId&&t.clientId!==p.clientId){ t.clientId=p.clientId; persist('tasks',t); } });
+  S.migrating=false; softRender();
 }
 function boot(){
   render();
@@ -170,14 +194,56 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){retu
 function safeUrl(u){ u=String(u||'').trim(); return /^https:\/\//i.test(u)?u:''; }
 var NOBODY={id:'', name:'?', role:'designer', color:'#8A8F99'};
 var NOPROJ={id:'', client:'?', name:'', color:'#8A8F99'};
+var NOCLIENT={id:'', name:'?', color:'#8A8F99'};
 function person(id){ return S.people.filter(function(p){return p.id===id;})[0] || NOBODY; }
 function project(id){ return S.projects.filter(function(p){return p.id===id;})[0] || NOPROJ; }
 function task(id){ return S.tasks.filter(function(t){return t.id===id;})[0]; }
+function client(id){ return S.clients.filter(function(c){return c.id===id;})[0] || NOCLIENT; }
+// A task belongs to one client, and optionally to one of that client's projects
+function taskClientId(t){ var p=t.project?project(t.project):null; return (p&&p.id&&p.clientId)||t.clientId||''; }
+function taskClient(t){ return client(taskClientId(t)); }
+// What a task is shown under: its project, or for a task without a project, its client dressed as one
+function taskProj(t){
+  var p=t.project?project(t.project):NOPROJ; if(p.id) return p;
+  var c=taskClient(t); if(!c.id) return NOPROJ;
+  return {id:'', clientId:c.id, client:c.name, name:'', color:c.color||NOPROJ.color, pm:c.pm, drive:c.drive, contact:c.contact};
+}
+function clientProjects(cid){ return S.projects.filter(function(p){ return p.clientId===cid; }); }
+function clientTasks(cid){ return S.tasks.filter(function(t){ return taskClientId(t)===cid; }); }
+function looseTasks(cid){ return S.tasks.filter(function(t){ return !(t.project&&project(t.project).id) && t.clientId===cid; }); }
+function clientLabel(p){ return p.client+(p.name?': '+p.name:''); }
+// Keep the rule: a task in a project always has that project's client
+function setTaskProject(t, pid){ var p=pid?project(pid):NOPROJ; t.project=p.id||''; if(p.id&&p.clientId) t.clientId=p.clientId; }
+function setTaskClient(t, cid){ t.clientId=cid||''; if(t.project && project(t.project).clientId!==t.clientId) t.project=''; }
+// Moving a project to another client moves its tasks too; returns what to put back on undo
+function setProjectClient(p, cid){
+  var c=client(cid); if(!c.id) return null;
+  var back={clientId:p.clientId, client:p.client, tasks:[]};
+  p.clientId=c.id; p.client=c.name; persist('projects',p);
+  S.tasks.forEach(function(t){ if(t.project===p.id && t.clientId!==c.id){ back.tasks.push([t,t.clientId]); t.clientId=c.id; persist('tasks',t); } });
+  return back;
+}
+// A renamed client: its projects keep a copy of the name for Telegram messages and exports
+function renameClient(c, name){ c.name=name; persist('clients',c); clientProjects(c.id).forEach(function(p){ if(p.client!==name){ p.client=name; persist('projects',p); } }); }
+function clientOpts(sel, withNone){ return (withNone?'<option value="">'+esc(L('Choose a client'))+'</option>':'')+S.clients.filter(function(c){ return !c.archived||c.id===sel; }).slice().sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); }).map(function(c){ return '<option value="'+esc(c.id)+'"'+(c.id===sel?' selected':'')+'>'+esc(c.name)+'</option>'; }).join(''); }
+function projOpts(cid, sel){ return '<option value=""'+(sel?'':' selected')+'>'+esc(L('No project'))+'</option>'+S.projects.filter(function(p){ return p.clientId===cid && (!p.archived||p.id===sel); }).map(function(p){ return '<option value="'+esc(p.id)+'"'+(p.id===sel?' selected':'')+'>'+esc(p.name||p.client)+'</option>'; }).join(''); }
+// Where a new task starts: the client or project on screen, or the first project this PM runs
+function taskDefaults(extra){
+  var pid=(S.view==='project'?S.project:null)||(S.view==='review'&&task(S.task)?task(S.task).project:null), cid=null;
+  if(S.view==='client') cid=S.client;
+  if(S.view==='review'&&task(S.task)) cid=taskClientId(task(S.task));
+  if(!pid && !cid){ var fp=S.projects.filter(function(p){return p.pm===S.me&&!p.archived;})[0]||S.projects.filter(function(p){return !p.archived;})[0]; if(fp){ pid=fp.id; } }
+  if(pid && !cid) cid=project(pid).clientId;
+  if(!cid && S.clients.length===1) cid=S.clients[0].id;
+  return Object.assign({kind:'task', project:pid||'', clientId:cid||'', due:iso(d(nextFriday()))}, extra||{});
+}
 function me(){ return person(S.me); }
 function isPM(){ return me().role==='pm'; }
-function pmOf(t){ var p=project(t.project); return person(p.pm); }
+function pmOf(t){ return person(taskProj(t).pm); }
 function crew(){ return S.people.filter(function(p){return p.role==='designer'||p.role==='video';}); }
 function isExec(){ return me().role==='exec'; }
+// Super admin (Tulgaa): opens anyone's account without their PIN and manages the team. The role itself stays as it is.
+function isAdmin(){ return !!me().admin; }
 function initials(n){ return String(n||'?').split(/[\s-]+/).map(function(w){return w[0]||'';}).join('').slice(0,2).toUpperCase(); }
 function av(p,lg){ var col=esc(p.color||'#8A8F99'); return '<span class="'+(lg?'av-lg':'av')+'" style="background:'+col+';--c:'+col+'" title="'+esc(p.name)+'">'+esc(initials(p.name))+'</span>'; }
 var TONE={todo:'',doing:'warn',review:'red',done:'ok'};

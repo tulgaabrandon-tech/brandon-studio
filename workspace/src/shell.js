@@ -5,7 +5,7 @@
 Object.assign(MN, {
   'Today':'Өнөөдөр', 'Production':'Үйлдвэрлэл', 'Planning':'Төлөвлөлт', 'Money':'Мөнгө', 'Workspaces':'Ажлын орчин',
   'Inspector':'Шинж чанар', 'Nothing selected':'Юу ч сонгоогүй', '{n} selected':'{n} сонгосон', 'Select':'Сонгох', 'Select tool':'Сонгох хэрэгсэл',
-  'Browser':'Төслүүд', 'Review queue':'Хянах дараалал', 'Team':'Баг', 'History':'Түүх', 'Shortcuts':'Товчлол', 'Reset workspace':'Ажлын орчныг сэргээх',
+  'Browser':'Харилцагчид', 'Review queue':'Хянах дараалал', 'Team':'Баг', 'History':'Түүх', 'Shortcuts':'Товчлол', 'Reset workspace':'Ажлын орчныг сэргээх',
   'Hide panel':'Самбар нуух', 'Show panel':'Самбар харуулах', 'Move to the other side':'Нөгөө тал руу зөөх', 'Panel width':'Самбарын өргөн',
   'Synced':'Хадгалагдсан', 'Saving...':'Хадгалж байна...', 'Offline':'Холболтгүй', 'Demo':'Туршилт', 'Saved':'Хадгалсан',
   'Open':'Нээх', 'Open viewer':'Харагч нээх', 'Open thread':'Харилцаа нээх', 'Assignee':'Хариуцагч', 'Due':'Хугацаа', 'Project':'Төсөл', 'Status':'Төлөв',
@@ -38,7 +38,7 @@ Object.assign(MN, {
 var WORKSPACES=[
   {id:'today', icon:'spark', label:'Today', views:['home','dash']},
   {id:'review', icon:'eye', label:'Review', views:['needs','review']},
-  {id:'production', icon:'folder', label:'Production', views:['projects','project']},
+  {id:'production', icon:'folder', label:'Production', views:['clients','client','projects','project']},
   {id:'planning', icon:'cal', label:'Planning', views:['agency']},
   {id:'money', icon:'wallet', label:'Money', views:['finance']}
 ];
@@ -56,7 +56,7 @@ function wsList(){
 function wsOf(view){ var w=WORKSPACES.filter(function(x){ return x.views.indexOf(view)>=0; })[0]; return w?w.id:(S.wsCur||'today'); }
 function wsHome(id){
   if(S.wsLast[id]) return S.wsLast[id];
-  return {today:isExec()?'dash':'home', review:'needs', production:'projects', planning:'agency', money:'finance'}[id];
+  return {today:isExec()?'dash':'home', review:'needs', production:'clients', planning:'agency', money:'finance'}[id];
 }
 function wsGo(id){
   var w=wsList().filter(function(x){ return x.id===id; })[0]; if(!w) return;
@@ -65,7 +65,7 @@ function wsGo(id){
   S.trail=[]; S.sel=[]; go(wsHome(id));
 }
 function wsCount(id){
-  if(id==='review') return S.tasks.filter(function(t){ return t.status==='review' && project(t.project).pm===S.me; }).length;
+  if(id==='review') return S.tasks.filter(function(t){ return t.status==='review' && taskProj(t).pm===S.me; }).length;
   return 0;
 }
 function wsSwitcher(){
@@ -120,7 +120,7 @@ function stripHtml(name, which){
 function railHtml(ws){
   var tools=[['tool-select',ICON.cursor,L('Select tool'),'V',true]];
   var nk=newKind(ws); if(nk) tools.push(['tool-new',ICON.plus,nk.label,'N',false]);
-  if(ws==='production'&&isPM()&&!S.readonly) tools.push(['newproj',ICON.folder,L('New project'),'',false]);
+  if(ws==='production'&&isPM()&&!S.readonly){ tools.push(['newclient',ICON.users,L('New client'),'',false]); tools.push(['newproj',ICON.folder,L('New project'),'',false]); }
   tools.push(['palette',ICON.search,L('Search or jump to'),IS_MAC?'⌘K':'Ctrl K',false]);
   var r='<nav class="rail" aria-label="Tools">'+tools.map(function(t){ return '<button class="rail-b'+(t[4]?' on':'')+'" data-act="'+t[0]+'" title="'+esc(t[2])+(t[3]?' ('+t[3]+')':'')+'" aria-label="'+esc(t[2])+'"'+(t[4]?' aria-pressed="true"':'')+'>'+t[1]+'</button>'; }).join('');
   r+='<span class="rail-sp"></span><button class="rail-b" data-act="keys" title="'+esc(L('Shortcuts'))+' (?)" aria-label="'+esc(L('Shortcuts'))+'">'+ICON.key+'</button></nav>';
@@ -131,7 +131,7 @@ function newKind(ws){
   if(ws==='planning') return isPM()?{label:L('Add to planner'), run:function(){ openModal({kind:'event'}); }}:null;
   if(ws==='money') return FIN.unlocked?{label:L('Add transaction'), run:function(){ var b=document.createElement('button'); b.dataset.act='ftxnew'; finAction('ftxnew',b); }}:null;
   if(isExec()) return null;
-  return {label:L('New task'), run:function(){ openModal({kind:'task', project:(S.view==='project'?S.project:((S.projects.filter(function(p){return p.pm===S.me;})[0]||S.projects[0]||{}).id)), due:iso(d(nextFriday()))}); }};
+  return {label:L('New task'), run:function(){ openModal(taskDefaults()); }};
 }
 function bottomNav(){
   var list=wsList(); if(list.length<2) return '';
@@ -144,6 +144,7 @@ function statusHtml(ws){
   if(ws==='money' && FIN.unlocked) ctx=perLabel();
   else if(ws==='planning'){ var dd=weekDays(S.wk*7); ctx=S.calView==='month'?'':md(dd[0])+' - '+md(dd[6]); }
   else if(S.view==='project') ctx=project(S.project).client;
+  else if(S.view==='client') ctx=client(S.client).name;
   return '<footer class="statusbar"><span class="sb-i">'+esc(S.sel.length?L('{n} selected',{n:S.sel.length}):L('Nothing selected'))+'</span><span class="sb-i"><i class="sb-dot'+(S.slow?' off':'')+'"></i>'+esc(sync)+'</span>'+(ctx?'<span class="sb-i">'+esc(ctx)+'</span>':'')+
     '<span class="sb-sp"></span><button class="sb-b" data-act="history">'+esc(L('History'))+(S.hist.length?' <b>'+S.hist.length+'</b>':'')+'</button><button class="sb-b" data-act="resetlay">'+esc(L('Reset workspace'))+'</button><button class="sb-b" data-act="keys">? '+esc(L('Shortcuts'))+'</button></footer>';
 }
@@ -151,10 +152,10 @@ function statusHtml(ws){
 // ---------- left panels ----------
 function leftHtml(ws){
   if(ws==='review'){
-    var mineP=function(t){ return project(t.project).pm===S.me; };
+    var mineP=function(t){ return taskProj(t).pm===S.me; };
     var q=S.tasks.filter(function(t){ return t.status==='review'; }).sort(function(a,b){ return (mineP(b)-mineP(a)) || String((last(a)||{}).date||'').localeCompare(String((last(b)||{}).date||'')); });
     if(!q.length) return '<p class="muted s13 pad">'+esc(L('Nothing waiting for you. The team is heads down.'))+'</p>';
-    return '<div class="plist">'+q.map(function(t){ var p=project(t.project), v=last(t), n=v?-days(v.date):0;
+    return '<div class="plist">'+q.map(function(t){ var p=taskProj(t), v=last(t), n=v?-days(v.date):0;
       return '<button class="pl-r" data-act="openreview" data-id="'+esc(t.id)+'"><span class="pdot" style="background:'+esc(p.color)+'"></span><span class="pl-m"><b>'+esc(t.title)+'</b><span class="muted">'+esc(p.client+' · '+person(t.who).name)+'</span></span><span class="chip '+(n>=3?'warn':'')+'">'+esc(n?n+L('d'):L('new'))+'</span></button>'; }).join('')+'</div>';
   }
   if(ws==='planning'){
@@ -162,21 +163,24 @@ function leftHtml(ws){
     return '<div class="plist">'+S.people.map(function(p){ var n=active(p.id), e=ev.filter(function(x){ return x.date>=a && x.date<=b && (x.who==='all'||(x.who||[]).indexOf(p.id)>=0); }).length;
       return '<button class="pl-r" data-act="selperson" data-id="'+esc(p.id)+'">'+av(p)+'<span class="pl-m"><b>'+esc(p.name)+'</b><span class="muted">'+esc(L(ROLES[p.role]||p.role))+'</span></span><span class="pl-n" title="'+esc(L('Active tasks'))+'">'+n+'</span><span class="pl-n quiet" title="'+esc(L('Events this week'))+'">'+e+'</span></button>'; }).join('')+'</div>';
   }
-  // production: projects as bins by client
+  // production: clients, each with its projects and its tasks without a project
   var q2=nrm(S.browseQ), live=S.projects.filter(function(p){ return !p.archived && (!q2 || nrm(p.client+' '+p.name).indexOf(q2)>=0); });
-  var by={}; live.forEach(function(p){ (by[p.client]=by[p.client]||[]).push(p); });
-  var h='<div class="pl-search"><input class="input sm" id="browseq" placeholder="'+esc(L('Search projects'))+'" value="'+esc(S.browseQ)+'" aria-label="'+esc(L('Search projects'))+'"></div>';
-  h+='<button class="pl-r'+(S.view==='projects'?' cur':'')+'" data-act="go" data-v="projects" data-nosel="1">'+ICON.folder+'<span class="pl-m"><b>'+esc(L('All projects'))+'</b></span><span class="pl-n">'+live.length+'</span></button>';
-  Object.keys(by).sort(function(x,y){ return x.localeCompare(y); }).forEach(function(c){
-    h+='<div class="pl-group">'+esc(c)+'</div>'+by[c].map(function(p){ var ts=S.tasks.filter(function(t){ return t.project===p.id; }), dn=ts.filter(function(t){ return t.status==='done'; }).length;
-      return '<button class="pl-r'+(S.view==='project'&&S.project===p.id?' cur':'')+'" data-act="openproj" data-id="'+esc(p.id)+'" data-nosel="1"><span class="pdot" style="background:'+esc(p.color)+'"></span><span class="pl-m"><b>'+esc(p.name||p.client)+'</b><span class="muted">'+esc(dn+'/'+ts.length)+' · <span class="pl-st '+(TONE[projStatus(p.id)]||'')+'"><span class="dot"></span>'+esc(L(STATUS[projStatus(p.id)]))+'</span></span></span></button>'; }).join('');
+  var cls=S.clients.filter(function(c){ return !c.archived && (!q2 || nrm(c.name).indexOf(q2)>=0 || live.some(function(p){ return p.clientId===c.id; })); }).sort(function(x,y){ return String(x.name).localeCompare(String(y.name)); });
+  var h='<div class="pl-search"><input class="input sm" id="browseq" placeholder="'+esc(L('Search clients and projects'))+'" value="'+esc(S.browseQ)+'" aria-label="'+esc(L('Search clients and projects'))+'"></div>';
+  h+='<button class="pl-r'+(S.view==='clients'?' cur':'')+'" data-act="go" data-v="clients" data-nosel="1">'+ICON.users+'<span class="pl-m"><b>'+esc(L('All clients'))+'</b></span><span class="pl-n">'+S.clients.filter(function(c){ return !c.archived; }).length+'</span></button>';
+  h+='<button class="pl-r'+(S.view==='projects'?' cur':'')+'" data-act="go" data-v="projects" data-nosel="1">'+ICON.folder+'<span class="pl-m"><b>'+esc(L('All projects'))+'</b></span><span class="pl-n">'+S.projects.filter(function(p){ return !p.archived; }).length+'</span></button>';
+  cls.forEach(function(c){
+    var ps=live.filter(function(p){ return p.clientId===c.id; }), lo=looseTasks(c.id).filter(function(t){ return t.status!=='done'; }).length;
+    h+='<button class="pl-group pl-client'+(S.view==='client'&&S.client===c.id?' cur':'')+'" data-act="openclient" data-id="'+esc(c.id)+'" data-nosel="1">'+esc(c.name)+'</button>'+ps.map(function(p){ var ts=S.tasks.filter(function(t){ return t.project===p.id; }), dn=ts.filter(function(t){ return t.status==='done'; }).length;
+      return '<button class="pl-r'+(S.view==='project'&&S.project===p.id?' cur':'')+'" data-act="openproj" data-id="'+esc(p.id)+'" data-nosel="1"><span class="pdot" style="background:'+esc(p.color)+'"></span><span class="pl-m"><b>'+esc(p.name||p.client)+'</b><span class="muted">'+esc(dn+'/'+ts.length)+' · <span class="pl-st '+(TONE[projStatus(p.id)]||'')+'"><span class="dot"></span>'+esc(L(STATUS[projStatus(p.id)]))+'</span></span></span></button>'; }).join('')+
+      (lo?'<button class="pl-r pl-loose" data-act="openclient" data-id="'+esc(c.id)+'" data-nosel="1"><span class="pdot hollow"></span><span class="pl-m"><b>'+esc(L('Tasks without a project'))+'</b></span><span class="pl-n">'+lo+'</span></button>':'');
   });
   return h;
 }
 
 // ---------- selection ----------
 // Existing rows already say what they are (data-act + data-id); the frame reads that, so every list joins the same model
-var SEL_KIND={info:'task', openreview:'task', evauto:'task', openproj:'project', editevent:'event', selperson:'person', ftxedit:'tx', fdeal:'deal'};
+var SEL_KIND={info:'task', openreview:'task', evauto:'task', openproj:'project', openclient:'client', editevent:'event', selperson:'person', ftxedit:'tx', fdeal:'deal'};
 function selKey(k,id){ return k+':'+id; }
 function isSel(k,id){ return S.sel.some(function(s){ return s.k===k && s.id===id; }); }
 function selectEl(el, ev){
@@ -201,7 +205,8 @@ function openSel(){
   var s=S.sel[0], el=document.querySelector('#canvas [data-id="'+cssEsc(s.id)+'"][data-act]')||document.querySelector('[data-id="'+cssEsc(s.id)+'"][data-act]');
   if(s.k==='task'){ var t=task(s.id); if(!t) return; if(t.versions.length){ S.task=t.id; S.ver=null; pushGo('review'); } else openTask(t); return; }
   if(s.k==='project'){ S.project=s.id; pushGo('project'); return; }
-  if(s.k==='person'){ openModal({kind:'task', who:s.id, project:((S.projects.filter(function(p){return p.pm===S.me;})[0]||S.projects[0]||{}).id), due:iso(d(nextFriday()))}); return; }
+  if(s.k==='client'){ S.client=s.id; pushGo('client'); return; }
+  if(s.k==='person'){ openModal(taskDefaults({who:s.id})); return; }
   if(el){ S.bypass=true; el.click(); S.bypass=false; }
 }
 function cssEsc(s){ return String(s).replace(/["\\]/g,'\\$&'); }
@@ -263,6 +268,7 @@ function taskBarActs(s){
     out.push({label:L('Open thread'), attrs:'data-act="thread" data-id="'+esc(t.id)+'"'});
   }
   if(s.k==='project'){ out.push({label:L('Open'), attrs:'data-act="openproj" data-id="'+esc(s.id)+'" data-nosel="1"', primary:true, key:'↵'}); if(!S.readonly) out.push({label:L('New task'), attrs:'data-act="newtask" data-proj="'+esc(s.id)+'"'}); }
+  if(s.k==='client'){ out.push({label:L('Open'), attrs:'data-act="openclient" data-id="'+esc(s.id)+'" data-nosel="1"', primary:true, key:'↵'}); if(!S.readonly) out.push({label:L('New task'), attrs:'data-act="newtask" data-client="'+esc(s.id)+'"'}); }
   if(s.k==='event' && isPM() && !S.readonly) out.push({label:L('Edit all fields'), attrs:'data-act="editevent" data-id="'+esc(s.id)+'" data-nosel="1"', primary:true, key:'↵'});
   if(s.k==='person' && !S.readonly && !isExec()) out.push({label:L('Assign a task'), attrs:'data-act="selopen"', primary:true, key:'↵'});
   if(s.k==='tx') out.push({label:L('Edit all fields'), attrs:'data-act="ftxedit" data-id="'+esc(s.id)+'" data-nosel="1"', primary:true, key:'↵'});
@@ -275,14 +281,15 @@ function insRow(label, inner){ return '<div class="ins-r"><span class="ins-l">'+
 function insSec(name, body, open){ return '<details class="ins-s"'+(open===false?'':' open')+'><summary>'+esc(name)+'</summary><div class="ins-sb">'+body+'</div></details>'; }
 function inspectorHtml(ws){
   if(S.sel.length>1) return '<div class="ins-empty"><b>'+esc(L('{n} selected',{n:S.sel.length}))+'</b><p class="muted s13">'+esc(L('Use the bar at the bottom to change them together.'))+'</p></div>';
-  if(S.sel.length===1){ var s=S.sel[0], f={task:insTask, project:insProject, event:insEvent, person:insPerson, tx:insTx, deal:insDeal}[s.k]; if(f){ var out=f(s.id); if(out) return out; } }
+  if(S.sel.length===1){ var s=S.sel[0], f={task:insTask, project:insProject, client:insClient, event:insEvent, person:insPerson, tx:insTx, deal:insDeal}[s.k]; if(f){ var out=f(s.id); if(out) return out; } }
   if(ws==='production' && S.view==='project') return insProject(S.project, true);
+  if(ws==='production' && S.view==='client') return insClient(S.client, true);
   return insSummary(ws);
 }
 function insHead(color, kicker, title){ return '<div class="ins-h">'+(color?'<span class="pdot" style="background:'+esc(color)+'"></span>':'')+'<span class="eyebrow">'+esc(kicker)+'</span><h3>'+esc(title)+'</h3></div>'; }
 function insTask(id){
   var t=task(id); if(!t) return '';
-  var p=project(t.project), ed=canEditTask(t), dis=ed?'':' disabled', v=last(t), due=dueLabel(t.due);
+  var p=taskProj(t), ed=canEditTask(t), dis=ed?'':' disabled', v=last(t), due=dueLabel(t.due);
   var people=S.people.filter(function(x){ return x.role!=='exec'; });
   var h=insHead(p.color, p.client, t.title);
   h+='<div class="ins-state">'+chip(t.status)+'<span class="muted s13">'+esc(sentence(t))+'</span></div>';
@@ -291,7 +298,8 @@ function insTask(id){
     insRow(L('Title'), '<input class="input sm" data-ins="task:'+esc(t.id)+':title" value="'+esc(t.title)+'"'+dis+'>')+
     insRow(L('Assignee'), '<select class="input sm" data-ins="task:'+esc(t.id)+':who"'+dis+'>'+people.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===t.who?' selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+'</select>')+
     insRow(L('Due'), '<input class="input sm" type="date" data-ins="task:'+esc(t.id)+':due" value="'+esc(t.due||'')+'"'+dis+'><span class="chip '+due.tone+'">'+esc(due.t)+'</span>')+
-    insRow(L('Project'), '<select class="input sm" data-ins="task:'+esc(t.id)+':project"'+dis+'>'+S.projects.filter(function(x){ return !x.archived||x.id===t.project; }).map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===t.project?' selected':'')+'>'+esc(x.client+(x.name?': '+x.name:''))+'</option>'; }).join('')+'</select>')+
+    insRow(L('Client'), '<select class="input sm" data-ins="task:'+esc(t.id)+':clientId"'+dis+'>'+clientOpts(taskClientId(t), !taskClientId(t))+'</select>')+
+    insRow(L('Project'), '<select class="input sm" data-ins="task:'+esc(t.id)+':project"'+dis+'>'+projOpts(taskClientId(t), t.project&&project(t.project).id?t.project:'')+'</select>')+
     (t.shoot?insRow(L('Place'), '<input class="input sm" data-ins="task:'+esc(t.id)+':shoot" value="'+esc(t.shoot)+'"'+dis+'>'):''));
   h+=insSec(L('Brief'), '<textarea class="input sm" rows="4" data-ins="task:'+esc(t.id)+':brief"'+dis+' placeholder="'+esc(L('What, for whom, must-haves, reference links'))+'">'+esc(t.brief||'')+'</textarea>');
   if(v) h+=insSec(L('Last version'), insRow(L('Sent by'), esc(person(t.who).name))+insRow(L('Date'), esc(short(v.date)))+(v.comments&&v.comments.length?insRow(L('Notes'), esc(String(v.comments.length))):'')+((v.files||[]).filter(function(f){ return safeUrl(f.url); }).map(function(f){ return '<a class="ins-link" href="'+esc(safeUrl(f.url))+'" target="_blank" rel="noopener">'+ICON.link+esc(f.name||L('Drive link'))+'</a>'; }).join('')));
@@ -306,7 +314,7 @@ function insProject(id, implicit){
   var h=insHead(p.color, L('Project'), p.client+(p.name?': '+p.name:''));
   h+='<div class="ins-state">'+chip(projStatus(p.id))+'<span class="muted s13">'+esc(L('{a}/{b} done',{a:dn,b:ts.length}))+'</span></div>'+wavy(ts.length?dn/ts.length:0, '');
   h+=insSec(L('Properties'),
-    insRow(L('Client'), '<input class="input sm" data-ins="project:'+esc(p.id)+':client" value="'+esc(p.client||'')+'"'+dis+'>')+
+    insRow(L('Client'), '<select class="input sm" data-ins="project:'+esc(p.id)+':clientId"'+dis+'>'+clientOpts(p.clientId, !client(p.clientId).id)+'</select>')+
     insRow(L('Project'), '<input class="input sm" data-ins="project:'+esc(p.id)+':name" value="'+esc(p.name||'')+'"'+dis+'>')+
     insRow('PM', '<select class="input sm" data-ins="project:'+esc(p.id)+':pm"'+dis+'>'+pms.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===p.pm?' selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+'</select>')+
     insRow(L('Final deadline'), '<input class="input sm" type="date" data-ins="project:'+esc(p.id)+':deadline" value="'+esc(p.deadline||'')+'"'+dis+'>')+
@@ -316,6 +324,22 @@ function insProject(id, implicit){
   var team={}; ts.forEach(function(t){ if(t.status!=='done') team[t.who]=(team[t.who]||0)+1; });
   if(Object.keys(team).length) h+=insSec(L('Team'), Object.keys(team).map(function(w){ return '<div class="ins-person">'+av(person(w))+'<span>'+esc(person(w).name)+'</span><span class="muted s13">'+team[w]+'</span></div>'; }).join(''));
   h+='<div class="ins-a">'+(implicit?'':'<button class="btn sm" data-act="openproj" data-id="'+esc(p.id)+'" data-nosel="1">'+esc(L('Open'))+'</button>')+(S.readonly?'':'<button class="btn sm ghost" data-act="newtask" data-proj="'+esc(p.id)+'">'+ICON.plus+esc(L('New task'))+'</button>')+(ed?'<button class="btn sm ghost" data-act="editproj" data-id="'+esc(p.id)+'">'+esc(L('Edit all fields'))+'</button>':'')+'</div>';
+  return h;
+}
+function insClient(id, implicit){
+  var c=client(id); if(!c.id) return '';
+  var ed=isPM()&&!S.readonly, dis=ed?'':' disabled', ts=clientTasks(c.id), dn=ts.filter(function(t){ return t.status==='done'; }).length;
+  var pms=S.people.filter(function(x){ return x.role==='pm'; });
+  var h=insHead(c.color, L('Client'), c.name);
+  h+='<div class="ins-state">'+chip(clientStatus(c.id))+'<span class="muted s13">'+esc(L('{a}/{b} done',{a:dn,b:ts.length}))+'</span></div>'+wavy(ts.length?dn/ts.length:0, '');
+  h+=insSec(L('Properties'),
+    insRow(L('Name'), '<input class="input sm" data-ins="client:'+esc(c.id)+':name" value="'+esc(c.name||'')+'"'+dis+'>')+
+    insRow('PM', '<select class="input sm" data-ins="client:'+esc(c.id)+':pm"'+dis+'><option value=""></option>'+pms.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===c.pm?' selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+'</select>')+
+    insRow(L('Contact'), '<input class="input sm" data-ins="client:'+esc(c.id)+':contact" value="'+esc(c.contact||'')+'"'+dis+'>')+
+    insRow(L('Drive folder'), '<input class="input sm" data-ins="client:'+esc(c.id)+':drive" value="'+esc(c.drive||'')+'" inputmode="url"'+dis+'>'));
+  h+=insSec(L('Notes'), '<textarea class="input sm" rows="4" data-ins="client:'+esc(c.id)+':notes"'+dis+'>'+esc(c.notes||'')+'</textarea>');
+  h+=insSec(L('Projects')+' · '+clientProjects(c.id).length, clientProjects(c.id).map(function(p){ return '<button class="ins-item" data-act="openproj" data-id="'+esc(p.id)+'" data-nosel="1"><b>'+esc(p.name||p.client)+'</b><span class="muted">'+esc(L(STATUS[projStatus(p.id)]))+'</span></button>'; }).join('')||'<p class="muted s13">0</p>');
+  h+='<div class="ins-a">'+(implicit?'':'<button class="btn sm" data-act="openclient" data-id="'+esc(c.id)+'" data-nosel="1">'+esc(L('Open'))+'</button>')+(S.readonly?'':'<button class="btn sm ghost" data-act="newtask" data-client="'+esc(c.id)+'">'+ICON.plus+esc(L('New task'))+'</button>')+(ed?'<button class="btn sm ghost" data-act="editclient" data-id="'+esc(c.id)+'">'+esc(L('Edit all fields'))+'</button>':'')+'</div>';
   return h;
 }
 function insEvent(id){
@@ -337,7 +361,7 @@ function insPerson(id){
   var mine=S.tasks.filter(function(t){ return t.who===p.id && t.status!=='done'; }).sort(function(a,b){ return String(a.due).localeCompare(String(b.due)); });
   var dd=weekDays(S.wk*7), a=iso(dd[0]), b=iso(dd[6]), ev=allEvents().filter(function(x){ return x.date>=a && x.date<=b && (x.who==='all'||(x.who||[]).indexOf(p.id)>=0); });
   var h='<div class="ins-h ins-ph">'+av(p,'av-lg')+'<div><span class="eyebrow">'+esc(L(ROLES[p.role]||p.role))+'</span><h3>'+esc(p.name)+'</h3></div></div>';
-  h+=insSec(L('Active tasks')+' · '+mine.length, mine.length?mine.map(function(t){ var due=dueLabel(t.due); return '<button class="ins-item" data-act="info" data-id="'+esc(t.id)+'"><b>'+esc(t.title)+'</b><span class="muted">'+esc(project(t.project).client)+' · <span class="'+(due.tone==='red'?'red':'')+'">'+esc(due.t)+'</span></span></button>'; }).join(''):'<p class="muted s13">0</p>');
+  h+=insSec(L('Active tasks')+' · '+mine.length, mine.length?mine.map(function(t){ var due=dueLabel(t.due); return '<button class="ins-item" data-act="info" data-id="'+esc(t.id)+'"><b>'+esc(t.title)+'</b><span class="muted">'+esc(taskProj(t).client)+' · <span class="'+(due.tone==='red'?'red':'')+'">'+esc(due.t)+'</span></span></button>'; }).join(''):'<p class="muted s13">0</p>');
   h+=insSec(L('This week')+' · '+ev.length, ev.length?ev.map(function(e){ return '<div class="ins-ev" style="--k:'+(KINDS[e.kind]||KINDS.meeting).color+'"><b>'+esc(dshort(e.date)+(e.time?' '+e.time:''))+'</b> '+esc(e.title)+'</div>'; }).join(''):'<p class="muted s13">0</p>');
   if(!S.readonly && !isExec()) h+='<div class="ins-a"><button class="btn sm" data-act="selopen">'+ICON.plus+esc(L('Assign a task'))+'</button></div>';
   return h;
@@ -377,7 +401,7 @@ function insSummary(ws){
     var mine=S.tasks.filter(function(t){ return t.who===S.me && t.status!=='done'; }), nx=mine.filter(function(t){ return t.status!=='review'; }).sort(function(a,b){ return String(a.due).localeCompare(String(b.due)); })[0];
     h+=stat(L('Active tasks'), mine.filter(function(t){ return t.status!=='review'; }).length)+stat(L('Waiting for review'), mine.filter(function(t){ return t.status==='review'; }).length)+stat(L('Events today'), allEvents().filter(function(e){ return e.date===iso(TODAY) && forMe(e); }).length)+(nx?stat(L('Next deadline'), dueLabel(nx.due).t, dueLabel(nx.due).tone==='red'?'red':''):'');
   } else if(ws==='review'){
-    var q=S.tasks.filter(function(t){ return t.status==='review' && project(t.project).pm===S.me; }), old=q.reduce(function(m,t){ var v=last(t); return Math.max(m, v?-days(v.date):0); },0);
+    var q=S.tasks.filter(function(t){ return t.status==='review' && taskProj(t).pm===S.me; }), old=q.reduce(function(m,t){ var v=last(t); return Math.max(m, v?-days(v.date):0); },0);
     h+=stat(L('Waiting'), q.length, q.length?'warn-t':'')+stat(L('Oldest wait'), old?L('waited {n} days',{n:old}):'0', old>=3?'warn-t':'');
   } else if(ws==='production'){
     h+=stat(L('Active projects'), S.projects.filter(function(p){ return !p.archived && !p.delivered; }).length)+stat(L('Delivered'), S.projects.filter(function(p){ return p.delivered; }).length)+stat(L('Archived'), S.projects.filter(function(p){ return p.archived; }).length);
@@ -398,8 +422,14 @@ document.addEventListener('change', function(e){
   var el=e.target;
   if(el.dataset && el.dataset.ins){
     var parts=el.dataset.ins.split(':'), k=parts[0], id=parts[1], f=parts[2], v=el.value;
-    if(k==='task'){ var t=task(id); if(!canEditTask(t)) return; if(f==='title'&&!v.trim()) { el.value=t.title; return; } var was=t[f]; t[f]=f==='title'?v.trim():v; persist('tasks',t); logChange(L('Task saved'), function(){ t[f]=was; persist('tasks',t); }); }
-    else if(k==='project'){ var p=project(id); if(!isPM()||S.readonly) return; if(f==='client'&&!v.trim()){ el.value=p.client; return; } var wasP=p[f]; p[f]=f==='drive'?safeUrl(v):v; persist('projects',p); logChange(L('Project saved'), function(){ p[f]=wasP; persist('projects',p); }); }
+    if(k==='task'){ var t=task(id); if(!canEditTask(t)) return; if(f==='title'&&!v.trim()) { el.value=t.title; return; }
+      if(f==='project'||f==='clientId'){ if(f==='clientId'&&!v){ render(); return; } var wasPC={project:t.project, clientId:t.clientId}; if(f==='project') setTaskProject(t,v); else setTaskClient(t,v); persist('tasks',t); logChange(L('Task saved'), function(){ t.project=wasPC.project; t.clientId=wasPC.clientId; persist('tasks',t); }); render(); return; }
+      var was=t[f]; t[f]=f==='title'?v.trim():v; persist('tasks',t); logChange(L('Task saved'), function(){ t[f]=was; persist('tasks',t); }); }
+    else if(k==='project'){ var p=project(id); if(!isPM()||S.readonly) return;
+      if(f==='clientId'){ var bk=setProjectClient(p, v); if(bk) logChange(L('Project saved'), function(){ p.clientId=bk.clientId; p.client=bk.client; persist('projects',p); bk.tasks.forEach(function(x){ x[0].clientId=x[1]; persist('tasks',x[0]); }); }); render(); return; }
+      var wasP=p[f]; p[f]=f==='drive'?safeUrl(v):v; persist('projects',p); logChange(L('Project saved'), function(){ p[f]=wasP; persist('projects',p); }); }
+    else if(k==='client'){ var c=client(id); if(!c.id||!isPM()||S.readonly) return; if(f==='name'){ var nm=v.trim(); if(!nm){ el.value=c.name; return; } var wasN=c.name; renameClient(c, nm); logChange(L('Client saved'), function(){ renameClient(c, wasN); }); render(); return; }
+      var wasC=c[f]; c[f]=f==='drive'?safeUrl(v):v; persist('clients',c); logChange(L('Client saved'), function(){ c[f]=wasC; persist('clients',c); }); }
     else if(k==='event'){ var ev=S.events.filter(function(x){ return x.id===id; })[0]; if(!ev||!isPM()||S.readonly) return; var wasE=ev[f]; ev[f]=v; persist('events',ev); logChange(L('Saved'), function(){ ev[f]=wasE; persist('events',ev); }); }
     else if(k==='tx'){ var tx=FIN.data.fin_tx.filter(function(x){ return x.id===id; })[0]; if(!tx||S.readonly) return; var wasT=tx[f]; tx[f]=v; fpersist('fin_tx',tx); logChange(L('Saved'), function(){ tx[f]=wasT; fpersist('fin_tx',tx); }); }
     render(); return;

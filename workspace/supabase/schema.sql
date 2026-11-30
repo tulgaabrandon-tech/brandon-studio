@@ -1,6 +1,7 @@
 -- BrandOn Studio: database setup. Paste this whole file into Supabase > SQL Editor and press Run.
 
--- One table holds everything: people, projects, tasks, announcements, events.
+-- One table holds everything: people, clients, projects, tasks, announcements, events.
+-- A client has projects and tasks; a task may sit in one of its client's projects, or straight under the client.
 create table if not exists public.docs (
   col        text        not null,
   id         text        not null,
@@ -33,7 +34,7 @@ insert into public.docs (col, id, data) values
   ('people','nomin',    '{"name":"Nomin","role":"exec","color":"#141414","finance":true}'),
   ('people','suvdaa',   '{"name":"Suvdaa","role":"pm","color":"#DA1F34","finance":true}'),
   ('people','reka',     '{"name":"Reka","role":"pm","color":"#B5532A"}'),
-  ('people','tulgaa',   '{"name":"Tulgaa","role":"designer","color":"#2F5DA8","finance":true}'),
+  ('people','tulgaa',   '{"name":"Tulgaa","role":"designer","color":"#2F5DA8","finance":true,"admin":true}'),
   ('people','khongoroo','{"name":"Khongoroo","role":"designer","color":"#7A4FB0"}'),
   ('people','jerry',    '{"name":"Jerry","role":"video","color":"#1F7A5A"}'),
   ('people','tumku',    '{"name":"Tumku","role":"video","color":"#8A6D00"}')
@@ -67,6 +68,9 @@ exception when duplicate_object then null; end $$;
 -- People who see the Finance section (they still need the finance code to open it).
 update public.docs set data = data || '{"finance":true}'::jsonb where col='people' and id in ('suvdaa','tulgaa','nomin');
 insert into public.docs (col, id, data) values ('people','nomin','{"name":"Nomin","role":"exec","color":"#141414","finance":true}') on conflict (col, id) do nothing;
+
+-- Tulgaa is the super admin: opens anyone's account without their PIN.
+update public.docs set data = data || '{"admin":true}'::jsonb where col='people' and id='tulgaa';
 
 -- ================= Data API access =================
 -- New Supabase projects (from 30 May 2026) no longer open new tables to the app automatically.

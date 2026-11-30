@@ -43,8 +43,11 @@ Deno.serve(async (req) => {
   try {
     if (r.col === "tasks") {
       const t: Doc = r.data ?? {}, ot: Doc | null = o?.data ?? null;
-      const proj = (await get("projects", t.project)) ?? {};
-      const head = `<b>${esc(t.title)}</b>\n${esc(proj.client)}`;
+      // A task sits under a project, or straight under a client; the PM comes from the project, else the client
+      const proj: Doc = (t.project ? await get("projects", t.project) : null) ?? {};
+      const cl: Doc = ((proj.clientId ?? t.clientId) ? await get("clients", proj.clientId ?? t.clientId) : null) ?? {};
+      const pm = proj.pm || cl.pm;
+      const head = `<b>${esc(t.title)}</b>\n${esc(cl.name ?? proj.client ?? "")}`;
 
       // New task, or task given to someone else
       if ((type === "INSERT" || (ot && ot.who !== t.who)) && t.who && t.who !== t.by) {
@@ -52,14 +55,14 @@ Deno.serve(async (req) => {
         await group(`${esc(await nameOf(t.by))} → ${esc(await nameOf(t.who))}: шинэ ажил\n${head}\nХугацаа: ${esc(t.due)}`, r.id);
       }
       // Work sent for review: tell the project's PM
-      if (ot && ot.status !== "review" && t.status === "review" && proj.pm) {
-        await send(proj.pm, `${esc(await nameOf(t.who))} ажлаа хянуулахаар илгээлээ\n${head}`, r.id);
+      if (ot && ot.status !== "review" && t.status === "review" && pm) {
+        await send(pm, `${esc(await nameOf(t.who))} ажлаа хянуулахаар илгээлээ\n${head}`, r.id);
       }
       if (ot && ot.status !== "review" && t.status === "review") await group(`${esc(await nameOf(t.who))} хянуулахаар илгээлээ\n${head}`, r.id);
       // PM decided: approved or sent back
       const v = t.versions?.[t.versions.length - 1], ov = ot?.versions?.[ot.versions.length - 1];
       if (ot && v?.decision && (!ov || ov.decision !== v.decision || (ot.versions?.length ?? 0) !== t.versions.length)) {
-        if (v.decision === "changes") await send(t.who, `${esc(await nameOf(proj.pm))} засвар хүссэн (${v.comments?.length ?? 0} тэмдэглэл)\n${head}`, r.id);
+        if (v.decision === "changes") await send(t.who, `${esc(await nameOf(pm))} засвар хүссэн (${v.comments?.length ?? 0} тэмдэглэл)\n${head}`, r.id);
         if (v.decision === "approved") await send(t.who, `Батлагдлаа\n${head}`, r.id);
         if (v.decision === "approved") await group(`Батлагдлаа: ${esc(await nameOf(t.who))}\n${head}`, r.id);
       }
@@ -67,7 +70,7 @@ Deno.serve(async (req) => {
       const th = t.thread ?? [], oth = ot?.thread ?? [];
       if (th.length > oth.length) {
         const m = th[th.length - 1];
-        const to = m.by === t.who ? proj.pm : t.who;
+        const to = m.by === t.who ? pm : t.who;
         if (to && to !== m.by) await send(to, `${esc(await nameOf(m.by))} асууж байна\n${head}\n\n«${esc(m.text)}»`, r.id);
       }
     }

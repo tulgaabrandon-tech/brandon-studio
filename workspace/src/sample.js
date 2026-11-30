@@ -51,10 +51,10 @@ function startDemo(){
   S.people=[
     {id:'nomin', name:'Nomin', role:'exec', color:'#141414', finance:true},
     {id:'suvdaa', name:'Suvdaa', role:'pm', color:'#DA1F34', finance:true}, {id:'reka', name:'Reka', role:'pm', color:'#B5532A'},
-    {id:'tulgaa', name:'Tulgaa', role:'designer', color:'#2F5DA8', finance:true}, {id:'khongoroo', name:'Khongoroo', role:'designer', color:'#7A4FB0'},
+    {id:'tulgaa', name:'Tulgaa', role:'designer', color:'#2F5DA8', finance:true, admin:true}, {id:'khongoroo', name:'Khongoroo', role:'designer', color:'#7A4FB0'},
     {id:'jerry', name:'Jerry', role:'video', color:'#1F7A5A'}, {id:'tumku', name:'Tumku', role:'video', color:'#8A6D00'}
   ];
-  var s=sampleSet(); S.projects=s.projects; S.tasks=s.tasks; S.ann=s.ann; S.events=s.events;
+  var s=sampleSet(); S.clients=[]; S.projects=s.projects; S.tasks=s.tasks; S.ann=s.ann; S.events=s.events; migrateClients();
   // in the presentation keep each screen to the work itself: no announcements, tips or stat cards
   if(window.BO_BRIDGE){ S.ann=[]; S.hintDone=true; document.body.classList.add('bo-simple'); }
   render();
@@ -76,7 +76,7 @@ window.addEventListener('message', function(e){
   if(m.del){ S[m.col]=arr.filter(function(x){ return x.id!==m.id; }); }
   else if(cur){ Object.keys(cur).forEach(function(k){ delete cur[k]; }); Object.assign(cur, m.obj); }
   else arr.push(m.obj);
-  if(m.col==='tasks' && m.obj && !m.del && m.obj.status==='review' && isPM() && project(m.obj.project).pm===S.me) toast(L('{name} sent work for review',{name:person(m.obj.who).name}));
+  if(m.col==='tasks' && m.obj && !m.del && m.obj.status==='review' && isPM() && taskProj(m.obj).pm===S.me) toast(L('{name} sent work for review',{name:person(m.obj.who).name}));
   if(m.col==='tasks' && isNew && m.obj.who===S.me) toast(L('{name} gave you a new task: {title}',{name:person(m.obj.by).name, title:m.obj.title}));
   render();
 });
@@ -84,7 +84,7 @@ window.addEventListener('message', function(e){
 window.addEventListener('keydown', function(e){ if(window.BO_BRIDGE && (e.key==='PageDown'||e.key==='PageUp')){ e.preventDefault(); try{ window.parent.postMessage({bo:'key', k:e.key}, '*'); }catch(x){} } }, true);
 // Presentation only: a made-up file to attach instead of a real Drive link. Drawn here, in the project's colour, marked as a sample.
 function demoFile(t){
-  var p=project(t.project), c=p.color||'#DA1F34', title=String(t.title||'').replace(/[<>&"]/g,'');
+  var p=taskProj(t), c=p.color||'#DA1F34', title=String(t.title||'').replace(/[<>&"]/g,'');
   var sw=[c,'#1F1F1F','#F2EDE4','#C9A44C','#8DB580'].map(function(col,i){ return '<rect x="'+(90+i*190)+'" y="430" width="160" height="160" rx="18" fill="'+col+'"/>'; }).join('');
   var url=svg(1200,800,'<rect width="1200" height="800" fill="#FBFAF7"/><rect x="0" y="0" width="1200" height="110" fill="'+c+'"/>'+
     '<text x="90" y="72" font-family="Arial,Helvetica" font-weight="700" font-size="34" fill="#fff">'+String(p.client||'').replace(/[<>&"]/g,'')+'</text>'+
