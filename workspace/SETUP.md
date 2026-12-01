@@ -35,8 +35,8 @@ You will make three free accounts: **Supabase** (the database), **Telegram BotFa
 ## 3. Telegram messages (Supabase functions)
 
 1. In Supabase open **Edge Functions > Deploy a new function > Via Editor**.
-   - Name it `notify`, delete the sample code, paste everything from `supabase/functions/notify/index.ts`, press **Deploy**.
-2. Do it again with the name `telegram` and the code from `supabase/functions/telegram/index.ts`.
+   - Name it `rapid-api`, delete the sample code, paste everything from `supabase/functions/rapid-api/index.ts`, press **Deploy**.
+2. Do it again with the name `clever-handler` and the code from `supabase/functions/clever-handler/index.ts`.
    - After deploying, open its **Details** and turn **off** "Enforce JWT verification". Telegram can't send a Supabase token.
 3. Open **Edge Functions > Secrets** and add:
    - `TELEGRAM_BOT_TOKEN`: the token from BotFather

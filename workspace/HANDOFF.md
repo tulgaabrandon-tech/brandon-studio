@@ -18,8 +18,9 @@ Look: Adobe Spectrum 2 (`src/spectrum.css` on top of `src/style.css`), frame mod
 - Vercel deploys on every push to `main`.
 - Telegram bot `@BrandOn_Flow_Bot`.
 - Edge functions got random names in the dashboard:
-  - `rapid-api` = `supabase/functions/notify` (JWT verification on)
-  - `clever-handler` = `supabase/functions/telegram` (JWT verification OFF)
+  - `rapid-api` = `supabase/functions/rapid-api` (JWT verification on)
+  - `clever-handler` = `supabase/functions/clever-handler` (JWT verification OFF)
+  - Folders were renamed on 1 Dec to match these names, for the automatic deploy.
 - Secrets set: TELEGRAM_BOT_TOKEN, TELEGRAM_SECRET, APP_URL. setWebhook points at `clever-handler`. The bot replies.
 
 ## Not yet confirmed
@@ -40,7 +41,7 @@ Feedback without Drive: images upload straight to the private Storage bucket `wo
 - **Data:** Client > Project > Task. New collection `clients` in `docs` (`name, color, pm, contact, drive, notes, archived`). Projects carry `clientId` and still keep the client name in `client` (Telegram and the CSV export read it; renaming a client updates it). Tasks carry `clientId`; `project` is optional (`''` means the task sits straight under the client). Rule: a task in a project always has that project's client (`setTaskProject`, `setTaskClient`, `setProjectClient` in `core.js`).
 - **Migration:** `migrateClients()` in `core.js` runs after data loads. Each distinct project client name becomes one client (id from the name, so two devices converge) and tasks get their project's client. Idempotent.
 - **Views:** Production opens on Clients (`vClients`), then a client page (`vClient`) with its projects and tasks without a project. Browser panel groups by client. Inspector has a client panel and client/project pickers on tasks and projects.
-- **Tasks without a project** get their PM from the client (`taskProj(t)`). `supabase/functions/notify` was updated the same way: **redeploy `rapid-api`** for it to take effect.
+- **Tasks without a project** get their PM from the client (`taskProj(t)`). `supabase/functions/rapid-api` was updated the same way.
 - **Super admin:** `people.tulgaa.admin = true`. After Tulgaa comes in with their PIN, that browser tab opens anyone's account without a PIN until Tulgaa presses Lock; a blue bar shows whose account is open. Only the admin can reset the admin's PIN; nobody can remove the admin from the app. PINs are checked in the browser (one shared studio login), so this keeps honest people in their own accounts; it is not a security wall.
 - **Reset:** `supabase/reset.sql` empties all work and PINs, keeps the team, Telegram links and Finance. Storage images are removed by hand (Storage > work).
 
@@ -52,6 +53,11 @@ Feedback without Drive: images upload straight to the private Storage bucket `wo
 - **Forms:** PMs can add a new client from the task form. Similar client names ask before adding. Deleting a project keeps its tasks under the client. Archiving a client archives its projects (and restoring brings back the ones it archived, `archivedWith`).
 - **Saving only what changed:** `supabase/merge.sql` adds `doc_merge`, `doc_push`, `doc_set`. The app calls them through `saveFields`, `pushItem`, `setPath` and falls back to whole-record saves if they are missing. **Run merge.sql once.**
 - **Finance:** sales carry `clientId` (from the linked project, or a matching client name; linked automatically when finance opens; renames follow). Client pages show contract, received and owed to people with finance access once finance is open.
+
+## Automatic Supabase deploy (prepared 1 Dec, waiting for two secrets)
+- `.github/workflows/supabase.yml` runs on every push to `main` that touches `workspace/supabase/`: it deploys `rapid-api` and `clever-handler` (bot with `--no-verify-jwt`) and runs new files in `workspace/supabase/migrations/` once each (`supabase db push`). See `supabase/MIGRATIONS.md`.
+- It needs repository secrets `SUPABASE_ACCESS_TOKEN` (supabase.com > Account > Access Tokens) and `SUPABASE_DB_PASSWORD`. Until both are set it does nothing and passes. **Not set yet.**
+- Once set: no more pasting code or SQL into Supabase. Telegram secrets (bot token etc.) still live in the Supabase dashboard.
 
 ## Rules that keep coming up
 - Never use em dashes anywhere (code comments, UI copy, docs, commits). `build.py` asserts this.

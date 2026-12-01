@@ -1,0 +1,11 @@
+# BrandOn Studio: Supabase settings read by the automatic deploy (.github/workflows/supabase.yml).
+# Folder names match the function names in the Supabase dashboard.
+project_id = "brandon-studio"
+
+[functions.rapid-api]
+# Telegram notifications, called by the database webhook on "docs"
+verify_jwt = true
+
+[functions.clever-handler]
+# The Telegram bot. Telegram cannot send a Supabase login, so this stays off.
+verify_jwt = false
