@@ -28,12 +28,10 @@ jobs:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       PROJECT_REF: ievncrvmjilpcybekxoe
-    defaults:
-      run:
-        working-directory: workspace
     steps:
       - name: Check the secrets are set
         id: ready
+        working-directory: .
         run: |
           if [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$SUPABASE_DB_PASSWORD" ]; then
             echo "ok=true" >> "$GITHUB_OUTPUT"
@@ -52,12 +50,14 @@ jobs:
 
       - name: Deploy the Telegram functions
         if: steps.ready.outputs.ok == 'true'
+        working-directory: workspace
         run: |
           supabase functions deploy rapid-api --project-ref "$PROJECT_REF"
           supabase functions deploy clever-handler --project-ref "$PROJECT_REF" --no-verify-jwt
 
       - name: Run new database changes
         if: steps.ready.outputs.ok == 'true'
+        working-directory: workspace
         run: |
           supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
           supabase db push --password "$SUPABASE_DB_PASSWORD"
