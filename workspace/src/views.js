@@ -70,8 +70,8 @@ function render(){
   if(!S.me){ document.body.classList.remove('framed'); morph(root, S.people.length ? vPick() : vSetup()); renderModal(); renderPalette(); return; }
   if(isAdmin() && S.admin!==S.me) setAdmin(S.me);
   if(!S.view) S.view=home();
-  var allowed=isExec()?['dash','clients','client','projects','project','review','finance']:isPM()?null:['home','review','finance','clients','client','projects','project'];
-  if(allowed && isAdmin()) allowed=allowed.concat(['settings']);
+  var allowed=isExec()?['dash','board','clients','client','projects','project','review','finance']:isPM()?null:['home','review','finance','clients','client','projects','project'];
+  if(allowed && isAdmin()) allowed=allowed.concat(['settings','board','trash']);
   if(allowed && allowed.indexOf(S.view)<0) S.view=home();
   if(S.view==='finance' && !hasFinance()) S.view=home();
   if(S.ready && isPM() && !S.recurDone){ S.recurDone=true; setTimeout(runRecurring,400); }
