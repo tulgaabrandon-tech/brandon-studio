@@ -523,3 +523,25 @@ body.bdragging .bcol-l{outline:2px dashed color-mix(in srgb,var(--info) 45%,tran
   .bcol{scroll-snap-align:start}
 }
 @media (prefers-reduced-motion: reduce){ .jc,.bcol-l{transition:none} }
+
+/* ===== Job cards: quiet facts, actions pinned to the bottom ===== */
+.jgrid{align-items:stretch}
+.jc-o{flex:1}
+.jc-b{flex:1}
+.jc-m{gap:4px 10px;margin-top:auto;padding-top:8px;font-size:13px;color:var(--muted)}
+.jc-st{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.jc-st .dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.7}
+.jc-st.t-work{color:var(--info)}
+.jc-st.t-notes{color:var(--red-ink)}
+.jc-st.t-rev{color:var(--warn)}
+.jc-st.t-done{color:var(--ok)}
+.jc-due.red{color:var(--red-ink);font-weight:600}
+.jc-m .jc-due::before{content:"·";margin-right:10px;color:var(--muted);font-weight:400}
+.jc-f{margin-top:0;padding:10px 14px 12px;border-top:1px solid var(--line)}
+.jc-f .btn{flex:1;justify-content:center}
+.jc-f .btn.ghost{flex:none}
+/* read-only facts in the details dialog */
+.sp-tx{display:inline-flex;align-items:center;min-height:32px;padding:0 2px}
+.sp-props.ro .sp-v{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sp-who.ro{cursor:default;pointer-events:none}
+.sp-brief{margin:0;white-space:pre-wrap;line-height:1.5}

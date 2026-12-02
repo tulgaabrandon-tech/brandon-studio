@@ -180,7 +180,7 @@ function jobCard(t, o){
   return '<article class="jc'+(o.mini?' jc-sm':'')+(st.k==='work'?' on':'')+(st.k==='rev'||st.k==='done'?' quiet':'')+'"'+(o.drag?' draggable="true" data-jc="'+esc(t.id)+'" data-col="'+esc(o.col||'')+'"':'')+'>'+
     '<button class="jc-o" data-act="info" data-id="'+esc(t.id)+'">'+art+
       '<span class="jc-b"><span class="jc-k"><span class="pdot" style="background:'+esc(p.color)+'"></span><span>'+esc(p.client+(p.name?' · '+p.name:''))+'</span></span><b class="jc-t">'+esc(t.title)+'</b>'+
-      '<span class="jc-m"><span class="chip '+st.tone+'">'+(st.k==='work'?'<span class="pulse"></span>':'')+esc(st.label)+'</span>'+(st.k==='done'||st.k==='rev'?'':'<span class="chip '+due.tone+'">'+esc(due.t)+'</span>')+(mem.length>1?'<span class="avs">'+mem.map(function(id){ return av(person(id)); }).join('')+'</span>':'')+'</span></span></button>'+
+      '<span class="jc-m"><span class="jc-st t-'+st.k+'">'+(st.k==='work'?'<span class="pulse"></span>':'<span class="dot"></span>')+esc(st.label)+'</span>'+(st.k==='done'||st.k==='rev'?'':'<span class="jc-due'+(due.tone==='red'?' red':'')+'">'+esc(due.t)+'</span>')+(mem.length>1?'<span class="avs">'+mem.map(function(id){ return av(person(id)); }).join('')+'</span>':'')+'</span></span></button>'+
     (foot?'<div class="jc-f">'+foot+'</div>':'')+
   '</article>';
 }

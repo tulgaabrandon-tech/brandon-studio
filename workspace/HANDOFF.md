@@ -82,6 +82,8 @@ Feedback without Drive: images upload straight to the private Storage bucket `wo
 - Production home for PMs, the admin and exec is the new `board` view (`vBoard`, `boardCol` in `views.js`): a column per `crew()` member, 6 cards then "show more", in-review jobs folded at the bottom, a "Nobody yet" strip for unassigned jobs. Drag and drop is in `actions.js` (`boardDrop`): same column reorders, another column reassigns (replaces the source person in the team) with undo. The details ... menu has Move to top / bottom for managers.
 - Executor home (`vHome`) is a grid of `jobCard`s in queue order with the verb button and Stop (`canStop`: member, doing, nothing sent, no notes back). Stop sets the job back to todo.
 - Status tones: doing is blue (info), review is orange (warn), matching the colour rules.
+- Cards show status and due date as quiet text; the action buttons sit in a footer pinned to the bottom so they line up across a row.
+- Editing a job (`canEditTask`) is PMs, the admin, or whoever created it. Executors on a PM's job see the people, reviewer, due date, client, project and brief as plain text; they can still Start, Stop, send work and write messages.
 
 ## Supabase deploys (2 Dec)
 - No more pasting into Supabase. From a Claude cloud session on the **brandon-studio** environment, run `bash workspace/supabase/deploy.sh`: it deploys `rapid-api` (JWT on) and `clever-handler` (JWT off) from `workspace/supabase/functions/` and applies new files in `workspace/supabase/migrations/` (see `supabase/MIGRATIONS.md`).

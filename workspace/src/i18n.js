@@ -1,6 +1,7 @@
 // ================= Language: Mongolian by default, English on request =================
 var LANG = (function(){ try { return localStorage.getItem('bo.lang') || 'mn'; } catch(e){ return 'mn'; } })();
 var MN = {
+  'No brief yet. Ask your PM if something is unclear.':'Бриф алга байна. Ойлгомжгүй зүйл байвал PM-ээсээ асуугаарай.',
   // job cards and team queues
   'Team queues':'Багийн дараалал', 'Who is on what':'Хэн юун дээр ажиллаж байна',
   'Drag a card to set the order: the top one gets done first. Drag it to another person to hand it over.':'Картыг чирж дарааллыг тогтооно: хамгийн дээд нь түрүүлж хийгдэнэ. Өөр хүний багана руу чирвэл ажил тэр хүнд шилжинэ.',

@@ -250,7 +250,8 @@ document.addEventListener('scroll', function(e){ if(e.target && e.target.id==='c
 window.addEventListener('resize', function(){ var was=S._small, now=isSmall(); S._small=now; if(S.me && was!==now) render(); else placeTaskBar(); });
 
 // ---------- task bar (one selected) and action bar (several) ----------
-function canEditTask(t){ return !S.readonly && t && (isPM() || isMember(t,S.me) || t.by===S.me); }
+// Full editing: PMs, the super admin, or whoever created the job (an executor's own job). Others on the job see the facts as text.
+function canEditTask(t){ return !S.readonly && !!t && (canManage() || t.by===S.me); }
 function selBars(){
   // one item: its actions live in the details panel, so no floating bar; several: the bulk bar
   if(S.sel.length<2) return '';
@@ -327,15 +328,30 @@ function insTask(id){
   // properties: people as avatars (tap to change), the rest as quiet fields
   var peopleV=open&&ed?'<div class="sp-people">'+people.map(function(x){ var on=isMember(t,x.id); return '<button class="ins-chip'+(on?' on':'')+'" data-act="insteam" data-id="'+esc(t.id)+'" data-p="'+esc(x.id)+'" aria-pressed="'+on+'">'+av(x)+esc(x.name)+(on&&multi(t)&&partDone(t,x.id)?' '+ICON.check:'')+'</button>'; }).join('')+'<button class="lnk" data-act="sidepeople" data-id="'+esc(t.id)+'">'+esc(L('Done'))+'</button></div>'
     :'<button class="sp-who" data-act="sidepeople" data-id="'+esc(t.id)+'"'+dis+'>'+(mem.length?mem.map(function(id){ var x=person(id); return '<span class="sp-who-i'+(multi(t)&&partDone(t,id)?' done':'')+'">'+av(x)+esc(x.name)+'</span>'; }).join(''):'<span class="muted">'+esc(L('Not assigned'))+'</span>')+'</button>';
+  if(ed){
   h+='<div class="sp-props">'+
     insRow(L('Assignee'), peopleV)+
-    insRow(L('Reviewer'), '<select class="sp-in" data-ins="'+k+'reviewer"'+dis+'><option value="">'+esc(L('Project PM'))+(person(p.pm).id?': '+esc(person(p.pm).name):'')+'</option>'+S.people.filter(function(x){ return x.role==='pm'; }).map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===t.reviewer?' selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+'</select>')+
-    insRow(L('Due'), '<input class="sp-in sp-date" type="date" data-ins="'+k+'due" value="'+esc(t.due||'')+'"'+dis+'><span class="chip '+due.tone+'">'+esc(due.t)+'</span>')+
-    insRow(L('Client'), '<select class="sp-in" data-ins="'+k+'clientId"'+dis+'>'+clientOpts(taskClientId(t), !taskClientId(t))+'</select>')+
-    insRow(L('Project'), '<select class="sp-in" data-ins="'+k+'project"'+dis+'>'+projOpts(taskClientId(t), t.project&&project(t.project).id?t.project:'')+'</select>')+
-    (t.shoot?insRow(L('Place'), '<input class="sp-in" data-ins="'+k+'shoot" value="'+esc(t.shoot)+'"'+dis+'>'):'')+
+    insRow(L('Reviewer'), '<select class="sp-in" data-ins="'+k+'reviewer"><option value="">'+esc(L('Project PM'))+(person(p.pm).id?': '+esc(person(p.pm).name):'')+'</option>'+S.people.filter(function(x){ return x.role==='pm'; }).map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===t.reviewer?' selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+'</select>')+
+    insRow(L('Due'), '<input class="sp-in sp-date" type="date" data-ins="'+k+'due" value="'+esc(t.due||'')+'"><span class="chip '+due.tone+'">'+esc(due.t)+'</span>')+
+    insRow(L('Client'), '<select class="sp-in" data-ins="'+k+'clientId">'+clientOpts(taskClientId(t), !taskClientId(t))+'</select>')+
+    insRow(L('Project'), '<select class="sp-in" data-ins="'+k+'project">'+projOpts(taskClientId(t), t.project&&project(t.project).id?t.project:'')+'</select>')+
+    (t.shoot?insRow(L('Place'), '<input class="sp-in" data-ins="'+k+'shoot" value="'+esc(t.shoot)+'">'):'')+
   '</div>';
-  h+=insSec(L('Brief'), '<textarea class="sp-in sp-area" rows="3" data-ins="'+k+'brief"'+dis+' placeholder="'+esc(L('What, for whom, must-haves, reference links'))+'">'+esc(t.brief||'')+'</textarea>'+filesBlock('tasks', t, ed, ed));
+  h+=insSec(L('Brief'), '<textarea class="sp-in sp-area" rows="3" data-ins="'+k+'brief" placeholder="'+esc(L('What, for whom, must-haves, reference links'))+'">'+esc(t.brief||'')+'</textarea>'+filesBlock('tasks', t, true, true));
+  } else {
+  // read only: plain facts, no controls
+  var who=mem.length?mem.map(function(id){ var x=person(id); return '<span class="sp-who-i'+(multi(t)&&partDone(t,id)?' done':'')+'">'+av(x)+esc(x.name)+'</span>'; }).join(''):'<span class="muted">'+esc(L('Not assigned'))+'</span>';
+  h+='<div class="sp-props ro">'+
+    insRow(L('Assignee'), '<span class="sp-who ro">'+who+'</span>')+
+    insRow(L('Reviewer'), '<span class="sp-tx">'+esc(pmOf(t).name||L('Not assigned'))+'</span>')+
+    insRow(L('Due'), '<span class="sp-tx">'+esc(t.due?short(t.due):'')+'</span><span class="chip '+due.tone+'">'+esc(due.t)+'</span>')+
+    insRow(L('Client'), '<span class="sp-tx">'+esc(p.client||'')+'</span>')+
+    (p.name?insRow(L('Project'), '<span class="sp-tx">'+esc(p.name)+'</span>'):'')+
+    (t.shoot?insRow(L('Place'), '<span class="sp-tx">'+esc(t.shoot)+'</span>'):'')+
+  '</div>';
+  var fsR=t.files||[];
+  h+=insSec(L('Brief'), (t.brief?'<p class="sp-brief">'+esc(t.brief)+'</p>':'<p class="muted">'+esc(L('No brief yet. Ask your PM if something is unclear.'))+'</p>')+(fsR.length?filesBlock('tasks', t, false, false):''));
+  }
   var th=t.thread||[];
   h+=insSec(L('Messages')+(th.length?' · '+th.length:''), '<div class="ins-thread">'+(th.length?th.slice(-12).map(function(m){ return '<div class="ins-msg'+(m.by===S.me?' mine':'')+'">'+av(person(m.by))+'<div><b>'+esc(person(m.by).name+asNote(m))+'</b><span class="muted"> · '+esc(short(String(m.at||'').slice(0,10)))+'</span><p>'+esc(m.text)+'</p></div></div>'; }).join(''):'<p class="muted">'+esc(L('No messages yet.'))+'</p>')+'</div>'+
     (S.readonly?'':'<div class="sp-reply"><label class="sr" for="iq-'+esc(t.id)+'">'+esc(L('Your question'))+'</label><textarea class="sp-in sp-area" id="iq-'+esc(t.id)+'" rows="1" placeholder="'+esc(L('Write a message'))+'"></textarea><button class="icon-btn sm" data-act="sendqi" data-id="'+esc(t.id)+'" aria-label="'+esc(L('Send'))+'" title="'+esc(L('Send'))+'">'+ICON.send+'</button></div>'));
