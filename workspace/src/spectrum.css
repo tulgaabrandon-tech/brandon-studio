@@ -555,3 +555,20 @@ body.bdragging .bcol-l{outline:2px dashed color-mix(in srgb,var(--info) 45%,tran
 .fab-menu{margin-bottom:4px}
 .page{padding-bottom:128px}
 @media (max-width:900px){ .fab-w{right:16px;bottom:84px} .fab,.fab:hover,.fab:active{width:56px;height:56px} }
+
+/* ===== Board drag physics ===== */
+.jc[data-jc]{cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.jc[data-jc] .jc-o{cursor:inherit}
+.jc[data-jc] img{-webkit-user-drag:none;pointer-events:none}
+body.bdragging,body.bdragging *{cursor:grabbing!important}
+body.bdragging{-webkit-user-select:none;user-select:none}
+.jc-ghost{position:fixed;z-index:80;margin:0;pointer-events:none;transform-origin:50% 40%;will-change:transform;
+  box-shadow:0 14px 36px rgba(0,0,0,.22),0 3px 8px rgba(0,0,0,.12);border-color:var(--info)}
+.jc-ghost.landing{box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.bslot{will-change:auto}
+.bslot.is-src > .jc{opacity:0}
+.bslot.is-src > .bnum{opacity:0}
+.bslot.is-src{border-radius:var(--r-card);background:color-mix(in srgb,var(--info) 8%,transparent);outline:2px dashed color-mix(in srgb,var(--info) 55%,transparent);outline-offset:-2px}
+body.bdragging .bcol-l{outline:none}
+.bcol-l.over{background:color-mix(in srgb,var(--info) 7%,transparent)}
+@media (prefers-reduced-motion: reduce){ .jc-ghost{transition:none!important} .bslot{transition:none!important} }

@@ -90,6 +90,10 @@ Feedback without Drive: images upload straight to the private Storage bucket `wo
 - `fabHtml()` in `views.js` now renders on every screen size: a 64px red round + bottom right (56px on phones, above the bottom nav), opening the same `newItems()` menu. N still opens a new task.
 - History moved into the account menu next to Keyboard shortcuts.
 
+## Board drag physics (2 Dec)
+- Board dragging is pointer driven (no HTML5 drag): `pointerdown` on `.jc[data-jc]` for managers, a 6px move (mouse) or a 280ms hold (touch) picks the card up. A fixed `.jc-ghost` clone follows the pointer, lifts (scale 1.045, deep shadow) and tilts with smoothed horizontal speed on a spring. The real card's `.bslot` stays in the list as the dashed gap and moves as you hover; siblings slide with FLIP and the place numbers update live.
+- Drop springs the ghost into the slot (overshoot easing) and then calls `boardDrop`. Dropping outside a column or pressing Escape springs it back. The click after a drop is swallowed so the dialog does not open. Reduced motion: no tilt, no slides, instant.
+
 ## PM cleanup (2 Dec)
 - The Review workspace is gone. Today holds `home`, `dash`, `needs` and `review`; a PM's Today starts on `needs` (stats, waiting for you, nobody on these, needs a PM, waiting for other PMs, running late, projects, the week) and its tab badge is the review count. The left Review queue panel was removed (it repeated the page).
 - Planning is titled Planning and starts with the calendar. Announcing moved to a dialog (`kind:'announce'`) opened from the + menu (PMs only); sent announcements are listed under the calendar.

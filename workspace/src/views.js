@@ -177,7 +177,7 @@ function jobCard(t, o){
     if(vb) foot+='<button class="btn sm'+(vb.act==='start'?'':' primary')+'" data-act="'+vb.act+'" data-id="'+esc(t.id)+'">'+(vb.act==='start'?ICON.play:vb.act==='partdone'?ICON.check:ICON.upload)+esc(vb.label)+'</button>';
     if(canStop(t)) foot+='<button class="btn sm ghost" data-act="stop" data-id="'+esc(t.id)+'">'+esc(L('Stop'))+'</button>';
   }
-  return '<article class="jc'+(o.mini?' jc-sm':'')+(st.k==='work'?' on':'')+(st.k==='rev'||st.k==='done'?' quiet':'')+'"'+(o.drag?' draggable="true" data-jc="'+esc(t.id)+'" data-col="'+esc(o.col||'')+'"':'')+'>'+
+  return '<article class="jc'+(o.mini?' jc-sm':'')+(st.k==='work'?' on':'')+(st.k==='rev'||st.k==='done'?' quiet':'')+'"'+(o.drag?' data-jc="'+esc(t.id)+'" data-col="'+esc(o.col||'')+'"':'')+'>'+
     '<button class="jc-o" data-act="info" data-id="'+esc(t.id)+'">'+art+
       '<span class="jc-b"><span class="jc-k"><span class="pdot" style="background:'+esc(p.color)+'"></span><span>'+esc(p.client+(p.name?' · '+p.name:''))+'</span></span><b class="jc-t">'+esc(t.title)+'</b>'+
       '<span class="jc-m"><span class="jc-st t-'+st.k+'">'+(st.k==='work'?'<span class="pulse"></span>':'<span class="dot"></span>')+esc(st.label)+'</span>'+(st.k==='done'||st.k==='rev'?'':'<span class="jc-due'+(due.tone==='red'?' red':'')+'">'+esc(due.t)+'</span>')+(mem.length>1?'<span class="avs">'+mem.map(function(id){ return av(person(id)); }).join('')+'</span>':'')+'</span></span></button>'+
