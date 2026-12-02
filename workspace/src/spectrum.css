@@ -671,3 +671,13 @@ details.done .jgrid.sm{margin-top:12px}
 .fc-bar{display:block;height:3px;margin:0 14px 12px;border-radius:var(--r-pill);background:var(--s-gray-200,var(--line));overflow:hidden}
 .fc-bar i{display:block;height:100%;background:var(--ok)}
 .fcard.quiet .jc-t,.fcard.quiet .fc-tab{opacity:.6}
+
+/* ===== Folder cards: one faint blue, the tab is part of the card ===== */
+.fcard{--fbg:color-mix(in srgb,var(--info) 7%,var(--surface));--fbd:color-mix(in srgb,var(--info) 28%,var(--line));background:var(--fbg);border-color:var(--fbd)}
+.fcard:hover{border-color:color-mix(in srgb,var(--info) 45%,var(--line))}
+.fc-tab{left:-1px;top:-11px;width:38%;max-width:110px;height:12px;background:var(--fbg);border:1px solid var(--fbd);border-bottom:0;border-radius:8px 8px 0 0;z-index:1}
+.fcard:hover .fc-tab{border-color:color-mix(in srgb,var(--info) 45%,var(--line))}
+.fc-tab::after{display:none}
+.fcard.quiet .fc-tab{opacity:1}
+.fcard.quiet{--fbg:color-mix(in srgb,var(--info) 3%,var(--surface))}
+.fcard .fc-bar{background:color-mix(in srgb,var(--info) 14%,var(--line))}
