@@ -89,7 +89,7 @@ function render(){
   h+='<div class="bar-r"><button class="search" data-act="palette" aria-label="'+esc(L('Search'))+'">'+ICON.search+'<span>'+esc(L('Search or jump to'))+'</span><kbd>'+(IS_MAC?'⌘':'Ctrl')+' K</kbd></button>'+
     '<button class="icon-btn" data-act="switch" title="'+esc(L('Switch person'))+'" aria-label="'+esc(L('Switch person'))+'">'+ICON.swap+'</button>'+
     '<div class="menu-w"><button class="userbtn" data-act="menu" aria-haspopup="true" aria-expanded="'+S.menu+'">'+av(u)+'<span class="hide-s">'+esc(u.name)+'</span>'+ICON.down+'</button>'+(S.menu?vMenu():'')+'</div></div></div></header>';
-  var V={home:vHome, needs:vNeeds, clients:vClients, client:vClient, trash:vTrash, projects:vProjects, project:vProject, agency:vAgency, settings:vSettings, finance:vFinance, dash:vDash};
+  var V={board:vBoard, home:vHome, needs:vNeeds, clients:vClients, client:vClient, trash:vTrash, projects:vProjects, project:vProject, agency:vAgency, settings:vSettings, finance:vFinance, dash:vDash};
   if(S.view!=='settings') S.wsCur=wsOf(S.view);
   // drop selections that no longer exist (deleted elsewhere, or finance locked)
   S.sel=S.sel.filter(function(s){ return s.k==='task'?!!task(s.id):s.k==='project'?!!project(s.id).id:s.k==='client'?!!client(s.id).id:s.k==='event'?S.events.some(function(x){return x.id===s.id;}):s.k==='person'?!!person(s.id).id:FIN.unlocked; });
@@ -142,37 +142,68 @@ function vSetup(){ return '<div class="login"><div class="login-h"><span class="
 // ================= Designer / videographer =================
 function vHome(){
   var u=me(), mine=S.tasks.filter(function(t){return isMember(t,u.id);});
-  var todo=mine.filter(function(t){return (t.status==='todo'||t.status==='doing') && !partDone(t,u.id);}).sort(function(a,b){return rank(a)-rank(b);});
+  var q=queueOf(u.id);
   var waiting=mine.filter(function(t){return t.status==='review' || ((t.status==='todo'||t.status==='doing') && partDone(t,u.id));});
   var done=mine.filter(function(t){return t.status==='done';});
-  var next=todo[0], rest=todo.slice(1);
-  var lede = !next ? '' : changesAsked(next) ? L('{name} sent notes back. Fix them first, the rest can wait.',{name:pmOf(next).name}) : todo.length===1 ? L('One thing on your desk today.') : L('{n} things on your desk. Start with the one below.',{n:todo.length});
-  var h='<header><div class="eyebrow">'+esc(today())+'</div><h1 class="display">'+esc(greeting())+', '+esc(u.name)+'<span class="dot">.</span></h1>'+(lede?'<p class="lede">'+esc(lede)+'</p>':'')+''+'</header>';
+  var fix=q.filter(changesAsked);
+  var lede = !q.length ? '' : fix.length ? L('{name} sent notes back. Fix them first, the rest can wait.',{name:pmOf(fix[0]).name}) : L('{n} jobs, in the order your PM set. Start with the first one.',{n:q.length});
+  var h='<header><div class="eyebrow">'+esc(today())+'</div><h1 class="display">'+esc(greeting())+', '+esc(u.name)+'<span class="dot">.</span></h1>'+(lede?'<p class="lede">'+esc(lede)+'</p>':'')+'</header>';
   h+=guideBlock();
   h+=annBlock();
-  if(!next) h+=zeroBlock();
-  else {
-    var p=taskProj(next), due=dueLabel(next.due), vb=verb(next), v=last(next), drive=safeUrl(p.drive), ch=changesAsked(next);
-    h+='<section class="focus" aria-label="'+esc(L('Next task'))+'"><div class="focus-b">'+
-      '<div class="focus-top"><span class="pdot" style="background:'+esc(p.color)+'"></span>'+esc(p.client)+'<span class="chip '+due.tone+'">'+esc(due.t)+'</span>'+(pmOf(next).id?'<span class="chip">'+esc(L('Reviewed by {name}',{name:pmOf(next).name}))+'</span>':'')+(drive?'<a class="tp-link" href="'+esc(drive)+'" target="_blank" rel="noopener">'+ICON.folder+esc(L('Drive folder'))+'</a>':'')+'</div>'+
-      '<h2 class="h2">'+esc(next.title)+'</h2>'+
-      '<p class="state'+(ch?' red':'')+'">'+(ch||next.status==='doing'?'<span class="pulse"></span>':'')+esc(sentence(next))+'</p>'+
-      (ch?'<ol class="notes-l">'+v.comments.map(function(c,i){return '<li><span class="num">'+(i+1)+'</span><span>'+esc(c.text)+(c.t?' <span class="chip">'+esc(tLabel(c))+'</span>':'')+'</span></li>';}).join('')+'</ol>':(next.brief?'<p class="brief">'+esc(next.brief)+'</p>':''))+
-      (next.shoot?'<div class="shoot">'+ICON.pin+' '+esc(next.shoot)+'</div>':'')+
-      '<div class="focus-a">'+(S.readonly?'':'<button class="btn primary xl" data-act="'+vb.act+'" data-id="'+esc(next.id)+'">'+(vb.act==='start'?ICON.play:vb.act==='partdone'?ICON.check:ICON.upload)+esc(vb.label)+'<kbd>↵</kbd></button>')+(vb&&vb.act==='partdone'&&!S.readonly?'<button class="lnk" data-act="submit" data-id="'+esc(next.id)+'">'+esc(L('or send your work for review'))+'</button>':'')+
-        (v?'<button class="btn ghost xl" data-act="openreview" data-id="'+esc(next.id)+'">'+esc(ch?L('See notes on the image'):L('See last version'))+'</button>':'')+
-        (!person(taskProj(next).pm).id?'':'<button class="btn ghost xl" data-act="thread" data-id="'+esc(next.id)+'">'+ICON.chat+esc(L('Ask {name}',{name:pmOf(next).name}))+((next.thread||[]).length?' <span class="chip">'+next.thread.length+'</span>':'')+'</button>')+'</div>'+
-      '</div>'+
-      (v?'<button class="focus-m" data-act="openreview" data-id="'+esc(next.id)+'" aria-label="'+esc(L('See last version'))+'">'+coverHtml(next)+(ch?'<span class="tag red">'+ICON.pin+esc(L('{n} notes',{n:v.comments.length}))+'</span>':'<span class="tag">v'+next.versions.length+'</span>')+'</button>'
-        :'<div class="focus-m noart" style="cursor:default"><div class="ph">'+(next.shoot?ICON.cam:ICON.spark)+'<span>'+esc(next.shoot?L('Shoot day'):L('Fresh start. Nothing sent yet.'))+'</span></div></div>')+
-    '</section>';
-  }
-  if(rest.length) h+='<div class="sec"><h3>'+esc(L('Up next'))+'</h3><span class="muted">'+rest.length+'</span></div><div class="rows">'+rest.map(row).join('')+'</div>';
-  if(waiting.length) h+='<div class="sec"><h3>'+esc(L('In review'))+'</h3><span class="muted">'+esc(L("You don't need to do anything"))+'</span></div><div class="rows">'+waiting.map(row).join('')+'</div>';
+  if(!q.length && !waiting.length) h+=zeroBlock();
+  if(q.length) h+='<div class="jgrid">'+q.map(function(t,i){ return jobCard(t,{col:u.id, own:true, first:i===0}); }).join('')+'</div>';
+  if(waiting.length) h+='<div class="sec"><h3>'+esc(L('In review'))+'</h3><span class="muted">'+esc(L("You don't need to do anything"))+'</span></div><div class="jgrid">'+waiting.map(function(t){ return jobCard(t,{col:u.id}); }).join('')+'</div>';
   h+=agendaBlock();
   h+=wallBlock();
   if(done.length) h+='<details class="done"><summary>'+esc(L('Completed {n}',{n:done.length}))+'</summary><div class="rows">'+done.slice(-20).reverse().map(row).join('')+'</div></details>';
   return h;
+}
+// ================= Job cards =================
+function jobState(t, pid){
+  if(t.status==='done') return {k:'done', label:L('Completed'), tone:'ok'};
+  if(t.status==='review' || (pid && partDone(t,pid))) return {k:'rev', label:L('In review'), tone:'warn'};
+  if(changesAsked(t)) return {k:'notes', label:L('Notes back'), tone:'red'};
+  if(t.status==='doing') return {k:'work', label:L('Working'), tone:'info'};
+  return {k:'todo', label:L('Not started'), tone:''};
+}
+// o: col (whose queue), drag (PM can move it), own (the person's own card, with Start/Stop), mini (no picture)
+function jobCard(t, o){
+  o=o||{};
+  var p=taskProj(t), due=dueLabel(t.due), c=cover(t), st=jobState(t,o.col), mem=members(t), cl=client(p.clientId||taskClientId(t));
+  var art=o.mini?'':'<span class="jc-art" style="--c:'+esc(p.color)+'">'+(c&&c.src?'<img src="'+esc(c.src)+'" alt="" loading="lazy">':'<span class="jc-mono">'+(cl.logo?clientMark(cl,true):esc(initials(p.client||'?')))+'</span>')+(changesAsked(t)?'<span class="jc-flag">'+ICON.pin+esc(L('{n} notes',{n:last(t).comments.length}))+'</span>':'')+'</span>';
+  var foot='';
+  if(o.own && !S.readonly){
+    var vb=verb(t);
+    if(vb) foot+='<button class="btn sm'+(vb.act==='start'?'':' primary')+'" data-act="'+vb.act+'" data-id="'+esc(t.id)+'">'+(vb.act==='start'?ICON.play:vb.act==='partdone'?ICON.check:ICON.upload)+esc(vb.label)+'</button>';
+    if(canStop(t)) foot+='<button class="btn sm ghost" data-act="stop" data-id="'+esc(t.id)+'">'+esc(L('Stop'))+'</button>';
+  }
+  return '<article class="jc'+(o.mini?' jc-sm':'')+(st.k==='work'?' on':'')+(st.k==='rev'||st.k==='done'?' quiet':'')+'"'+(o.drag?' draggable="true" data-jc="'+esc(t.id)+'" data-col="'+esc(o.col||'')+'"':'')+'>'+
+    '<button class="jc-o" data-act="info" data-id="'+esc(t.id)+'">'+art+
+      '<span class="jc-b"><span class="jc-k"><span class="pdot" style="background:'+esc(p.color)+'"></span><span>'+esc(p.client+(p.name?' · '+p.name:''))+'</span></span><b class="jc-t">'+esc(t.title)+'</b>'+
+      '<span class="jc-m"><span class="chip '+st.tone+'">'+(st.k==='work'?'<span class="pulse"></span>':'')+esc(st.label)+'</span>'+(st.k==='done'||st.k==='rev'?'':'<span class="chip '+due.tone+'">'+esc(due.t)+'</span>')+(mem.length>1?'<span class="avs">'+mem.map(function(id){ return av(person(id)); }).join('')+'</span>':'')+'</span></span></button>'+
+    (foot?'<div class="jc-f">'+foot+'</div>':'')+
+  '</article>';
+}
+// ================= Production: one column per executor, cards in priority order =================
+S.boardMore={}; S.boardRev={};
+function vBoard(){
+  var can=canManage(), people=crew();
+  var nob=S.tasks.filter(function(t){ return (t.status==='todo'||t.status==='doing') && !members(t).length; }).sort(function(a,b){ return rank(a)-rank(b); });
+  var h='<header><div class="eyebrow">'+esc(L('Production'))+'</div><h1 class="display">'+esc(L('Who is on what'))+'<span class="dot">.</span></h1><p class="lede">'+esc(can?L('Drag a card to set the order: the top one gets done first. Drag it to another person to hand it over.'):L("Each person's jobs, in the order the PMs set."))+'</p></header>';
+  if(nob.length) h+='<section class="nob" data-drop-col="" aria-label="'+esc(L('Nobody yet'))+'"><div class="nob-h"><b>'+esc(L('Nobody yet'))+'</b><span class="muted s13">'+esc(can?L('Drag onto a person to give it to them'):'')+'</span></div><div class="nob-l">'+nob.map(function(t){ return jobCard(t,{col:'', drag:can, mini:true}); }).join('')+'</div></section>';
+  h+='<div class="board" style="--n:'+people.length+'">'+people.map(function(p){ return boardCol(p,can); }).join('')+'</div>';
+  return h;
+}
+function boardCol(p, can){
+  var q=queueOf(p.id), cap=6, more=S.boardMore[p.id], show=more?q:q.slice(0,cap);
+  var rev=S.tasks.filter(function(t){ return isMember(t,p.id) && (t.status==='review' || ((t.status==='todo'||t.status==='doing') && partDone(t,p.id))); });
+  var on=q.filter(function(t){ return t.status==='doing' && !changesAsked(t); });
+  var h='<section class="bcol" aria-label="'+esc(p.name)+'"><div class="bcol-h"><button class="bcol-p" data-act="selperson" data-id="'+esc(p.id)+'">'+av(p)+'<span><b>'+esc(p.name)+'</b><span class="muted s13">'+esc(L(ROLES[p.role]||p.role))+'</span></span></button><span class="chip" title="'+esc(L('Active tasks'))+'">'+q.length+'</span></div>';
+  h+='<p class="bcol-now'+(on.length?' on':'')+'">'+(on.length?'<span class="pulse"></span>'+esc(L('Working on: {title}',{title:on.map(function(t){ return t.title; }).join(', ')})):esc(L('Not working on anything right now')))+'</p>';
+  h+='<div class="bcol-l" data-drop-col="'+esc(p.id)+'">'+(show.length?show.map(function(t,i){ return '<div class="bslot"><span class="bnum" aria-label="'+esc(L('Place {n}',{n:i+1}))+'">'+(i+1)+'</span>'+jobCard(t,{col:p.id, drag:can, mini:true})+'</div>'; }).join(''):'<p class="bcol-e">'+esc(L('Nothing in the queue'))+'</p>')+'</div>';
+  if(q.length>cap) h+='<button class="lnk bcol-more" data-act="bmore" data-p="'+esc(p.id)+'">'+esc(more?L('Show less'):L('Show {n} more',{n:q.length-cap}))+'</button>';
+  if(rev.length) h+='<button class="bcol-rev" data-act="brev" data-p="'+esc(p.id)+'" aria-expanded="'+(!!S.boardRev[p.id])+'"><span class="dot warn"></span>'+esc(L('{n} in review',{n:rev.length}))+'</button>'+(S.boardRev[p.id]?'<div class="bcol-l rev">'+rev.map(function(t){ return jobCard(t,{col:p.id, mini:true}); }).join('')+'</div>':'');
+  return h+'</section>';
 }
 function annBlock(){
   var anns=annFor(); if(!anns.length) return '';

@@ -1,6 +1,17 @@
 // ================= Language: Mongolian by default, English on request =================
 var LANG = (function(){ try { return localStorage.getItem('bo.lang') || 'mn'; } catch(e){ return 'mn'; } })();
 var MN = {
+  // job cards and team queues
+  'Team queues':'Багийн дараалал', 'Who is on what':'Хэн юун дээр ажиллаж байна',
+  'Drag a card to set the order: the top one gets done first. Drag it to another person to hand it over.':'Картыг чирж дарааллыг тогтооно: хамгийн дээд нь түрүүлж хийгдэнэ. Өөр хүний багана руу чирвэл ажил тэр хүнд шилжинэ.',
+  "Each person's jobs, in the order the PMs set.":'Хүн бүрийн ажил, PM-үүдийн тогтоосон дарааллаар.',
+  'Nobody yet':'Хүн оноогоогүй', 'Drag onto a person to give it to them':'Хүний багана руу чирээд оноо',
+  'Working on: {title}':'Одоо: {title}', 'Not working on anything right now':'Одоогоор юу ч эхлүүлээгүй', 'Nothing in the queue':'Дараалал хоосон',
+  'Show {n} more':'Дахиад {n}-ийг харах', 'Show less':'Хураах', '{n} in review':'Хянагдаж буй {n}', 'Place {n}':'{n}-р байр',
+  'Working':'Ажиллаж байна', 'Not started':'Эхлээгүй', 'Notes back':'Засвартай', 'Stop':'Зогсоох',
+  'Stopped. Back to not started.':'Зогсоолоо. Эхлээгүй төлөвт буцлаа.', 'Order saved':'Дараалал хадгалагдлаа', 'Now {name} has it':'Одоо {name} хариуцна',
+  'Move to top':'Хамгийн дээр гаргах', 'Move to bottom':'Хамгийн доор оруулах',
+  '{n} jobs, in the order your PM set. Start with the first one.':'Танд {n} ажил байна. PM-ийн тогтоосон дарааллаар, эхнийхээс нь эхлээрэй.',
   // shell
   'Review':'Хянах', 'Projects':'Төслүүд', 'Agency':'Агентлаг', 'New task':'Ажил нэмэх', 'My work':'Миний ажил',
   'Language':'Хэл', 'Dark mode':'Харанхуй горим', 'Light mode':'Цайвар горим', 'Team settings':'Багийн тохиргоо', 'Switch person':'Хүн солих',

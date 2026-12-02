@@ -38,7 +38,7 @@ Object.assign(MN, {
 var WORKSPACES=[
   {id:'today', icon:'spark', label:'Today', views:['home','dash']},
   {id:'review', icon:'eye', label:'Review', views:['needs','review']},
-  {id:'production', icon:'folder', label:'Production', views:['clients','client','projects','project','trash']},
+  {id:'production', icon:'folder', label:'Production', views:['board','clients','client','projects','project','trash']},
   {id:'planning', icon:'cal', label:'Planning', views:['agency']},
   {id:'money', icon:'wallet', label:'Money', views:['finance']}
 ];
@@ -56,7 +56,7 @@ function wsList(){
 function wsOf(view){ var w=WORKSPACES.filter(function(x){ return x.views.indexOf(view)>=0; })[0]; return w?w.id:(S.wsCur||'today'); }
 function wsHome(id){
   if(S.wsLast[id]) return S.wsLast[id];
-  return {today:isExec()?'dash':'home', review:'needs', production:'clients', planning:'agency', money:'finance'}[id];
+  return {today:isExec()?'dash':'home', review:'needs', production:(canManage()||isExec())?'board':'clients', planning:'agency', money:'finance'}[id];
 }
 function wsGo(id){
   var w=wsList().filter(function(x){ return x.id===id; })[0]; if(!w) return;
@@ -89,18 +89,17 @@ function hasLeft(ws){ return ws==='review'||ws==='production'||ws==='planning'; 
 
 // ---------- the frame around a workspace's canvas ----------
 function frameHtml(content, entering){
-  var ws=wsOf(S.view), l=lay(ws), small=isSmall(), showLeft=hasLeft(ws)&&l.left&&!S.hidePanels, side=small?'':sideHtml();
-  var cls='frame ws-'+ws+(S.hidePanels?' bare':'')+(l.side==='right'?' left-right':'')+(side?' with-side':'');
+  var ws=wsOf(S.view), l=lay(ws), small=isSmall(), showLeft=hasLeft(ws)&&l.left&&!S.hidePanels, side=sideHtml();
+  var cls='frame ws-'+ws+(S.hidePanels?' bare':'')+(l.side==='right'?' left-right':'');
   var h='<div class="'+cls+'">';
   if(!small) h+=railHtml(ws);
   if(hasLeft(ws)) h+= showLeft&&!small ? '<aside class="panel lp" aria-label="'+esc(L(leftName(ws)))+'">'+panelHead(leftName(ws),'left')+'<div class="panel-b">'+leftHtml(ws)+'</div></aside>' : (!small&&!S.hidePanels?stripHtml(leftName(ws),'left'):'');
-  h+='<div class="canvas" id="canvas">'+(small&&hasLeft(ws)?'<button class="btn ghost sm lp-open" data-act="lpdrawer">'+ICON.folder+esc(L(leftName(ws)))+'</button>':'')+'<main class="page'+(entering?' enter':'')+(S.view==='finance'?' wide':'')+'">'+content+'</main></div>';
-  // the sidebar: only while something is open
-  if(side) h+='<aside class="side" id="insp" aria-label="'+esc(L('Details'))+'"><button class="icon-btn sm side-x" data-act="selclear" aria-label="'+esc(L('Close'))+'" title="'+esc(L('Close'))+' (Esc)">'+ICON.x+'</button><div class="side-b">'+side+'</div></aside>';
+  h+='<div class="canvas" id="canvas">'+(small&&hasLeft(ws)?'<button class="btn ghost sm lp-open" data-act="lpdrawer">'+ICON.folder+esc(L(leftName(ws)))+'</button>':'')+'<main class="page'+(entering?' enter':'')+(S.view==='finance'||S.view==='board'?' wide':'')+'">'+content+'</main></div>';
   h+='</div>';
+  // details: a dialog in the middle of the screen, only while something is open
+  if(side) h+='<div class="dlg-ov" data-act="selclear"></div><div class="side dlg" id="insp" role="dialog" aria-modal="true" aria-label="'+esc(L('Details'))+'"><button class="icon-btn sm side-x" data-act="selclear" aria-label="'+esc(L('Close'))+'" title="'+esc(L('Close'))+' (Esc)">'+ICON.x+'</button><div class="side-b">'+side+'</div></div>';
   if(!small) h+=statusHtml(ws);
   else {
-    if(S.sel.length===1) h+='<div class="sheet-ov" data-act="selclear"></div><div class="insp-sheet glass" role="dialog" aria-label="'+esc(L('Inspector'))+'"><div class="sheet-grip"></div><button class="icon-btn sm sheet-x" data-act="selclear" aria-label="'+esc(L('Close'))+'">'+ICON.x+'</button><div id="insp">'+inspectorHtml(ws)+'</div></div>';
     if(S.lpDrawer && hasLeft(ws)) h+='<div class="sheet-ov" data-act="lpdrawer"></div><aside class="lp-drawer glass">'+'<div class="panel-h"><b>'+esc(L(leftName(ws)))+'</b><button class="icon-btn sm" data-act="lpdrawer" aria-label="'+esc(L('Close'))+'">'+ICON.x+'</button></div><div class="panel-b">'+leftHtml(ws)+'</div></aside>';
     h+=bottomNav();
   }
@@ -131,7 +130,7 @@ function newItems(ws){
 }
 function newMenuHtml(items){ return '<div class="menu rail-menu" role="menu" aria-label="'+esc(L('New'))+'">'+items.map(function(x){ return '<button class="menu-item" role="menuitem" data-act="'+x.act+'">'+x.icon+'<span>'+esc(x.label)+'</span>'+(x.key?'<kbd>'+x.key+'</kbd>':'')+'</button>'; }).join('')+'</div>'; }
 function railHtml(ws){
-  var tools=[['tool-select',ICON.cursor,L('Select tool'),'V',true]];
+  var tools=[];
   tools.push(['palette',ICON.search,L('Search or jump to'),IS_MAC?'⌘K':'Ctrl K',false]);
   var items=newItems(ws);
   var addB=items.length?'<div class="rail-new-w"><button class="rail-b rail-add" data-act="railnew" title="'+esc(L('New'))+'" aria-label="'+esc(L('New'))+'" aria-haspopup="menu" aria-expanded="'+(!!S.newMenu)+'">'+ICON.plus+'</button>'+(S.newMenu?newMenuHtml(items):'')+'</div>':'';
@@ -180,6 +179,7 @@ function leftHtml(ws){
   var q2=nrm(S.browseQ), live=S.projects.filter(function(p){ return !p.archived && (!q2 || nrm(p.client+' '+p.name).indexOf(q2)>=0); });
   var cls=S.clients.filter(function(c){ return !c.archived && (!q2 || nrm(c.name).indexOf(q2)>=0 || live.some(function(p){ return p.clientId===c.id; })); }).sort(function(x,y){ return String(x.name).localeCompare(String(y.name)); });
   var h='<div class="pl-search"><input class="input sm" id="browseq" placeholder="'+esc(L('Search clients and projects'))+'" value="'+esc(S.browseQ)+'" aria-label="'+esc(L('Search clients and projects'))+'"></div>';
+  if(canManage()||isExec()) h+='<button class="pl-r'+(S.view==='board'?' cur':'')+'" data-act="go" data-v="board" data-nosel="1">'+ICON.users+'<span class="pl-m"><b>'+esc(L('Team queues'))+'</b></span><span class="pl-n">'+crew().length+'</span></button>';
   h+='<button class="pl-r'+(S.view==='clients'?' cur':'')+'" data-act="go" data-v="clients" data-nosel="1">'+ICON.users+'<span class="pl-m"><b>'+esc(L('All clients'))+'</b></span><span class="pl-n">'+S.clients.filter(function(c){ return !c.archived; }).length+'</span></button>';
   h+='<button class="pl-r'+(S.view==='projects'?' cur':'')+'" data-act="go" data-v="projects" data-nosel="1">'+ICON.folder+'<span class="pl-m"><b>'+esc(L('All projects'))+'</b></span><span class="pl-n">'+S.projects.filter(function(p){ return !p.archived; }).length+'</span></button>';
   cls.forEach(function(c){
@@ -317,8 +317,9 @@ function insTask(id){
   var vbI=S.readonly?null:(isMember(t,S.me)?verb(t):null), acts='';
   if(t.status==='review' && canReview(t) && v) acts+='<button class="btn primary sm" data-act="openreview" data-id="'+esc(t.id)+'" data-nosel="1">'+ICON.eye+esc(L('Review'))+'</button>';
   else if(vbI) acts+='<button class="btn primary sm" data-act="'+vbI.act+'" data-id="'+esc(t.id)+'">'+esc(vbI.label)+'</button>';
+  if(canStop(t)) acts+='<button class="btn sm" data-act="stop" data-id="'+esc(t.id)+'">'+esc(L('Stop'))+'</button>';
   if(v && !(t.status==='review' && canReview(t))) acts+='<button class="btn sm" data-act="openreview" data-id="'+esc(t.id)+'" data-nosel="1">'+esc(L('Open viewer'))+'</button>';
-  acts+=moreMenu([ed?moreItem('data-act="info" data-id="'+esc(t.id)+'" data-nosel="1"', L('Edit all fields')):'', vbI&&vbI.act==='partdone'?moreItem('data-act="submit" data-id="'+esc(t.id)+'"', L('Send your work')):'', moreItem('data-act="thread" data-id="'+esc(t.id)+'"', L('Open thread')), canDeleteTask(t)?moreItem('data-act="insdel" data-id="'+esc(t.id)+'"', L('Delete'), true):'']);
+  acts+=moreMenu([ed?moreItem('data-act="info" data-id="'+esc(t.id)+'" data-nosel="1"', L('Edit all fields')):'', vbI&&vbI.act==='partdone'?moreItem('data-act="submit" data-id="'+esc(t.id)+'"', L('Send your work')):'', moreItem('data-act="thread" data-id="'+esc(t.id)+'"', L('Open thread')), canManage()&&mem.length&&(t.status==='todo'||t.status==='doing')?moreItem('data-act="qtop" data-id="'+esc(t.id)+'"', L('Move to top')):'', canManage()&&mem.length&&(t.status==='todo'||t.status==='doing')?moreItem('data-act="qbottom" data-id="'+esc(t.id)+'"', L('Move to bottom')):'', canDeleteTask(t)?moreItem('data-act="insdel" data-id="'+esc(t.id)+'"', L('Delete'), true):'']);
   h+='<div class="sp-acts">'+acts+'</div>';
   if(v){ var nc=(v.comments||[]).length;
     h+='<button class="sp-prev" data-act="openreview" data-id="'+esc(t.id)+'" data-nosel="1" aria-label="'+esc(L('Open the work full size'))+'">'+coverHtml(t)+'</button><p class="sp-cap muted">v'+t.versions.length+' · '+esc(person(v.by||t.who).name)+' · '+esc(short(v.date))+(nc?' · '+esc(L('{n} notes',{n:nc})):'')+'</p>';

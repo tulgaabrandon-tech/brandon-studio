@@ -327,7 +327,7 @@ function initials(n){ return String(n||'?').split(/[\s-]+/).map(function(w){retu
 function av(p,lg){ var col=esc(p.color||'#8A8F99');
   if(p.id && typeof AVATAR_IDS!=='undefined' && AVATAR_IDS.indexOf(p.id)>=0) return '<span class="'+(lg?'av-lg':'av')+' av-pic avp-'+esc(p.id)+'" role="img" aria-label="'+esc(p.name)+'" title="'+esc(p.name)+'"></span>';
   return '<span class="'+(lg?'av-lg':'av')+'" style="background:'+col+';--c:'+col+'" title="'+esc(p.name)+'">'+esc(initials(p.name))+'</span>'; }
-var TONE={todo:'',doing:'warn',review:'red',done:'ok'};
+var TONE={todo:'',doing:'info',review:'warn',done:'ok'};
 function chip(st){ return '<span class="chip '+TONE[st]+'"><span class="dot"></span>'+esc(L(STATUS[st]))+'</span>'; }
 function last(t){ return t.versions&&t.versions.length ? t.versions[t.versions.length-1] : null; }
 function changesAsked(t){ var v=last(t); return t.status==='doing' && !!v && v.decision==='changes'; }
@@ -361,3 +361,18 @@ function toast(m, undo){
   if(undo) $('#undo').onclick=function(){ undo(); t.classList.remove('on'); render(); };
   t._h=setTimeout(function(){ t.classList.remove('on'); t.style.pointerEvents='none'; }, undo?5000:2600);
 }
+
+// ---------- Queues: each executor's jobs in the order the PMs set ----------
+// t.order = {personId: position}. Jobs nobody has placed yet sit on top, most urgent first, until a PM places them.
+function qPos(t,pid){ var o=t.order&&t.order[pid]; return typeof o==='number'?o:null; }
+function queueOf(pid){
+  var list=S.tasks.filter(function(t){ return isMember(t,pid) && (t.status==='todo'||t.status==='doing') && !partDone(t,pid); });
+  return list.sort(function(a,b){ var x=qPos(a,pid), y=qPos(b,pid); if(x==null&&y==null) return rank(a)-rank(b); if(x==null) return -1; if(y==null) return 1; return x-y; });
+}
+// Put a job at place i of a person's queue. Renumbers that queue and saves only the jobs that moved.
+function placeInQueue(t,pid,i){
+  var q=queueOf(pid).filter(function(x){ return x.id!==t.id; }); i=Math.max(0,Math.min(q.length,i)); q.splice(i,0,t);
+  q.forEach(function(x,n){ if(qPos(x,pid)!==n+1){ x.order=Object.assign({},x.order||{}); x.order[pid]=n+1; if(x!==t) saveFields('tasks',x,['order']); } });
+}
+// Only the person can stop a job, and only before they have sent anything: Stop undoes an accidental Start
+function canStop(t){ return !S.readonly && isMember(t,S.me) && t.status==='doing' && !(t.versions||[]).length && !changesAsked(t); }

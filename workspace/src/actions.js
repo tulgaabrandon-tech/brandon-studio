@@ -94,7 +94,7 @@ function renderModal(){
       '<p class="err" id="derr" role="alert"></p><div class="m-a"><button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" data-act="savedeliver">'+ICON.check+esc(L('Mark as delivered'))+'</button></div>';
   }
   if(md.kind==='keys'){
-    var K=[['Ctrl/⌘ K','Search or jump to'],['1-5','Switch workspace'],['V','Select tool'],['N','New'],['↵','Open the selection'],['E','Edit the selection'],['Space','Open the work full size'],['↑ ↓','Move the selection'],['Shift / Ctrl + click','Select'],['Ctrl/⌘ A','Select all'],['Tab','Hide or show panels'],['[ ]','Previous or next period'],['Ctrl/⌘ Z','Undo'],['Esc','Clear the selection'],['?','Keyboard shortcuts'],['A · S · M','Approve, send back, mark (viewer)'],['J · K · L','Back 5s, play or pause, forward 5s (video)'],['← →','Versions'],['1-9','Pick a person']];
+    var K=[['Ctrl/⌘ K','Search or jump to'],['1-5','Switch workspace'],['N','New'],['↵','Open the selection'],['E','Edit the selection'],['Space','Open the work full size'],['↑ ↓','Move the selection'],['Shift / Ctrl + click','Select'],['Ctrl/⌘ A','Select all'],['Tab','Hide or show panels'],['[ ]','Previous or next period'],['Ctrl/⌘ Z','Undo'],['Esc','Clear the selection'],['?','Keyboard shortcuts'],['A · S · M','Approve, send back, mark (viewer)'],['J · K · L','Back 5s, play or pause, forward 5s (video)'],['← →','Versions'],['1-9','Pick a person']];
     body='<h2>'+esc(L('Keyboard shortcuts'))+'</h2><div class="keys">'+K.map(function(k){ return '<div><span>'+esc(L(k[1]))+'</span><kbd>'+esc(k[0])+'</kbd></div>'; }).join('')+'</div><div class="m-a"><button class="btn" data-act="close">'+esc(L('Close'))+'</button></div>';
   }
   if(md.kind==='join'){
@@ -117,7 +117,7 @@ function keep(){
   if(md.kind==='event'){ md.title=g('et'); md.time=g('eh'); md.place=g('ep'); if(g('edate')) md.date=g('edate'); if(g('euntil')!=null) md.until=g('euntil'); }
   if(md.kind==='proj'){ if(g('pcs')!=null) md.clientId=g('pcs'); md.client=g('pc'); md.name=g('pn'); md.drive=g('pd'); md.deadline=g('pdl'); md.contact=g('pct'); md.brief=g('pbr'); }
   if(md.kind==='keys'){
-    var K=[['Ctrl/⌘ K','Search or jump to'],['1-5','Switch workspace'],['V','Select tool'],['N','New'],['↵','Open the selection'],['E','Edit the selection'],['Space','Open the work full size'],['↑ ↓','Move the selection'],['Shift / Ctrl + click','Select'],['Ctrl/⌘ A','Select all'],['Tab','Hide or show panels'],['[ ]','Previous or next period'],['Ctrl/⌘ Z','Undo'],['Esc','Clear the selection'],['?','Keyboard shortcuts'],['A · S · M','Approve, send back, mark (viewer)'],['J · K · L','Back 5s, play or pause, forward 5s (video)'],['← →','Versions'],['1-9','Pick a person']];
+    var K=[['Ctrl/⌘ K','Search or jump to'],['1-5','Switch workspace'],['N','New'],['↵','Open the selection'],['E','Edit the selection'],['Space','Open the work full size'],['↑ ↓','Move the selection'],['Shift / Ctrl + click','Select'],['Ctrl/⌘ A','Select all'],['Tab','Hide or show panels'],['[ ]','Previous or next period'],['Ctrl/⌘ Z','Undo'],['Esc','Clear the selection'],['?','Keyboard shortcuts'],['A · S · M','Approve, send back, mark (viewer)'],['J · K · L','Back 5s, play or pause, forward 5s (video)'],['← →','Versions'],['1-9','Pick a person']];
     body='<h2>'+esc(L('Keyboard shortcuts'))+'</h2><div class="keys">'+K.map(function(k){ return '<div><span>'+esc(L(k[1]))+'</span><kbd>'+esc(k[0])+'</kbd></div>'; }).join('')+'</div><div class="m-a"><button class="btn" data-act="close">'+esc(L('Close'))+'</button></div>';
   }
   if(md.kind==='join'){ md.name=g('jn'); }
@@ -176,6 +176,10 @@ document.addEventListener('click', function(e){
   if(a==='openreview'){ S.task=id; S.ver=null; pushGo('review'); return; }
   if(a==='close'){ closeModal(); return; }
   // crew flow
+  if(a==='stop'){ if(!t||!canStop(t)) return; t.status='todo'; saveFields('tasks',t,['status']); render(); toast(L('Stopped. Back to not started.'), function(){ t.status='doing'; saveFields('tasks',t,['status']); render(); }); return; }
+  if(a==='qtop'||a==='qbottom'){ if(!t||!canManage()) return; members(t).forEach(function(pid){ placeInQueue(t,pid,a==='qtop'?0:1e6); }); saveFields('tasks',t,['order']); render(); toast(L('Order saved')); return; }
+  if(a==='bmore'){ S.boardMore[b.dataset.p]=!S.boardMore[b.dataset.p]; render(); return; }
+  if(a==='brev'){ S.boardRev[b.dataset.p]=!S.boardRev[b.dataset.p]; render(); return; }
   if(a==='start'){ var before=t.status; t.status='doing'; saveFields('tasks',t,['status']); render(); toast(L('Started. Send it when it is ready.'), function(){ t.status=before; saveFields('tasks',t,['status']); }); return; }
   if(a==='insteam'){ var it=task(id), pid=b.dataset.p; if(!canEditTask(it)) return; var tm=members(it), ix=tm.indexOf(pid); if(ix>=0) tm.splice(ix,1); else tm.push(pid);
     var was={who:it.who, team:it.team, parts:it.parts}; setTeam(it,tm); saveFields('tasks',it,['who','team','parts']); logIt('task.assign',{title:it.title, names:whoLabel(it), clientId:taskClientId(it), projectId:it.project||''});
@@ -431,7 +435,7 @@ document.addEventListener('keydown', function(e){
     return;
   }
   if((k==='n'||k==='N') && !S.readonly){ openModal(taskDefaults()); return; }
-  if(k==='Enter' && S.view==='home'){ var hb=document.querySelector('.focus-a .btn.primary'); if(hb){ e.preventDefault(); hb.click(); } }
+  if(k==='Enter' && S.view==='home'){ var hb=document.querySelector('.jgrid .jc-f .btn'); if(hb){ e.preventDefault(); hb.click(); } }
 });
 
 // The rail's + menu closes on any click outside its button, before other handlers can swallow the click
@@ -446,3 +450,52 @@ document.addEventListener('keydown', function(e){
   if(el.classList.contains('sp-title')){ e.preventDefault(); el.blur(); return; }
   if(/^iq-/.test(el.id||'')){ e.preventDefault(); var sb=document.querySelector('[data-act="sendqi"][data-id="'+el.id.slice(3).replace(/"/g,'')+'"]'); if(sb) sb.click(); }
 });
+
+// ===== Production board: drag a card to reorder a queue, or onto another person to hand it over =====
+function boardDrop(id, from, to, i){
+  var t=task(id); if(!t || !canManage() || !to) return;
+  var aff=queueOf(to).concat(from?queueOf(from):[]).concat([t]), snap=aff.map(function(x){ return {x:x, o:x.order?Object.assign({},x.order):null}; });
+  var was={who:t.who, team:t.team, parts:t.parts}, handed=false;
+  if(from!==to && !isMember(t,to)){
+    var tm=members(t), ix=tm.indexOf(from); if(ix>=0) tm[ix]=to; else tm.push(to);
+    setTeam(t,tm); saveFields('tasks',t,['who','team','parts']);
+    if(from && t.order){ t.order=Object.assign({},t.order); delete t.order[from]; }
+    logIt('task.assign',{title:t.title, names:whoLabel(t), clientId:taskClientId(t), projectId:t.project||''});
+    handed=true;
+  }
+  placeInQueue(t,to,i); saveFields('tasks',t,['order']);
+  render();
+  toast(handed?L('Now {name} has it',{name:person(to).name}):L('Order saved'), function(){
+    snap.forEach(function(s){ s.x.order=s.o||undefined; saveFields('tasks',s.x,['order']); });
+    if(handed){ t.who=was.who; t.team=was.team; t.parts=was.parts; saveFields('tasks',t,['who','team','parts']); }
+    render();
+  });
+}
+var BDRAG=null;
+function bdClear(){ document.querySelectorAll('.jc-ph').forEach(function(x){ x.remove(); }); document.querySelectorAll('[data-drop-col].over').forEach(function(x){ x.classList.remove('over'); }); }
+function bdIndex(list, y){
+  var cards=Array.prototype.filter.call(list.querySelectorAll('.jc'), function(c){ return !c.classList.contains('lift'); }), n=0;
+  cards.forEach(function(c){ var r=c.getBoundingClientRect(); if(y>r.top+r.height/2) n++; });
+  return {n:n, cards:cards};
+}
+document.addEventListener('dragstart', function(e){
+  var c=e.target.closest && e.target.closest('[data-jc]'); if(!c) return;
+  BDRAG={id:c.dataset.jc, from:c.dataset.col};
+  e.dataTransfer.effectAllowed='move'; try{ e.dataTransfer.setData('text/plain', c.dataset.jc); }catch(x){}
+  setTimeout(function(){ if(!BDRAG) return; c.classList.add('lift'); document.body.classList.add('bdragging'); },0);
+});
+document.addEventListener('dragover', function(e){
+  if(!BDRAG) return; var list=e.target.closest && e.target.closest('[data-drop-col]'); if(!list || list.dataset.dropCol==='') return;
+  e.preventDefault(); e.dataTransfer.dropEffect='move';
+  var ix=bdIndex(list, e.clientY), ph=document.querySelector('.jc-ph');
+  if(!ph){ ph=document.createElement('div'); ph.className='jc-ph'; }
+  document.querySelectorAll('[data-drop-col].over').forEach(function(x){ if(x!==list) x.classList.remove('over'); }); list.classList.add('over');
+  var ref=ix.cards[ix.n]; var slot=ref&&ref.closest('.bslot')||ref;
+  if(slot){ if(ph.nextSibling!==slot) list.insertBefore(ph, slot); } else if(list.lastChild!==ph) list.appendChild(ph);
+});
+document.addEventListener('drop', function(e){
+  if(!BDRAG) return; var list=e.target.closest && e.target.closest('[data-drop-col]'); if(!list || list.dataset.dropCol===''){ return; }
+  e.preventDefault(); var ix=bdIndex(list, e.clientY), d=BDRAG; BDRAG=null; bdClear(); document.body.classList.remove('bdragging');
+  boardDrop(d.id, d.from, list.dataset.dropCol, ix.n);
+});
+document.addEventListener('dragend', function(){ BDRAG=null; bdClear(); document.body.classList.remove('bdragging'); document.querySelectorAll('.jc.lift').forEach(function(x){ x.classList.remove('lift'); }); });
