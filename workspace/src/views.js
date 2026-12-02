@@ -101,7 +101,7 @@ function render(){
   renderModal(); renderPalette(); shellAfter();
 }
 function fabHtml(){
-  var items=newItems(wsOf(S.view)).map(function(x){ return [x.act,x.icon,x.label]; }); if(isPM()) items.push(['go-agency',ICON.mega,L('Announce')]); if(items.length<2) items=null;
+  var items=newItems(wsOf(S.view)).map(function(x){ return [x.act,x.icon,x.label]; }); if(items.length<2) items=null;
   var h=S.fab&&items?'<div class="fab-scrim" data-act="fab"></div>':'';
   h+='<div class="fab-w">';
   if(S.fab&&items) h+='<div class="fab-menu" role="menu">'+items.map(function(x){ return '<button class="fab-item" role="menuitem" data-act="'+(x[0]==='go-agency'?'go':x[0])+'"'+(x[0]==='go-agency'?' data-v="agency"':'')+'>'+x[1]+esc(x[2])+'</button>'; }).join('')+'</div>';
@@ -332,6 +332,7 @@ function vNeeds(){
   var myp=S.projects.filter(function(p){return p.pm===S.me&&!p.archived;}), op=S.projects.filter(function(p){return p.pm!==S.me&&!p.archived;});
   if(myp.length) h+='<div class="sec"><h3>'+esc(L('Your projects'))+'</h3><span class="muted">'+myp.length+'</span></div>'+projRows(myp);
   if(op.length) h+='<details class="done"><summary>'+esc(L('Other projects {n}',{n:op.length}))+'</summary>'+projRows(op)+'</details>';
+  h+=agendaBlock();
   return h;
 }
 function queueCards(list){ return '<div class="queue">'+list.map(function(t){ var p=taskProj(t), v=last(t); return '<button class="qcard" data-act="openreview" data-id="'+esc(t.id)+'"><div class="qimg">'+coverHtml(t)+'<span class="tag">v'+t.versions.length+'</span></div><div class="qb"><span class="tp"><span class="pdot" style="background:'+esc(p.color)+'"></span>'+esc(p.client)+'</span><b class="t">'+esc(t.title)+'</b><span class="qmeta">'+av(person(t.who))+esc(whoLabel(t))+' · '+esc(waitLabel(v))+'</span></div></button>'; }).join('')+'</div>'; }
@@ -488,15 +489,7 @@ function vDash(){
 
 // ================= Agency (PM) =================
 function vAgency(){
-  var h='<header><div class="eyebrow">'+esc(today())+'</div><h1 class="display">'+esc(L('Agency'))+'</h1><p class="lede">'+esc(L('Tell everyone something, and plan the week in one place.'))+'</p></header>';
-  h+='<div class="sec ann-sec"><h3>'+esc(L('Announcements'))+'</h3></div>';
-  if(!S.readonly) h+='<div class="card ann-sec"><form data-form="ann" class="annform"><label class="sr" for="at">'+esc(L('Title'))+'</label><input class="input" id="at" placeholder="'+esc(L('Title, e.g. Office closed Friday'))+'"><label class="sr" for="ax">'+esc(L('Message'))+'</label><textarea class="input" id="ax" placeholder="'+esc(L('Message. Everyone sees it at the top of their page until they tap Got it.'))+'"></textarea><div class="annform-a"><div class="chips" role="group" aria-label="'+esc(L('Who sees it'))+'">'+[['all','Everyone'],['designer','Designers'],['video','Video team']].map(function(o){ return '<button type="button" class="pick" data-act="aud" data-a="'+o[0]+'" aria-pressed="'+(S.aud===o[0])+'">'+esc(L(o[1]))+'</button>'; }).join('')+'</div><button class="btn primary" type="submit">'+ICON.mega+esc(L('Announce'))+'</button></div><p class="err" id="aerr" role="alert"></p></form></div>';
-  var anns=S.ann.slice().sort(function(a,b){ return b.date.localeCompare(a.date); });
-  if(anns.length) h+='<div class="rows" style="margin-top:12px">'+anns.map(function(a){
-    var aud=S.people.filter(function(p){ return p.id!==a.by && (a.aud==='all'||a.aud===p.role); });
-    var seen=aud.filter(function(p){return seenBy(a,p.id);});
-    return '<div class="rw"><span class="ann-ic sm">'+ICON.mega+'</span><span class="rw-m"><b>'+esc(a.title)+'</b><span class="muted">'+esc(L(a.aud==='all'?'Everyone':a.aud==='designer'?'Designers':'Video team'))+' · '+esc(person(a.by).name)+' · '+esc(short(a.date))+'</span></span><span class="seen hide-s" title="'+esc(seen.map(function(p){return p.name;}).join(', '))+'"><span class="avs">'+aud.map(function(p){ return '<span class="'+(seenBy(a,p.id)?'':'unseen')+'">'+av(p)+'</span>'; }).join('')+'</span><span class="muted s13">'+esc(L('{a}/{b} seen',{a:seen.length,b:aud.length}))+'</span></span>'+(S.readonly?'':'<button class="btn ghost sm" data-act="rmann" data-id="'+esc(a.id)+'">'+esc(L('Delete'))+'</button>')+'</div>';
-  }).join('')+'</div>';
+  var h='<header><div class="eyebrow">'+esc(today())+'</div><h1 class="display">'+esc(L('Planning'))+'</h1><p class="lede">'+esc(L('The week at the studio: meetings, shoots, deadlines and days off.'))+'</p></header>';
   var monthV=S.calView==='month', mref=new Date(TODAY.getFullYear(), TODAY.getMonth()+(S.mo||0), 1), dd=weekDays(S.wk*7);
   var navLabel=monthV?(LANG==='mn'?mref.getFullYear()+' оны '+(mref.getMonth()+1)+'-р сар':MON_EN[mref.getMonth()]+' '+mref.getFullYear()):md(dd[0])+' - '+md(dd[6]);
   var act=monthV?'mo':'wk', off=monthV?(S.mo||0):S.wk;
@@ -505,6 +498,12 @@ function vAgency(){
     '<div class="plan-nav"><button class="icon-btn" data-act="'+act+'" data-d="-1" aria-label="'+esc(L(monthV?'Previous month':'Previous week'))+'">'+ICON.back+'</button><span>'+esc(navLabel)+'</span><button class="icon-btn" data-act="'+act+'" data-d="1" aria-label="'+esc(L(monthV?'Next month':'Next week'))+'" style="transform:scaleX(-1)">'+ICON.back+'</button>'+(off?'<button class="btn ghost sm" data-act="'+act+'" data-d="0">'+esc(L(monthV?'This month':'This week'))+'</button>':'')+'</div>'+(S.readonly?'':'<button class="btn" data-act="newevent">'+ICON.plus+esc(L('Add to planner'))+'</button>')+'</div>';
   h+='<div class="legend">'+Object.keys(KINDS).map(function(k){ return '<span><i style="background:'+KINDS[k].color+'"></i>'+esc(L(KINDS[k].label))+'</span>'; }).join('')+'<span>'+esc(L('Shoots come in from tasks by themselves'))+'</span></div>';
   h+=monthV?monthBlock(mref):weekBlock(true);
+  var anns=S.ann.slice().sort(function(a,b){ return b.date.localeCompare(a.date); });
+  if(anns.length) h+='<div class="sec"><h3>'+esc(L('Announcements'))+'</h3><span class="muted">'+anns.length+'</span></div><div class="rows">'+anns.map(function(a){
+    var aud=S.people.filter(function(p){ return p.id!==a.by && (a.aud==='all'||a.aud===p.role); });
+    var seen=aud.filter(function(p){return seenBy(a,p.id);});
+    return '<div class="rw"><span class="ann-ic sm">'+ICON.mega+'</span><span class="rw-m"><b>'+esc(a.title)+'</b><span class="muted">'+esc(L(a.aud==='all'?'Everyone':a.aud==='designer'?'Designers':'Video team'))+' · '+esc(person(a.by).name)+' · '+esc(short(a.date))+'</span></span><span class="seen hide-s" title="'+esc(seen.map(function(p){return p.name;}).join(', '))+'"><span class="avs">'+aud.map(function(p){ return '<span class="'+(seenBy(a,p.id)?'':'unseen')+'">'+av(p)+'</span>'; }).join('')+'</span><span class="muted s13">'+esc(L('{a}/{b} seen',{a:seen.length,b:aud.length}))+'</span></span>'+(S.readonly?'':'<button class="btn ghost sm" data-act="rmann" data-id="'+esc(a.id)+'">'+esc(L('Delete'))+'</button>')+'</div>';
+  }).join('')+'</div>';
   return h;
 }
 // Month view: the whole month at a glance, Monday first, up to three events a day and a count for the rest

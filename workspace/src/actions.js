@@ -102,6 +102,11 @@ function renderModal(){
       field(L('What do you do?'), '<div class="chips">'+['designer','video','pm'].map(function(r){ return '<button class="pick" data-act="jrole" data-r="'+r+'" aria-pressed="'+((md.role||'designer')===r)+'">'+esc(L(ROLES[r]))+'</button>'; }).join('')+'</div>')+
       '<p class="err" id="jerr" role="alert"></p><div class="m-a"><button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" data-act="savejoin">'+esc(L('Join the team'))+'</button></div>';
   }
+  if(md.kind==='announce'){
+    body='<h2>'+esc(L('Announce'))+'</h2><form data-form="ann" class="annform"><label class="sr" for="at">'+esc(L('Title'))+'</label><input class="input" id="at" placeholder="'+esc(L('Title, e.g. Office closed Friday'))+'"><label class="sr" for="ax">'+esc(L('Message'))+'</label><textarea class="input" id="ax" placeholder="'+esc(L('Message. Everyone sees it at the top of their page until they tap Got it.'))+'"></textarea>'+
+      field(L('Who sees it'), '<div class="chips" role="group" aria-label="'+esc(L('Who sees it'))+'">'+[['all','Everyone'],['designer','Designers'],['video','Video team']].map(function(o){ return '<button type="button" class="pick" data-act="aud" data-a="'+o[0]+'" aria-pressed="'+(S.aud===o[0])+'">'+esc(L(o[1]))+'</button>'; }).join('')+'</div>')+
+      '<p class="err" id="aerr" role="alert"></p><div class="m-a"><button type="button" class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" type="submit">'+ICON.mega+esc(L('Announce'))+'</button></div></form>';
+  }
   if(md.kind==='history'){
     body='<h2>'+esc(L('Changes in this session'))+'</h2>'+(S.hist.length?'<div class="hist">'+S.hist.map(function(h,i){ return '<div class="hist-r'+(h.done?' done':'')+'"><span class="hist-t">'+esc(('0'+h.at.getHours()).slice(-2)+':'+('0'+h.at.getMinutes()).slice(-2))+'</span><span class="hist-m">'+esc(h.m)+'</span>'+(h.undo&&!h.done?'<button class="btn sm ghost" data-act="histundo" data-i="'+i+'">'+esc(L('Undo'))+'</button>':h.done?'<span class="muted s13">'+esc(L('Undone'))+'</span>':'')+'</div>'; }).join('')+'</div>':'<p class="muted">'+esc(L('No changes yet in this session.'))+'</p>')+'<div class="m-a"><button class="btn" data-act="close">'+esc(L('Close'))+'</button></div>';
   }
@@ -227,6 +232,7 @@ document.addEventListener('click', function(e){
   // announcements
   if(a==='allann'){ S.allAnn=true; render(); return; }
   if(a==='gotit'){ var an=S.ann.filter(function(x){return x.id===id;})[0]; if(an) setSeen(an); render(); return; }
+  if(a==='announce'){ if(!isPM()) return; openModal({kind:'announce'}); return; }
   if(a==='aud'){ var at=$('#at').value, ax=$('#ax').value; S.aud=b.dataset.a; render(); $('#at').value=at; $('#ax').value=ax; return; }
   if(a==='rmann'){ var gone=S.ann.filter(function(x){return x.id===id;})[0]; destroy('ann',id); render(); toast(L('Announcement deleted'), function(){ add('ann',gone); }); return; }
   // planner
@@ -372,7 +378,7 @@ document.addEventListener('submit', function(e){
     if(m==='mismatch') render(); var er=$('#fcerr'); if(er) er.textContent=msg; var x=$('#fcode'); if(x){ x.value=''; x.focus(); } }); return; }
   if(f.dataset.form==='studio'){ var pw=$('#spw').value; if(!pw){ $('#spw').focus(); return; } $('#lerr').textContent=''; studioLogin(pw).catch(function(){ $('#lerr').textContent=L('That password is not right.'); }); return; }
   if(f.dataset.form==='ann'){ var ti=$('#at').value.trim(), tx=$('#ax').value.trim(); if(!ti){ $('#aerr').textContent=L('Give it a title.'); $('#at').focus(); return; }
-    add('ann',stampAs({id:newId('a'), by:S.me, date:iso(TODAY), title:ti, text:tx, aud:S.aud, seen:{}})); render(); toast(L('Announced. It shows at the top of everyone\'s page.')); return; }
+    add('ann',stampAs({id:newId('a'), by:S.me, date:iso(TODAY), title:ti, text:tx, aud:S.aud, seen:{}})); S.modal=null; render(); toast(L('Announced. It shows at the top of everyone\'s page.')); return; }
   if(f.dataset.form==='person'){ var n=$('#np').value.trim(); if(!n){ $('#perr').textContent=L('Write a name.'); return; }
     add('people',{id:newId('p'), name:n, role:S.prole||'designer', color:COLORS[S.people.length%COLORS.length]}); render(); return; }
   if(f.dataset.form==='comment'){

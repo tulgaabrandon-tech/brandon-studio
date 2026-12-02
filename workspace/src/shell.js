@@ -36,8 +36,7 @@ Object.assign(MN, {
 });
 
 var WORKSPACES=[
-  {id:'today', icon:'spark', label:'Today', views:['home','dash']},
-  {id:'review', icon:'eye', label:'Review', views:['needs','review']},
+  {id:'today', icon:'spark', label:'Today', views:['home','dash','needs','review']},
   {id:'production', icon:'folder', label:'Production', views:['board','clients','client','projects','project','trash']},
   {id:'planning', icon:'cal', label:'Planning', views:['agency']},
   {id:'money', icon:'wallet', label:'Money', views:['finance']}
@@ -56,7 +55,7 @@ function wsList(){
 function wsOf(view){ var w=WORKSPACES.filter(function(x){ return x.views.indexOf(view)>=0; })[0]; return w?w.id:(S.wsCur||'today'); }
 function wsHome(id){
   if(S.wsLast[id]) return S.wsLast[id];
-  return {today:isExec()?'dash':'home', review:'needs', production:(canManage()||isExec())?'board':'clients', planning:'agency', money:'finance'}[id];
+  return {today:isExec()?'dash':isPM()?'needs':'home', production:(canManage()||isExec())?'board':'clients', planning:'agency', money:'finance'}[id];
 }
 function wsGo(id){
   var w=wsList().filter(function(x){ return x.id===id; })[0]; if(!w) return;
@@ -65,7 +64,7 @@ function wsGo(id){
   S.trail=[]; S.sel=[]; go(wsHome(id));
 }
 function wsCount(id){
-  if(id==='review') return S.tasks.filter(function(t){ return t.status==='review' && (reviewerId(t)===S.me || (isPM() && unassigned(t))); }).length;
+  if(id==='today' && isPM()) return S.tasks.filter(function(t){ return t.status==='review' && (reviewerId(t)===S.me || (isPM() && unassigned(t))); }).length;
   return 0;
 }
 function wsSwitcher(){
@@ -85,7 +84,7 @@ function lay(ws){
   return S.layout[ws];
 }
 function saveLay(ws){ try{ localStorage.setItem('bo.layout.'+S.me+'.'+ws, JSON.stringify(S.layout[ws])); }catch(e){} }
-function hasLeft(ws){ return ws==='review'||ws==='production'||ws==='planning'; }
+function hasLeft(ws){ return ws==='production'||ws==='planning'; }
 
 // ---------- the frame around a workspace's canvas ----------
 function frameHtml(content, entering){
@@ -123,6 +122,7 @@ function newItems(ws){
   if(canCreate()) out.push({act:'newproj', icon:ICON.folder, label:L('New project')});
   if(canCreateClient()) out.push({act:'newclient', icon:ICON.users, label:L('New client')});
   if(isPM()) out.push({act:'newevent', icon:ICON.cal, label:L('Add to planner')});
+  if(isPM()) out.push({act:'announce', icon:ICON.mega, label:L('Announce')});
   if(ws==='money' && FIN.unlocked) out.push({act:'ftxnew', icon:ICON.wallet||ICON.plus, label:L('Add transaction')});
   return out;
 }

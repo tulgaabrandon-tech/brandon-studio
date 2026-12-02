@@ -1,6 +1,7 @@
 // ================= Language: Mongolian by default, English on request =================
 var LANG = (function(){ try { return localStorage.getItem('bo.lang') || 'mn'; } catch(e){ return 'mn'; } })();
 var MN = {
+  'The week at the studio: meetings, shoots, deadlines and days off.':'Студийн долоо хоног: уулзалт, зураг авалт, хугацаа, амралт.',
   'No brief yet. Ask your PM if something is unclear.':'Бриф алга байна. Ойлгомжгүй зүйл байвал PM-ээсээ асуугаарай.',
   // job cards and team queues
   'Team queues':'Багийн дараалал', 'Who is on what':'Хэн юун дээр ажиллаж байна',

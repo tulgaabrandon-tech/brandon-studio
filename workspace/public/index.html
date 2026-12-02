@@ -1586,6 +1586,7 @@ function startDemo(){ S.mode='setup'; render(); }
 // ================= Language: Mongolian by default, English on request =================
 var LANG = (function(){ try { return localStorage.getItem('bo.lang') || 'mn'; } catch(e){ return 'mn'; } })();
 var MN = {
+  'The week at the studio: meetings, shoots, deadlines and days off.':'Студийн долоо хоног: уулзалт, зураг авалт, хугацаа, амралт.',
   'No brief yet. Ask your PM if something is unclear.':'Бриф алга байна. Ойлгомжгүй зүйл байвал PM-ээсээ асуугаарай.',
   // job cards and team queues
   'Team queues':'Багийн дараалал', 'Who is on what':'Хэн юун дээр ажиллаж байна',
@@ -3438,7 +3439,7 @@ function render(){
   renderModal(); renderPalette(); shellAfter();
 }
 function fabHtml(){
-  var items=newItems(wsOf(S.view)).map(function(x){ return [x.act,x.icon,x.label]; }); if(isPM()) items.push(['go-agency',ICON.mega,L('Announce')]); if(items.length<2) items=null;
+  var items=newItems(wsOf(S.view)).map(function(x){ return [x.act,x.icon,x.label]; }); if(items.length<2) items=null;
   var h=S.fab&&items?'<div class="fab-scrim" data-act="fab"></div>':'';
   h+='<div class="fab-w">';
   if(S.fab&&items) h+='<div class="fab-menu" role="menu">'+items.map(function(x){ return '<button class="fab-item" role="menuitem" data-act="'+(x[0]==='go-agency'?'go':x[0])+'"'+(x[0]==='go-agency'?' data-v="agency"':'')+'>'+x[1]+esc(x[2])+'</button>'; }).join('')+'</div>';
@@ -3669,6 +3670,7 @@ function vNeeds(){
   var myp=S.projects.filter(function(p){return p.pm===S.me&&!p.archived;}), op=S.projects.filter(function(p){return p.pm!==S.me&&!p.archived;});
   if(myp.length) h+='<div class="sec"><h3>'+esc(L('Your projects'))+'</h3><span class="muted">'+myp.length+'</span></div>'+projRows(myp);
   if(op.length) h+='<details class="done"><summary>'+esc(L('Other projects {n}',{n:op.length}))+'</summary>'+projRows(op)+'</details>';
+  h+=agendaBlock();
   return h;
 }
 function queueCards(list){ return '<div class="queue">'+list.map(function(t){ var p=taskProj(t), v=last(t); return '<button class="qcard" data-act="openreview" data-id="'+esc(t.id)+'"><div class="qimg">'+coverHtml(t)+'<span class="tag">v'+t.versions.length+'</span></div><div class="qb"><span class="tp"><span class="pdot" style="background:'+esc(p.color)+'"></span>'+esc(p.client)+'</span><b class="t">'+esc(t.title)+'</b><span class="qmeta">'+av(person(t.who))+esc(whoLabel(t))+' · '+esc(waitLabel(v))+'</span></div></button>'; }).join('')+'</div>'; }
@@ -3825,15 +3827,7 @@ function vDash(){
 
 // ================= Agency (PM) =================
 function vAgency(){
-  var h='<header><div class="eyebrow">'+esc(today())+'</div><h1 class="display">'+esc(L('Agency'))+'</h1><p class="lede">'+esc(L('Tell everyone something, and plan the week in one place.'))+'</p></header>';
-  h+='<div class="sec ann-sec"><h3>'+esc(L('Announcements'))+'</h3></div>';
-  if(!S.readonly) h+='<div class="card ann-sec"><form data-form="ann" class="annform"><label class="sr" for="at">'+esc(L('Title'))+'</label><input class="input" id="at" placeholder="'+esc(L('Title, e.g. Office closed Friday'))+'"><label class="sr" for="ax">'+esc(L('Message'))+'</label><textarea class="input" id="ax" placeholder="'+esc(L('Message. Everyone sees it at the top of their page until they tap Got it.'))+'"></textarea><div class="annform-a"><div class="chips" role="group" aria-label="'+esc(L('Who sees it'))+'">'+[['all','Everyone'],['designer','Designers'],['video','Video team']].map(function(o){ return '<button type="button" class="pick" data-act="aud" data-a="'+o[0]+'" aria-pressed="'+(S.aud===o[0])+'">'+esc(L(o[1]))+'</button>'; }).join('')+'</div><button class="btn primary" type="submit">'+ICON.mega+esc(L('Announce'))+'</button></div><p class="err" id="aerr" role="alert"></p></form></div>';
-  var anns=S.ann.slice().sort(function(a,b){ return b.date.localeCompare(a.date); });
-  if(anns.length) h+='<div class="rows" style="margin-top:12px">'+anns.map(function(a){
-    var aud=S.people.filter(function(p){ return p.id!==a.by && (a.aud==='all'||a.aud===p.role); });
-    var seen=aud.filter(function(p){return seenBy(a,p.id);});
-    return '<div class="rw"><span class="ann-ic sm">'+ICON.mega+'</span><span class="rw-m"><b>'+esc(a.title)+'</b><span class="muted">'+esc(L(a.aud==='all'?'Everyone':a.aud==='designer'?'Designers':'Video team'))+' · '+esc(person(a.by).name)+' · '+esc(short(a.date))+'</span></span><span class="seen hide-s" title="'+esc(seen.map(function(p){return p.name;}).join(', '))+'"><span class="avs">'+aud.map(function(p){ return '<span class="'+(seenBy(a,p.id)?'':'unseen')+'">'+av(p)+'</span>'; }).join('')+'</span><span class="muted s13">'+esc(L('{a}/{b} seen',{a:seen.length,b:aud.length}))+'</span></span>'+(S.readonly?'':'<button class="btn ghost sm" data-act="rmann" data-id="'+esc(a.id)+'">'+esc(L('Delete'))+'</button>')+'</div>';
-  }).join('')+'</div>';
+  var h='<header><div class="eyebrow">'+esc(today())+'</div><h1 class="display">'+esc(L('Planning'))+'</h1><p class="lede">'+esc(L('The week at the studio: meetings, shoots, deadlines and days off.'))+'</p></header>';
   var monthV=S.calView==='month', mref=new Date(TODAY.getFullYear(), TODAY.getMonth()+(S.mo||0), 1), dd=weekDays(S.wk*7);
   var navLabel=monthV?(LANG==='mn'?mref.getFullYear()+' оны '+(mref.getMonth()+1)+'-р сар':MON_EN[mref.getMonth()]+' '+mref.getFullYear()):md(dd[0])+' - '+md(dd[6]);
   var act=monthV?'mo':'wk', off=monthV?(S.mo||0):S.wk;
@@ -3842,6 +3836,12 @@ function vAgency(){
     '<div class="plan-nav"><button class="icon-btn" data-act="'+act+'" data-d="-1" aria-label="'+esc(L(monthV?'Previous month':'Previous week'))+'">'+ICON.back+'</button><span>'+esc(navLabel)+'</span><button class="icon-btn" data-act="'+act+'" data-d="1" aria-label="'+esc(L(monthV?'Next month':'Next week'))+'" style="transform:scaleX(-1)">'+ICON.back+'</button>'+(off?'<button class="btn ghost sm" data-act="'+act+'" data-d="0">'+esc(L(monthV?'This month':'This week'))+'</button>':'')+'</div>'+(S.readonly?'':'<button class="btn" data-act="newevent">'+ICON.plus+esc(L('Add to planner'))+'</button>')+'</div>';
   h+='<div class="legend">'+Object.keys(KINDS).map(function(k){ return '<span><i style="background:'+KINDS[k].color+'"></i>'+esc(L(KINDS[k].label))+'</span>'; }).join('')+'<span>'+esc(L('Shoots come in from tasks by themselves'))+'</span></div>';
   h+=monthV?monthBlock(mref):weekBlock(true);
+  var anns=S.ann.slice().sort(function(a,b){ return b.date.localeCompare(a.date); });
+  if(anns.length) h+='<div class="sec"><h3>'+esc(L('Announcements'))+'</h3><span class="muted">'+anns.length+'</span></div><div class="rows">'+anns.map(function(a){
+    var aud=S.people.filter(function(p){ return p.id!==a.by && (a.aud==='all'||a.aud===p.role); });
+    var seen=aud.filter(function(p){return seenBy(a,p.id);});
+    return '<div class="rw"><span class="ann-ic sm">'+ICON.mega+'</span><span class="rw-m"><b>'+esc(a.title)+'</b><span class="muted">'+esc(L(a.aud==='all'?'Everyone':a.aud==='designer'?'Designers':'Video team'))+' · '+esc(person(a.by).name)+' · '+esc(short(a.date))+'</span></span><span class="seen hide-s" title="'+esc(seen.map(function(p){return p.name;}).join(', '))+'"><span class="avs">'+aud.map(function(p){ return '<span class="'+(seenBy(a,p.id)?'':'unseen')+'">'+av(p)+'</span>'; }).join('')+'</span><span class="muted s13">'+esc(L('{a}/{b} seen',{a:seen.length,b:aud.length}))+'</span></span>'+(S.readonly?'':'<button class="btn ghost sm" data-act="rmann" data-id="'+esc(a.id)+'">'+esc(L('Delete'))+'</button>')+'</div>';
+  }).join('')+'</div>';
   return h;
 }
 // Month view: the whole month at a glance, Monday first, up to three events a day and a count for the rest
@@ -4236,8 +4236,7 @@ Object.assign(MN, {
 });
 
 var WORKSPACES=[
-  {id:'today', icon:'spark', label:'Today', views:['home','dash']},
-  {id:'review', icon:'eye', label:'Review', views:['needs','review']},
+  {id:'today', icon:'spark', label:'Today', views:['home','dash','needs','review']},
   {id:'production', icon:'folder', label:'Production', views:['board','clients','client','projects','project','trash']},
   {id:'planning', icon:'cal', label:'Planning', views:['agency']},
   {id:'money', icon:'wallet', label:'Money', views:['finance']}
@@ -4256,7 +4255,7 @@ function wsList(){
 function wsOf(view){ var w=WORKSPACES.filter(function(x){ return x.views.indexOf(view)>=0; })[0]; return w?w.id:(S.wsCur||'today'); }
 function wsHome(id){
   if(S.wsLast[id]) return S.wsLast[id];
-  return {today:isExec()?'dash':'home', review:'needs', production:(canManage()||isExec())?'board':'clients', planning:'agency', money:'finance'}[id];
+  return {today:isExec()?'dash':isPM()?'needs':'home', production:(canManage()||isExec())?'board':'clients', planning:'agency', money:'finance'}[id];
 }
 function wsGo(id){
   var w=wsList().filter(function(x){ return x.id===id; })[0]; if(!w) return;
@@ -4265,7 +4264,7 @@ function wsGo(id){
   S.trail=[]; S.sel=[]; go(wsHome(id));
 }
 function wsCount(id){
-  if(id==='review') return S.tasks.filter(function(t){ return t.status==='review' && (reviewerId(t)===S.me || (isPM() && unassigned(t))); }).length;
+  if(id==='today' && isPM()) return S.tasks.filter(function(t){ return t.status==='review' && (reviewerId(t)===S.me || (isPM() && unassigned(t))); }).length;
   return 0;
 }
 function wsSwitcher(){
@@ -4285,7 +4284,7 @@ function lay(ws){
   return S.layout[ws];
 }
 function saveLay(ws){ try{ localStorage.setItem('bo.layout.'+S.me+'.'+ws, JSON.stringify(S.layout[ws])); }catch(e){} }
-function hasLeft(ws){ return ws==='review'||ws==='production'||ws==='planning'; }
+function hasLeft(ws){ return ws==='production'||ws==='planning'; }
 
 // ---------- the frame around a workspace's canvas ----------
 function frameHtml(content, entering){
@@ -4323,6 +4322,7 @@ function newItems(ws){
   if(canCreate()) out.push({act:'newproj', icon:ICON.folder, label:L('New project')});
   if(canCreateClient()) out.push({act:'newclient', icon:ICON.users, label:L('New client')});
   if(isPM()) out.push({act:'newevent', icon:ICON.cal, label:L('Add to planner')});
+  if(isPM()) out.push({act:'announce', icon:ICON.mega, label:L('Announce')});
   if(ws==='money' && FIN.unlocked) out.push({act:'ftxnew', icon:ICON.wallet||ICON.plus, label:L('Add transaction')});
   return out;
 }
@@ -4868,6 +4868,11 @@ function renderModal(){
       field(L('What do you do?'), '<div class="chips">'+['designer','video','pm'].map(function(r){ return '<button class="pick" data-act="jrole" data-r="'+r+'" aria-pressed="'+((md.role||'designer')===r)+'">'+esc(L(ROLES[r]))+'</button>'; }).join('')+'</div>')+
       '<p class="err" id="jerr" role="alert"></p><div class="m-a"><button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" data-act="savejoin">'+esc(L('Join the team'))+'</button></div>';
   }
+  if(md.kind==='announce'){
+    body='<h2>'+esc(L('Announce'))+'</h2><form data-form="ann" class="annform"><label class="sr" for="at">'+esc(L('Title'))+'</label><input class="input" id="at" placeholder="'+esc(L('Title, e.g. Office closed Friday'))+'"><label class="sr" for="ax">'+esc(L('Message'))+'</label><textarea class="input" id="ax" placeholder="'+esc(L('Message. Everyone sees it at the top of their page until they tap Got it.'))+'"></textarea>'+
+      field(L('Who sees it'), '<div class="chips" role="group" aria-label="'+esc(L('Who sees it'))+'">'+[['all','Everyone'],['designer','Designers'],['video','Video team']].map(function(o){ return '<button type="button" class="pick" data-act="aud" data-a="'+o[0]+'" aria-pressed="'+(S.aud===o[0])+'">'+esc(L(o[1]))+'</button>'; }).join('')+'</div>')+
+      '<p class="err" id="aerr" role="alert"></p><div class="m-a"><button type="button" class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" type="submit">'+ICON.mega+esc(L('Announce'))+'</button></div></form>';
+  }
   if(md.kind==='history'){
     body='<h2>'+esc(L('Changes in this session'))+'</h2>'+(S.hist.length?'<div class="hist">'+S.hist.map(function(h,i){ return '<div class="hist-r'+(h.done?' done':'')+'"><span class="hist-t">'+esc(('0'+h.at.getHours()).slice(-2)+':'+('0'+h.at.getMinutes()).slice(-2))+'</span><span class="hist-m">'+esc(h.m)+'</span>'+(h.undo&&!h.done?'<button class="btn sm ghost" data-act="histundo" data-i="'+i+'">'+esc(L('Undo'))+'</button>':h.done?'<span class="muted s13">'+esc(L('Undone'))+'</span>':'')+'</div>'; }).join('')+'</div>':'<p class="muted">'+esc(L('No changes yet in this session.'))+'</p>')+'<div class="m-a"><button class="btn" data-act="close">'+esc(L('Close'))+'</button></div>';
   }
@@ -4993,6 +4998,7 @@ document.addEventListener('click', function(e){
   // announcements
   if(a==='allann'){ S.allAnn=true; render(); return; }
   if(a==='gotit'){ var an=S.ann.filter(function(x){return x.id===id;})[0]; if(an) setSeen(an); render(); return; }
+  if(a==='announce'){ if(!isPM()) return; openModal({kind:'announce'}); return; }
   if(a==='aud'){ var at=$('#at').value, ax=$('#ax').value; S.aud=b.dataset.a; render(); $('#at').value=at; $('#ax').value=ax; return; }
   if(a==='rmann'){ var gone=S.ann.filter(function(x){return x.id===id;})[0]; destroy('ann',id); render(); toast(L('Announcement deleted'), function(){ add('ann',gone); }); return; }
   // planner
@@ -5138,7 +5144,7 @@ document.addEventListener('submit', function(e){
     if(m==='mismatch') render(); var er=$('#fcerr'); if(er) er.textContent=msg; var x=$('#fcode'); if(x){ x.value=''; x.focus(); } }); return; }
   if(f.dataset.form==='studio'){ var pw=$('#spw').value; if(!pw){ $('#spw').focus(); return; } $('#lerr').textContent=''; studioLogin(pw).catch(function(){ $('#lerr').textContent=L('That password is not right.'); }); return; }
   if(f.dataset.form==='ann'){ var ti=$('#at').value.trim(), tx=$('#ax').value.trim(); if(!ti){ $('#aerr').textContent=L('Give it a title.'); $('#at').focus(); return; }
-    add('ann',stampAs({id:newId('a'), by:S.me, date:iso(TODAY), title:ti, text:tx, aud:S.aud, seen:{}})); render(); toast(L('Announced. It shows at the top of everyone\'s page.')); return; }
+    add('ann',stampAs({id:newId('a'), by:S.me, date:iso(TODAY), title:ti, text:tx, aud:S.aud, seen:{}})); S.modal=null; render(); toast(L('Announced. It shows at the top of everyone\'s page.')); return; }
   if(f.dataset.form==='person'){ var n=$('#np').value.trim(); if(!n){ $('#perr').textContent=L('Write a name.'); return; }
     add('people',{id:newId('p'), name:n, role:S.prole||'designer', color:COLORS[S.people.length%COLORS.length]}); render(); return; }
   if(f.dataset.form==='comment'){

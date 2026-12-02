@@ -90,6 +90,11 @@ Feedback without Drive: images upload straight to the private Storage bucket `wo
 - `fabHtml()` in `views.js` now renders on every screen size: a 64px red round + bottom right (56px on phones, above the bottom nav), opening the same `newItems()` menu. N still opens a new task.
 - History moved into the account menu next to Keyboard shortcuts.
 
+## PM cleanup (2 Dec)
+- The Review workspace is gone. Today holds `home`, `dash`, `needs` and `review`; a PM's Today starts on `needs` (stats, waiting for you, nobody on these, needs a PM, waiting for other PMs, running late, projects, the week) and its tab badge is the review count. The left Review queue panel was removed (it repeated the page).
+- Planning is titled Planning and starts with the calendar. Announcing moved to a dialog (`kind:'announce'`) opened from the + menu (PMs only); sent announcements are listed under the calendar.
+- Fixed: the super admin and exec were bounced off the board (and the admin off Trash) by the view whitelist in `render()`.
+
 ## Supabase deploys (2 Dec)
 - No more pasting into Supabase. From a Claude cloud session on the **brandon-studio** environment, run `bash workspace/supabase/deploy.sh`: it deploys `rapid-api` (JWT on) and `clever-handler` (JWT off) from `workspace/supabase/functions/` and applies new files in `workspace/supabase/migrations/` (see `supabase/MIGRATIONS.md`).
 - The Supabase access token is saved on that environment as a network secret (the proxy adds it; it is not in the repo or any variable). It is scoped to this project: Project settings and Logs read, Migrations write, Connection pooling and Database config read, Edge Functions write, API keys read. It cannot read the data (no `database_read`), and it expires: when deploys start failing with 401, make a new one in Supabase (Account preferences > Access Tokens) and replace it in the environment's settings.
