@@ -54,10 +54,11 @@ Feedback without Drive: images upload straight to the private Storage bucket `wo
 - **Saving only what changed:** `supabase/merge.sql` adds `doc_merge`, `doc_push`, `doc_set`. The app calls them through `saveFields`, `pushItem`, `setPath` and falls back to whole-record saves if they are missing. **Run merge.sql once.**
 - **Finance:** sales carry `clientId` (from the linked project, or a matching client name; linked automatically when finance opens; renames follow). Client pages show contract, received and owed to people with finance access once finance is open.
 
-## Automatic Supabase deploy (prepared 1 Dec, waiting for two secrets)
-- `.github/workflows/supabase.yml` runs on every push to `main` that touches `workspace/supabase/`: it deploys `rapid-api` and `clever-handler` (bot with `--no-verify-jwt`) and runs new files in `workspace/supabase/migrations/` once each (`supabase db push`). See `supabase/MIGRATIONS.md`.
-- It needs repository secrets `SUPABASE_ACCESS_TOKEN` (supabase.com > Account > Access Tokens) and `SUPABASE_DB_PASSWORD`. Until both are set it does nothing and passes. **Not set yet.**
-- Once set: no more pasting code or SQL into Supabase. Telegram secrets (bot token etc.) still live in the Supabase dashboard.
+## Supabase deploys (2 Dec)
+- No more pasting into Supabase. From a Claude cloud session on the **brandon-studio** environment, run `bash workspace/supabase/deploy.sh`: it deploys `rapid-api` (JWT on) and `clever-handler` (JWT off) from `workspace/supabase/functions/` and applies new files in `workspace/supabase/migrations/` (see `supabase/MIGRATIONS.md`).
+- The Supabase access token is saved on that environment as a network secret (the proxy adds it; it is not in the repo or any variable). It is scoped to this project: Project settings and Logs read, Migrations write, Connection pooling and Database config read, Edge Functions write, API keys read. It cannot read the data (no `database_read`), and it expires: when deploys start failing with 401, make a new one in Supabase (Account preferences > Access Tokens) and replace it in the environment's settings.
+- The GitHub Action tried on 1 Dec was removed: GitHub secrets cannot be set from a session, and two deploy paths would clash.
+- Telegram secrets (bot token etc.) still live in the Supabase dashboard.
 
 ## Rules that keep coming up
 - Never use em dashes anywhere (code comments, UI copy, docs, commits). `build.py` asserts this.
