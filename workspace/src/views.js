@@ -94,8 +94,8 @@ function render(){
   // drop selections that no longer exist (deleted elsewhere, or finance locked)
   S.sel=S.sel.filter(function(s){ return s.k==='task'?!!task(s.id):s.k==='project'?!!project(s.id).id:s.k==='client'?!!client(s.id).id:s.k==='event'?S.events.some(function(x){return x.id===s.id;}):s.k==='person'?!!person(s.id).id:FIN.unlocked; });
   h+=frameHtml((V[S.view]||vHome)(), entering);
-  // phones keep the round add button; on a desktop the tools rail does the same job (N)
-  if(!S.readonly && isSmall()) h+=(S.view==='finance'?(FIN.unlocked?'<div class="fab-w"><button class="fab" data-act="ftxnew" aria-label="'+esc(F('Гүйлгээ нэмэх','Add transaction'))+'">'+ICON.plus+'</button></div>':''):(isExec()?'':fabHtml()));
+  // one big red + in the bottom right corner, on every screen size
+  if(!S.readonly) h+=(S.view==='finance'?(FIN.unlocked?'<div class="fab-w"><button class="fab" data-act="ftxnew" aria-label="'+esc(F('Гүйлгээ нэмэх','Add transaction'))+'">'+ICON.plus+'</button></div>':''):(isExec()?'':fabHtml()));
   document.body.classList.add('framed');
   morph(root,h);
   renderModal(); renderPalette(); shellAfter();
@@ -113,6 +113,7 @@ function vMenu(){
     '<div class="menu-row"><span>'+esc(L('Language'))+'</span>'+langSeg()+'</div>'+
     '<button class="menu-item" data-act="theme" role="menuitemcheckbox" aria-checked="'+S.dark+'">'+ICON.moon+esc(L('Dark mode'))+'<span class="switch'+(S.dark?' on':'')+'" aria-hidden="true"></span></button>'+
     (tgOn()?'<button class="menu-item" data-act="tg" role="menuitem">'+ICON.send+esc(me().tgChat?L('Telegram connected'):L('Connect Telegram'))+(me().tgChat?'<span class="chip ok" style="margin-left:auto">'+ICON.check+'</span>':'')+'</button>':'')+
+    '<button class="menu-item" data-act="history" role="menuitem">'+ICON.back+esc(L('History'))+(S.hist.length?'<span class="chip" style="margin-left:auto">'+S.hist.length+'</span>':'')+'</button>'+
     '<button class="menu-item" data-act="keys" role="menuitem">'+ICON.key+esc(L('Keyboard shortcuts'))+'<kbd>?</kbd></button>'+
     (isPM()||isAdmin()?'<button class="menu-item" data-act="go" data-v="settings" role="menuitem">'+ICON.users+esc(L('Team settings'))+'</button>':'')+
     (canManage()?'<button class="menu-item" data-act="go" data-v="trash" role="menuitem">'+ICON.x+esc(L('Trash'))+(S.trash.length?'<span class="chip" style="margin-left:auto">'+S.trash.length+'</span>':'')+'</button>':'')+

@@ -85,6 +85,11 @@ Feedback without Drive: images upload straight to the private Storage bucket `wo
 - Cards show status and due date as quiet text; the action buttons sit in a footer pinned to the bottom so they line up across a row.
 - Editing a job (`canEditTask`) is PMs, the admin, or whoever created it. Executors on a PM's job see the people, reviewer, due date, client, project and brief as plain text; they can still Start, Stop, send work and write messages.
 
+## No rail, no status bar, one big + (2 Dec)
+- The left tools rail (+, search, shortcuts) and the bottom status bar are gone on desktop. Search stays in the top bar (Ctrl K).
+- `fabHtml()` in `views.js` now renders on every screen size: a 64px red round + bottom right (56px on phones, above the bottom nav), opening the same `newItems()` menu. N still opens a new task.
+- History moved into the account menu next to Keyboard shortcuts.
+
 ## Supabase deploys (2 Dec)
 - No more pasting into Supabase. From a Claude cloud session on the **brandon-studio** environment, run `bash workspace/supabase/deploy.sh`: it deploys `rapid-api` (JWT on) and `clever-handler` (JWT off) from `workspace/supabase/functions/` and applies new files in `workspace/supabase/migrations/` (see `supabase/MIGRATIONS.md`).
 - The Supabase access token is saved on that environment as a network secret (the proxy adds it; it is not in the repo or any variable). It is scoped to this project: Project settings and Logs read, Migrations write, Connection pooling and Database config read, Edge Functions write, API keys read. It cannot read the data (no `database_read`), and it expires: when deploys start failing with 401, make a new one in Supabase (Account preferences > Access Tokens) and replace it in the environment's settings.

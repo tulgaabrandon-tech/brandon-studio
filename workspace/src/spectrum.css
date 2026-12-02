@@ -545,3 +545,13 @@ body.bdragging .bcol-l{outline:2px dashed color-mix(in srgb,var(--info) 45%,tran
 .sp-props.ro .sp-v{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sp-who.ro{cursor:default;pointer-events:none}
 .sp-brief{margin:0;white-space:pre-wrap;line-height:1.5}
+
+/* ===== One big red + (Material style), bottom right, on every screen ===== */
+.fab-w{right:32px;bottom:32px}
+.fab,.fab:hover,.fab:active{width:64px;height:64px;border-radius:50%;background:var(--red);color:#fff;box-shadow:0 3px 6px rgba(0,0,0,.16),0 10px 24px rgba(0,0,0,.18);transform:none}
+.fab:hover{background:var(--red-ink)}
+.fab .i{width:28px;height:28px}
+.fab:focus-visible{outline:2px solid var(--info);outline-offset:3px}
+.fab-menu{margin-bottom:4px}
+.page{padding-bottom:128px}
+@media (max-width:900px){ .fab-w{right:16px;bottom:84px} .fab,.fab:hover,.fab:active{width:56px;height:56px} }
