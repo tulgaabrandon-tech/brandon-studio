@@ -76,6 +76,13 @@ Feedback without Drive: images upload straight to the private Storage bucket `wo
 - Compact layout: breadcrumb, editable title, status, next action plus a ... menu (edit all fields, delete, thread), preview, 32px property rows with quiet fields (`.sp-in`), brief with files, messages with Enter to send.
 - The old workspace summary tiles in the empty panel were removed (the pages show the same numbers).
 
+## Job cards and the centred dialog (2 Dec)
+- The sidebar is gone. `sideHtml()` content now renders in a centred dialog (`.side.dlg` with `.dlg-ov`) on desktop and phone; Esc, x or a click outside clears `S.sel`. The select tool is gone from the rail.
+- Queues: `t.order = {personId: position}`. `queueOf(pid)` in `core.js` gives a person's active jobs: unplaced ones first (by `rank`), then by position. `placeInQueue(t,pid,i)` renumbers and saves only what moved.
+- Production home for PMs, the admin and exec is the new `board` view (`vBoard`, `boardCol` in `views.js`): a column per `crew()` member, 6 cards then "show more", in-review jobs folded at the bottom, a "Nobody yet" strip for unassigned jobs. Drag and drop is in `actions.js` (`boardDrop`): same column reorders, another column reassigns (replaces the source person in the team) with undo. The details ... menu has Move to top / bottom for managers.
+- Executor home (`vHome`) is a grid of `jobCard`s in queue order with the verb button and Stop (`canStop`: member, doing, nothing sent, no notes back). Stop sets the job back to todo.
+- Status tones: doing is blue (info), review is orange (warn), matching the colour rules.
+
 ## Supabase deploys (2 Dec)
 - No more pasting into Supabase. From a Claude cloud session on the **brandon-studio** environment, run `bash workspace/supabase/deploy.sh`: it deploys `rapid-api` (JWT on) and `clever-handler` (JWT off) from `workspace/supabase/functions/` and applies new files in `workspace/supabase/migrations/` (see `supabase/MIGRATIONS.md`).
 - The Supabase access token is saved on that environment as a network secret (the proxy adds it; it is not in the repo or any variable). It is scoped to this project: Project settings and Logs read, Migrations write, Connection pooling and Database config read, Edge Functions write, API keys read. It cannot read the data (no `database_read`), and it expires: when deploys start failing with 401, make a new one in Supabase (Account preferences > Access Tokens) and replace it in the environment's settings.
