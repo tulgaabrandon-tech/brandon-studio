@@ -38,7 +38,7 @@ Object.assign(MN, {
 var WORKSPACES=[
   {id:'today', icon:'spark', label:'Today', views:['home','dash']},
   {id:'review', icon:'eye', label:'Review', views:['needs','review']},
-  {id:'production', icon:'folder', label:'Production', views:['clients','client','projects','project']},
+  {id:'production', icon:'folder', label:'Production', views:['clients','client','projects','project','trash']},
   {id:'planning', icon:'cal', label:'Planning', views:['agency']},
   {id:'money', icon:'wallet', label:'Money', views:['finance']}
 ];
@@ -65,7 +65,7 @@ function wsGo(id){
   S.trail=[]; S.sel=[]; go(wsHome(id));
 }
 function wsCount(id){
-  if(id==='review') return S.tasks.filter(function(t){ return t.status==='review' && (taskProj(t).pm===S.me || (isPM() && unassigned(t))); }).length;
+  if(id==='review') return S.tasks.filter(function(t){ return t.status==='review' && (reviewerId(t)===S.me || (isPM() && unassigned(t))); }).length;
   return 0;
 }
 function wsSwitcher(){
@@ -120,7 +120,7 @@ function stripHtml(name, which){
 function railHtml(ws){
   var tools=[['tool-select',ICON.cursor,L('Select tool'),'V',true]];
   var nk=newKind(ws); if(nk) tools.push(['tool-new',ICON.plus,nk.label,'N',false]);
-  if(ws==='production'&&canCreate()){ tools.push(['newclient',ICON.users,L('New client'),'',false]); tools.push(['newproj',ICON.folder,L('New project'),'',false]); }
+  if(ws==='production'&&canCreate()){ if(canCreateClient()) tools.push(['newclient',ICON.users,L('New client'),'',false]); tools.push(['newproj',ICON.folder,L('New project'),'',false]); }
   tools.push(['palette',ICON.search,L('Search or jump to'),IS_MAC?'⌘K':'Ctrl K',false]);
   var r='<nav class="rail" aria-label="Tools">'+tools.map(function(t){ return '<button class="rail-b'+(t[4]?' on':'')+'" data-act="'+t[0]+'" title="'+esc(t[2])+(t[3]?' ('+t[3]+')':'')+'" aria-label="'+esc(t[2])+'"'+(t[4]?' aria-pressed="true"':'')+'>'+t[1]+'</button>'; }).join('');
   r+='<span class="rail-sp"></span><button class="rail-b" data-act="keys" title="'+esc(L('Shortcuts'))+' (?)" aria-label="'+esc(L('Shortcuts'))+'">'+ICON.key+'</button></nav>';
@@ -152,15 +152,15 @@ function statusHtml(ws){
 // ---------- left panels ----------
 function leftHtml(ws){
   if(ws==='review'){
-    var mineP=function(t){ return taskProj(t).pm===S.me; };
+    var mineP=function(t){ return reviewerId(t)===S.me; };
     var q=S.tasks.filter(function(t){ return t.status==='review'; }).sort(function(a,b){ return (mineP(b)-mineP(a)) || String((last(a)||{}).date||'').localeCompare(String((last(b)||{}).date||'')); });
     if(!q.length) return '<p class="muted s13 pad">'+esc(L('Nothing waiting for you. The team is heads down.'))+'</p>';
     return '<div class="plist">'+q.map(function(t){ var p=taskProj(t), v=last(t), n=v?-days(v.date):0;
-      return '<button class="pl-r" data-act="openreview" data-id="'+esc(t.id)+'"><span class="pdot" style="background:'+esc(p.color)+'"></span><span class="pl-m"><b>'+esc(t.title)+'</b><span class="muted">'+esc(p.client+' · '+person(t.who).name)+'</span></span><span class="chip '+(n>=3?'warn':'')+'">'+esc(n?n+L('d'):L('new'))+'</span></button>'; }).join('')+'</div>';
+      return '<button class="pl-r" data-act="openreview" data-id="'+esc(t.id)+'"><span class="pdot" style="background:'+esc(p.color)+'"></span><span class="pl-m"><b>'+esc(t.title)+'</b><span class="muted">'+esc(p.client+' · '+whoLabel(t))+'</span></span><span class="chip '+(n>=3?'warn':'')+'">'+esc(n?n+L('d'):L('new'))+'</span></button>'; }).join('')+'</div>';
   }
   if(ws==='planning'){
     var dd=weekDays(S.wk*7), a=iso(dd[0]), b=iso(dd[6]), ev=allEvents();
-    return '<div class="plist">'+S.people.map(function(p){ var n=active(p.id), e=ev.filter(function(x){ return x.date>=a && x.date<=b && (x.who==='all'||(x.who||[]).indexOf(p.id)>=0); }).length;
+    return '<div class="plist">'+S.people.map(function(p){ var n=active(p.id), e=ev.filter(function(x){ return evIn(x,a,b) && (x.who==='all'||(x.who||[]).indexOf(p.id)>=0); }).length;
       return '<button class="pl-r" data-act="selperson" data-id="'+esc(p.id)+'">'+av(p)+'<span class="pl-m"><b>'+esc(p.name)+'</b><span class="muted">'+esc(L(ROLES[p.role]||p.role))+'</span></span><span class="pl-n" title="'+esc(L('Active tasks'))+'">'+n+'</span><span class="pl-n quiet" title="'+esc(L('Events this week'))+'">'+e+'</span></button>'; }).join('')+'</div>';
   }
   // production: clients, each with its projects and its tasks without a project
@@ -171,7 +171,7 @@ function leftHtml(ws){
   h+='<button class="pl-r'+(S.view==='projects'?' cur':'')+'" data-act="go" data-v="projects" data-nosel="1">'+ICON.folder+'<span class="pl-m"><b>'+esc(L('All projects'))+'</b></span><span class="pl-n">'+S.projects.filter(function(p){ return !p.archived; }).length+'</span></button>';
   cls.forEach(function(c){
     var ps=live.filter(function(p){ return p.clientId===c.id; }), lo=looseTasks(c.id).filter(function(t){ return t.status!=='done'; }).length;
-    h+='<button class="pl-group pl-client'+(S.view==='client'&&S.client===c.id?' cur':'')+'" data-act="openclient" data-id="'+esc(c.id)+'" data-nosel="1">'+esc(c.name)+'</button>'+ps.map(function(p){ var ts=S.tasks.filter(function(t){ return t.project===p.id; }), dn=ts.filter(function(t){ return t.status==='done'; }).length;
+    h+='<button class="pl-group pl-client'+(S.view==='client'&&S.client===c.id?' cur':'')+'" data-act="openclient" data-id="'+esc(c.id)+'" data-nosel="1">'+(c.logo||c.logoUrl?clientMark(c):'')+esc(c.name)+'</button>'+ps.map(function(p){ var ts=S.tasks.filter(function(t){ return t.project===p.id; }), dn=ts.filter(function(t){ return t.status==='done'; }).length;
       return '<button class="pl-r'+(S.view==='project'&&S.project===p.id?' cur':'')+'" data-act="openproj" data-id="'+esc(p.id)+'" data-nosel="1"><span class="pdot" style="background:'+esc(p.color)+'"></span><span class="pl-m"><b>'+esc(p.name||p.client)+'</b><span class="muted">'+esc(dn+'/'+ts.length)+' · <span class="pl-st '+(TONE[projStatus(p.id)]||'')+'"><span class="dot"></span>'+esc(L(STATUS[projStatus(p.id)]))+'</span></span></span></button>'; }).join('')+
       (lo?'<button class="pl-r pl-loose" data-act="openclient" data-id="'+esc(c.id)+'" data-nosel="1"><span class="pdot hollow"></span><span class="pl-m"><b>'+esc(L('Tasks without a project'))+'</b></span><span class="pl-n">'+lo+'</span></button>':'');
   });
@@ -237,7 +237,7 @@ document.addEventListener('scroll', function(e){ if(e.target && e.target.id==='c
 window.addEventListener('resize', function(){ var was=S._small, now=isSmall(); S._small=now; if(S.me && was!==now) render(); else placeTaskBar(); });
 
 // ---------- task bar (one selected) and action bar (several) ----------
-function canEditTask(t){ return !S.readonly && t && (isPM() || t.who===S.me || t.by===S.me); }
+function canEditTask(t){ return !S.readonly && t && (isPM() || isMember(t,S.me) || t.by===S.me); }
 function selBars(){
   if(!S.sel.length || isSmall()&&S.sel.length===1) return '';
   if(S.sel.length===1){
@@ -296,15 +296,18 @@ function insTask(id){
   if(v) h+='<button class="ins-prev" data-act="openreview" data-id="'+esc(t.id)+'" data-nosel="1" aria-label="'+esc(L('Open the work full size'))+'">'+coverHtml(t)+'<span class="tag">v'+t.versions.length+'</span></button>';
   h+=insSec(L('Properties'),
     insRow(L('Title'), '<input class="input sm" data-ins="task:'+esc(t.id)+':title" value="'+esc(t.title)+'"'+dis+'>')+
-    insRow(L('Assignee'), '<select class="input sm" data-ins="task:'+esc(t.id)+':who"'+dis+'>'+people.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===t.who?' selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+'</select>')+
+    insRow(L('Assignee'), '<div class="ins-chips">'+people.map(function(x){ var on=isMember(t,x.id); return '<button class="ins-chip'+(on?' on':'')+'" data-act="insteam" data-id="'+esc(t.id)+'" data-p="'+esc(x.id)+'" aria-pressed="'+on+'"'+dis+'>'+av(x)+esc(x.name)+(on&&multi(t)&&partDone(t,x.id)?' '+ICON.check:'')+'</button>'; }).join('')+'</div>')+
+    insRow(L('Reviewer'), '<select class="input sm" data-ins="task:'+esc(t.id)+':reviewer"'+dis+'><option value="">'+esc(L('Project PM'))+(person(taskProj(t).pm).id?': '+esc(person(taskProj(t).pm).name):'')+'</option>'+S.people.filter(function(x){ return x.role==='pm'; }).map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===t.reviewer?' selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+'</select>')+
     insRow(L('Due'), '<input class="input sm" type="date" data-ins="task:'+esc(t.id)+':due" value="'+esc(t.due||'')+'"'+dis+'><span class="chip '+due.tone+'">'+esc(due.t)+'</span>')+
     insRow(L('Client'), '<select class="input sm" data-ins="task:'+esc(t.id)+':clientId"'+dis+'>'+clientOpts(taskClientId(t), !taskClientId(t))+'</select>')+
     insRow(L('Project'), '<select class="input sm" data-ins="task:'+esc(t.id)+':project"'+dis+'>'+projOpts(taskClientId(t), t.project&&project(t.project).id?t.project:'')+'</select>')+
     (t.shoot?insRow(L('Place'), '<input class="input sm" data-ins="task:'+esc(t.id)+':shoot" value="'+esc(t.shoot)+'"'+dis+'>'):''));
-  h+=insSec(L('Brief'), '<textarea class="input sm" rows="4" data-ins="task:'+esc(t.id)+':brief"'+dis+' placeholder="'+esc(L('What, for whom, must-haves, reference links'))+'">'+esc(t.brief||'')+'</textarea>');
-  if(v) h+=insSec(L('Last version'), insRow(L('Sent by'), esc(person(t.who).name))+insRow(L('Date'), esc(short(v.date)))+(v.comments&&v.comments.length?insRow(L('Notes'), esc(String(v.comments.length))):'')+((v.files||[]).filter(function(f){ return safeUrl(f.url); }).map(function(f){ return '<a class="ins-link" href="'+esc(safeUrl(f.url))+'" target="_blank" rel="noopener">'+ICON.link+esc(f.name||L('Drive link'))+'</a>'; }).join('')));
-  h+=insSec(L('Thread'), '<p class="muted s13">'+esc((t.thread||[]).length?L('{n} messages',{n:t.thread.length}):L('No messages yet.'))+'</p><button class="btn sm" data-act="thread" data-id="'+esc(t.id)+'">'+ICON.chat+esc(L('Open thread'))+'</button>', true);
-  h+='<div class="ins-a">'+(ed?'<button class="btn sm ghost" data-act="info" data-id="'+esc(t.id)+'" data-nosel="1">'+esc(L('Edit all fields'))+'</button>':'')+(isPM()&&!S.readonly?'<button class="btn sm ghost danger" data-act="insdel" data-id="'+esc(t.id)+'">'+esc(L('Delete'))+'</button>':'')+'</div>';
+  h+=insSec(L('Brief'), '<textarea class="input sm" rows="4" data-ins="task:'+esc(t.id)+':brief"'+dis+' placeholder="'+esc(L('What, for whom, must-haves, reference links'))+'">'+esc(t.brief||'')+'</textarea>'+filesBlock('tasks', t, ed, ed));
+  if(v) h+=insSec(L('Last version'), insRow(L('Sent by'), esc(person(v.by||t.who).name))+insRow(L('Date'), esc(short(v.date)))+(v.comments&&v.comments.length?insRow(L('Notes'), esc(String(v.comments.length))):'')+((v.files||[]).filter(function(f){ return safeUrl(f.url); }).map(function(f){ return '<a class="ins-link" href="'+esc(safeUrl(f.url))+'" target="_blank" rel="noopener">'+ICON.link+esc(f.name||L('Drive link'))+'</a>'; }).join('')));
+  var th=t.thread||[];
+  h+=insSec(L('Thread')+(th.length?' · '+th.length:''), '<div class="ins-thread">'+(th.length?th.slice(-12).map(function(m){ return '<div class="ins-msg'+(m.by===S.me?' mine':'')+'">'+av(person(m.by))+'<div><b>'+esc(person(m.by).name+asNote(m))+'</b><span class="muted s13"> · '+esc(short(String(m.at||'').slice(0,10)))+'</span><p>'+esc(m.text)+'</p></div></div>'; }).join(''):'<p class="muted s13">'+esc(L('No messages yet.'))+'</p>')+'</div>'+
+    (S.readonly?'':'<div class="ins-reply"><label class="sr" for="iq-'+esc(t.id)+'">'+esc(L('Your question'))+'</label><textarea class="input sm" id="iq-'+esc(t.id)+'" rows="2" placeholder="'+esc(L('Write a message'))+'"></textarea><button class="btn sm" data-act="sendqi" data-id="'+esc(t.id)+'">'+esc(L('Send'))+'</button></div>'), true);
+  h+='<div class="ins-a">'+(ed?'<button class="btn sm ghost" data-act="info" data-id="'+esc(t.id)+'" data-nosel="1">'+esc(L('Edit all fields'))+'</button>':'')+(canDeleteTask(t)?'<button class="btn sm ghost danger" data-act="insdel" data-id="'+esc(t.id)+'">'+esc(L('Delete'))+'</button>':'')+'</div>';
   return h;
 }
 function insProject(id, implicit){
@@ -321,7 +324,7 @@ function insProject(id, implicit){
     insRow(L('Contact'), '<input class="input sm" data-ins="project:'+esc(p.id)+':contact" value="'+esc(p.contact||'')+'"'+dis+'>')+
     insRow(L('Drive folder'), '<input class="input sm" data-ins="project:'+esc(p.id)+':drive" value="'+esc(p.drive||'')+'" inputmode="url"'+dis+'>'+(safeUrl(p.drive)?'<a class="icon-btn sm" href="'+esc(safeUrl(p.drive))+'" target="_blank" rel="noopener" aria-label="'+esc(L('Open Drive folder'))+'">'+ICON.link+'</a>':'')));
   h+=insSec(L('Brief'), '<textarea class="input sm" rows="5" data-ins="project:'+esc(p.id)+':brief"'+dis+'>'+esc(p.brief||'')+'</textarea>');
-  var team={}; ts.forEach(function(t){ if(t.status!=='done') team[t.who]=(team[t.who]||0)+1; });
+  var team={}; ts.forEach(function(t){ if(t.status!=='done') members(t).forEach(function(w){ team[w]=(team[w]||0)+1; }); });
   if(Object.keys(team).length) h+=insSec(L('Team'), Object.keys(team).map(function(w){ return '<div class="ins-person">'+av(person(w))+'<span>'+esc(person(w).name)+'</span><span class="muted s13">'+team[w]+'</span></div>'; }).join(''));
   h+='<div class="ins-a">'+(implicit?'':'<button class="btn sm" data-act="openproj" data-id="'+esc(p.id)+'" data-nosel="1">'+esc(L('Open'))+'</button>')+(S.readonly?'':'<button class="btn sm ghost" data-act="newtask" data-proj="'+esc(p.id)+'">'+ICON.plus+esc(L('New task'))+'</button>')+(ed?'<button class="btn sm ghost" data-act="editproj" data-id="'+esc(p.id)+'">'+esc(L('Edit all fields'))+'</button>':'')+'</div>';
   return h;
@@ -358,8 +361,8 @@ function insEvent(id){
 }
 function insPerson(id){
   var p=person(id); if(!p.id) return '';
-  var mine=S.tasks.filter(function(t){ return t.who===p.id && t.status!=='done'; }).sort(function(a,b){ return String(a.due).localeCompare(String(b.due)); });
-  var dd=weekDays(S.wk*7), a=iso(dd[0]), b=iso(dd[6]), ev=allEvents().filter(function(x){ return x.date>=a && x.date<=b && (x.who==='all'||(x.who||[]).indexOf(p.id)>=0); });
+  var mine=S.tasks.filter(function(t){ return isMember(t,p.id) && t.status!=='done' && !partDone(t,p.id); }).sort(function(a,b){ return String(a.due).localeCompare(String(b.due)); });
+  var dd=weekDays(S.wk*7), a=iso(dd[0]), b=iso(dd[6]), ev=allEvents().filter(function(x){ return evIn(x,a,b) && (x.who==='all'||(x.who||[]).indexOf(p.id)>=0); });
   var h='<div class="ins-h ins-ph">'+av(p,'av-lg')+'<div><span class="eyebrow">'+esc(L(ROLES[p.role]||p.role))+'</span><h3>'+esc(p.name)+'</h3></div></div>';
   h+=insSec(L('Active tasks')+' · '+mine.length, mine.length?mine.map(function(t){ var due=dueLabel(t.due); return '<button class="ins-item" data-act="info" data-id="'+esc(t.id)+'"><b>'+esc(t.title)+'</b><span class="muted">'+esc(taskProj(t).client)+' · <span class="'+(due.tone==='red'?'red':'')+'">'+esc(due.t)+'</span></span></button>'; }).join(''):'<p class="muted s13">0</p>');
   h+=insSec(L('This week')+' · '+ev.length, ev.length?ev.map(function(e){ return '<div class="ins-ev" style="--k:'+(KINDS[e.kind]||KINDS.meeting).color+'"><b>'+esc(dshort(e.date)+(e.time?' '+e.time:''))+'</b> '+esc(e.title)+'</div>'; }).join(''):'<p class="muted s13">0</p>');
@@ -398,15 +401,15 @@ function insSummary(ws){
   var h='<div class="ins-empty"><p class="muted s13">'+esc(L('Select something to see its details here.'))+' '+esc(L('Double-click or Enter opens it.'))+'</p></div><div class="ins-stats">';
   if(ws==='today' && isExec()) ws='production';
   if(ws==='today'){
-    var mine=S.tasks.filter(function(t){ return t.who===S.me && t.status!=='done'; }), nx=mine.filter(function(t){ return t.status!=='review'; }).sort(function(a,b){ return String(a.due).localeCompare(String(b.due)); })[0];
-    h+=stat(L('Active tasks'), mine.filter(function(t){ return t.status!=='review'; }).length)+stat(L('Waiting for review'), mine.filter(function(t){ return t.status==='review'; }).length)+stat(L('Events today'), allEvents().filter(function(e){ return e.date===iso(TODAY) && forMe(e); }).length)+(nx?stat(L('Next deadline'), dueLabel(nx.due).t, dueLabel(nx.due).tone==='red'?'red':''):'');
+    var mine=S.tasks.filter(function(t){ return isMember(t,S.me) && t.status!=='done' && !partDone(t,S.me); }), nx=mine.filter(function(t){ return t.status!=='review'; }).sort(function(a,b){ return String(a.due).localeCompare(String(b.due)); })[0];
+    h+=stat(L('Active tasks'), mine.filter(function(t){ return t.status!=='review'; }).length)+stat(L('Waiting for review'), mine.filter(function(t){ return t.status==='review'; }).length)+stat(L('Events today'), allEvents().filter(function(e){ return evOn(e,iso(TODAY)) && forMe(e); }).length)+(nx?stat(L('Next deadline'), dueLabel(nx.due).t, dueLabel(nx.due).tone==='red'?'red':''):'');
   } else if(ws==='review'){
-    var q=S.tasks.filter(function(t){ return t.status==='review' && taskProj(t).pm===S.me; }), old=q.reduce(function(m,t){ var v=last(t); return Math.max(m, v?-days(v.date):0); },0);
+    var q=S.tasks.filter(function(t){ return t.status==='review' && reviewerId(t)===S.me; }), old=q.reduce(function(m,t){ var v=last(t); return Math.max(m, v?-days(v.date):0); },0);
     h+=stat(L('Waiting'), q.length, q.length?'warn-t':'')+stat(L('Oldest wait'), old?L('waited {n} days',{n:old}):'0', old>=3?'warn-t':'');
   } else if(ws==='production'){
     h+=stat(L('Active projects'), S.projects.filter(function(p){ return !p.archived && !p.delivered; }).length)+stat(L('Delivered'), S.projects.filter(function(p){ return p.delivered; }).length)+stat(L('Archived'), S.projects.filter(function(p){ return p.archived; }).length);
   } else if(ws==='planning'){
-    var dd=weekDays(S.wk*7), a=iso(dd[0]), b=iso(dd[6]), ev=allEvents().filter(function(e){ return e.date>=a && e.date<=b; });
+    var dd=weekDays(S.wk*7), a=iso(dd[0]), b=iso(dd[6]), ev=allEvents().filter(function(e){ return evIn(e,a,b); });
     var busy=S.people.slice().sort(function(x,y){ return active(y.id)-active(x.id); })[0];
     h+=stat(L('Events this week'), ev.length)+stat(L('Shoots'), ev.filter(function(e){ return e.kind==='shoot'; }).length)+(busy?stat(L('Busiest'), busy.name+' · '+active(busy.id)):'');
   } else if(ws==='money'){
@@ -435,7 +438,7 @@ document.addEventListener('change', function(e){
     else if(k==='tx'){ var tx=FIN.data.fin_tx.filter(function(x){ return x.id===id; })[0]; if(!tx||S.readonly) return; var wasT=tx[f]; tx[f]=v; fpersist('fin_tx',tx); logChange(L('Saved'), function(){ tx[f]=wasT; fpersist('fin_tx',tx); }); }
     render(); return;
   }
-  if(el.id==='ab-who' && el.value){ var n=0, back=[]; S.sel.forEach(function(s){ var t=task(s.id); if(canEditTask(t)){ back.push([t,t.who]); t.who=el.value; saveFields('tasks',t,['who']); n++; } }); logChange(L('Updated {n} items',{n:n}), function(){ back.forEach(function(b){ b[0].who=b[1]; persist('tasks',b[0]); }); }, true); render(); return; }
+  if(el.id==='ab-who' && el.value){ var n=0, back=[]; S.sel.forEach(function(s){ var t=task(s.id); if(canEditTask(t)){ back.push([t,t.who,t.team,t.parts]); setTeam(t,[el.value]); saveFields('tasks',t,['who','team','parts']); n++; } }); logChange(L('Updated {n} items',{n:n}), function(){ back.forEach(function(b){ b[0].who=b[1]; b[0].team=b[2]; b[0].parts=b[3]; saveFields('tasks',b[0],['who','team','parts']); }); }, true); render(); return; }
   if(el.id==='ab-due' && el.value){ var n2=0, back2=[]; S.sel.forEach(function(s){ var t=task(s.id); if(canEditTask(t)){ back2.push([t,t.due]); t.due=el.value; saveFields('tasks',t,['due']); n2++; } }); logChange(L('Updated {n} items',{n:n2}), function(){ back2.forEach(function(b){ b[0].due=b[1]; persist('tasks',b[0]); }); }, true); render(); return; }
   if(el.id==='ab-cat' && el.value){ bulkTx(function(t){ return ['cat', el.value]; }); return; }
   if(el.id==='ab-job' && el.value){ bulkTx(function(t){ return t.type==='move'?null:['deal', el.value==='-'?'':el.value]; }); return; }
@@ -474,9 +477,9 @@ document.addEventListener('click', function(e){
   if(a==='lpdrawer'){ e.stopImmediatePropagation(); S.lpDrawer=!S.lpDrawer; render(); return; }
   if(a==='tool-select'){ e.stopImmediatePropagation(); var cv=document.getElementById('canvas'); if(cv){ cv.setAttribute('tabindex','-1'); cv.focus({preventScroll:true}); } return; }
   if(a==='tool-new'){ e.stopImmediatePropagation(); var nk=newKind(wsOf(S.view)); if(nk) nk.run(); return; }
-  if(a==='insdel'){ e.stopImmediatePropagation(); var gt=task(b.dataset.id); if(!gt||!isPM()) return; destroy('tasks',gt.id); S.sel=[]; render(); toast(L('Task deleted'), function(){ add('tasks',gt); }); return; }
+  if(a==='insdel'){ e.stopImmediatePropagation(); var gt=task(b.dataset.id); if(!canDeleteTask(gt)) return; var te=trashIt('tasks',gt); logIt('task.delete',{title:gt.title, clientId:taskClientId(gt), projectId:gt.project||''}); S.sel=[]; render(); toast(L('Task moved to the trash'), function(){ restoreTrash(te); }); return; }
   if(a==='insdelev'){ e.stopImmediatePropagation(); var ge=S.events.filter(function(x){ return x.id===b.dataset.id; })[0]; if(!ge||!isPM()) return; destroy('events',ge.id); S.sel=[]; render(); toast(L('Removed from the planner'), function(){ add('events',ge); }); return; }
-  if(a==='abdel'){ e.stopImmediatePropagation(); if(!isPM()) return; var gone=S.sel.map(function(s){ return task(s.id); }).filter(Boolean); gone.forEach(function(t){ destroy('tasks',t.id); }); S.sel=[]; render(); toast(L('Deleted {n} tasks',{n:gone.length}), function(){ gone.forEach(function(t){ add('tasks',t); }); }); return; }
+  if(a==='abdel'){ e.stopImmediatePropagation(); var gone=S.sel.map(function(s){ return task(s.id); }).filter(canDeleteTask); var ents=gone.map(function(t){ logIt('task.delete',{title:t.title, clientId:taskClientId(t), projectId:t.project||''}); return trashIt('tasks',t); }); S.sel=[]; render(); toast(L('Deleted {n} tasks',{n:gone.length}), function(){ ents.forEach(restoreTrash); }); return; }
   if(a==='abvat'){ e.stopImmediatePropagation(); bulkTx(function(t){ return t.type==='in'?['vat','done']:null; }); return; }
   // selection: a row's own open action selects instead, when the frame is showing
   if(!SEL_KIND[a] || b.dataset.nosel || b.closest('.taskbar,.actionbar,.insp,.insp-sheet,#modal,.lp-drawer') && !b.closest('.lp')) return;

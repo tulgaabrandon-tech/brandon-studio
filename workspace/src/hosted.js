@@ -147,7 +147,7 @@ function templateTasks(type, deadline, pid, by, cid){
   var span=Math.max(1, days(deadline||iso(d(14)))), load={};
   S.people.forEach(function(p){ load[p.id]=active(p.id); });
   function pickFor(role){ var c=S.people.filter(function(p){ return p.role===role; }).sort(function(a,b){ return load[a.id]-load[b.id]; })[0]; var id=(c||crew()[0]||me()).id; load[id]=(load[id]||0)+1; return id; }
-  return tp.tasks.map(function(t){ var off=Math.max(1, Math.round(t[2]*span)); return {id:newId('t'), project:pid, clientId:cid||'', title:L(t[0]), who:pickFor(t[1]), due:iso(d(off)), status:'todo', by:by, created:iso(TODAY), versions:[], brief:'', shoot:t[3]?'?':''}; });
+  return tp.tasks.map(function(t){ var off=Math.max(1, Math.round(t[2]*span)); return {id:newId('t'), project:pid, clientId:cid||'', title:L(t[0]), who:'', team:[], due:iso(d(off)), status:'todo', by:by, created:iso(TODAY), versions:[], brief:'', shoot:t[3]?'?':''}; });
 }
 
 // ================= Repeating work for retainers =================
@@ -171,7 +171,7 @@ function runRecurring(){
 function exportCsv(){
   if(window.claude && !S.hosted){ toast(L('Could not download here. Open the hosted version to export.')); return; }
   var rows=[[L('Client'),L('Project'),L('Task'),L('Who'),L('Status'),L('Due'),L('Versions'),L('Last decision')]];
-  S.tasks.forEach(function(t){ var p=taskProj(t), v=last(t); rows.push([p.client,p.name,t.title,person(t.who).name,L(STATUS[t.status]),t.due,t.versions.length,v&&v.decision?L(v.decision==='approved'?'Approved':'Sent back with notes'):'']); });
+  S.tasks.forEach(function(t){ var p=taskProj(t), v=last(t); rows.push([p.client,p.name,t.title,whoLabel(t),L(STATUS[t.status]),t.due,t.versions.length,v&&v.decision?L(v.decision==='approved'?'Approved':'Sent back with notes'):'']); });
   var csv='﻿'+rows.map(function(r){ return r.map(function(c){ c=String(c==null?'':c); return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c; }).join(','); }).join('\n');
   try{ var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download='brandon-studio-'+iso(TODAY)+'.csv'; document.body.appendChild(a); a.click(); a.remove(); toast(L('Spreadsheet downloaded')); }
   catch(e){ toast(L('Could not download here. Open the hosted version to export.')); }

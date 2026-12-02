@@ -50,7 +50,10 @@ Deno.serve(async (req) => {
       // A task sits under a project, or straight under a client; the PM comes from the project, else the client
       const proj: Doc = (t.project ? await get("projects", t.project) : null) ?? {};
       const cl: Doc = ((proj.clientId ?? t.clientId) ? await get("clients", proj.clientId ?? t.clientId) : null) ?? {};
-      const pm = proj.pm || cl.pm || "";
+      const pm = t.reviewer || proj.pm || cl.pm || "";
+      // Everyone on the task: t.team, with t.who first (older tasks only have t.who)
+      const team = (tt: Doc | null): string[] => { const m: string[] = Array.isArray(tt?.team) ? [...tt!.team] : []; if (tt?.who && !m.includes(tt.who)) m.unshift(tt.who); return m; };
+      const now = team(t), before = ot ? team(ot) : [];
       // Nobody set as PM: every PM hears about it, so the work does not sit unseen
       const pms: string[] = pm ? [pm] : await allPms();
       const toPms = async (text: string) => { for (const id of pms) await send(id, text, r.id); };
@@ -59,9 +62,11 @@ Deno.serve(async (req) => {
       const head = `<b>${esc(t.title)}</b>\n${esc(cl.name ?? proj.client ?? "")}`;
 
       // New task, or task given to someone else
-      if ((type === "INSERT" || (ot && ot.who !== t.who)) && t.who && t.who !== t.by) {
-        await send(t.who, `Шинэ ажил ирлээ\n${head}\nХугацаа: ${esc(t.due)}\nДаалгасан: ${esc(await who(t.by, type === "INSERT" ? t.as : undefined))}`, r.id);
-        await group(`${esc(await nameOf(t.by))} → ${esc(await nameOf(t.who))}: шинэ ажил\n${head}\nХугацаа: ${esc(t.due)}`, r.id);
+      const added = now.filter((id) => !before.includes(id) && id !== t.by);
+      if (added.length) {
+        const others = now.length > 1 ? `\nХамт: ${esc((await Promise.all(now.map(nameOf))).join(", "))}` : "";
+        for (const id of added) await send(id, `Шинэ ажил ирлээ\n${head}\nХугацаа: ${esc(t.due)}\nДаалгасан: ${esc(await who(t.by, type === "INSERT" ? t.as : undefined))}${others}`, r.id);
+        await group(`${esc(await nameOf(t.by))} → ${esc((await Promise.all(added.map(nameOf))).join(", "))}: шинэ ажил\n${head}\nХугацаа: ${esc(t.due)}`, r.id);
       }
       // Work sent for review: tell the project's PM
       if (ot && ot.status !== "review" && t.status === "review") {
@@ -71,17 +76,22 @@ Deno.serve(async (req) => {
       // PM decided: approved or sent back
       const v = t.versions?.[t.versions.length - 1], ov = ot?.versions?.[ot.versions.length - 1];
       if (ot && v?.decision && (!ov || ov.decision !== v.decision || (ot.versions?.length ?? 0) !== t.versions.length)) {
-        if (v.decision === "changes") await send(t.who, `${esc(await who(v.decidedBy || pm, v.decidedAs))} засвар хүслээ (${v.comments?.length ?? 0} тэмдэглэл)\n${head}`, r.id);
-        if (v.decision === "approved") await send(t.who, `Батлагдлаа\n${head}`, r.id);
+        const sender = v.by || t.who;
+        if (v.decision === "changes") await send(sender, `${esc(await who(v.decidedBy || pm, v.decidedAs))} засвар хүслээ (${v.comments?.length ?? 0} тэмдэглэл)\n${head}`, r.id);
+        if (v.decision === "approved") await send(sender, `Батлагдлаа\n${head}`, r.id);
         if (v.decision === "approved") await group(`Батлагдлаа: ${esc(await nameOf(t.who))}\n${head}`, r.id);
+      }
+      // Several people on one task: when the last one marks their part done, the reviewer hears it
+      if (ot && ot.status !== "done" && t.status === "done" && now.length > 1 && !(v?.decision === "approved" && ov?.decision !== "approved")) {
+        await toPms(`Бүгд хэсгээ дуусгалаа\n${head}`);
       }
       // A new question or answer on the task
       const th = t.thread ?? [], oth = ot?.thread ?? [];
       if (th.length > oth.length) {
         const m = th[th.length - 1];
         const text = `${esc(await who(m.by, m.as))} асуулт илгээлээ\n${head}\n\n«${esc(m.text)}»`;
-        if (m.by === t.who) { for (const id of pms) if (id !== m.by) await send(id, text, r.id); }
-        else if (t.who && t.who !== m.by) await send(t.who, text, r.id);
+        if (now.includes(m.by)) { for (const id of pms) if (id !== m.by) await send(id, text, r.id); for (const id of now) if (id !== m.by) await send(id, text, r.id); }
+        else for (const id of now) if (id !== m.by) await send(id, text, r.id);
       }
     }
 

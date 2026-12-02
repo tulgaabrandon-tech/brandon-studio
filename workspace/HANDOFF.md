@@ -54,6 +54,15 @@ Feedback without Drive: images upload straight to the private Storage bucket `wo
 - **Saving only what changed:** `supabase/merge.sql` adds `doc_merge`, `doc_push`, `doc_set`. The app calls them through `saveFields`, `pushItem`, `setPath` and falls back to whole-record saves if they are missing. **Run merge.sql once.**
 - **Finance:** sales carry `clientId` (from the linked project, or a matching client name; linked automatically when finance opens; renames follow). Client pages show contract, received and owed to people with finance access once finance is open.
 
+## PM feedback round (2 Dec)
+- **Several people on one task:** `t.team` (all members, `t.who` = first), `t.parts` = who has marked their part done. Done when everyone is done; an approval marks the sender's part. Helpers `members`, `isMember`, `partDone`, `partsLeft`, `setTeam` in `core.js`.
+- **Reviewer per task:** `t.reviewer` (a PM), else the project PM, else the client PM (`reviewerId`). Review queues, counts and Telegram follow it.
+- **Templates** create steps with nobody on them; PMs see them under "Nobody on these yet" on the Review page.
+- **Add several tasks at once** (one per line) in the task form. **Thread** shows inline in the details panel with a reply box.
+- **Planner:** date picker (no more 14-day window), multi-day events (`until`), kinds Party, Trip, Training, Holiday.
+- **Files:** brief files on projects, tasks and clients (`files: [{path,name,size,type,by,at}]`) in the private `work` bucket, which now accepts any type up to 50 MB (migration `brief_files`). Client logo (`c.logo`).
+- **Permissions:** only PMs and the super admin add clients, edit or delete clients and projects (`canManage`). Designers delete only tasks they created. Deletes go to **Trash** (`trash` collection, 30 days, restore puts projects back with their tasks). **Change history** (`log` collection) on client and project pages.
+
 ## Supabase deploys (2 Dec)
 - No more pasting into Supabase. From a Claude cloud session on the **brandon-studio** environment, run `bash workspace/supabase/deploy.sh`: it deploys `rapid-api` (JWT on) and `clever-handler` (JWT off) from `workspace/supabase/functions/` and applies new files in `workspace/supabase/migrations/` (see `supabase/MIGRATIONS.md`).
 - The Supabase access token is saved on that environment as a network secret (the proxy adds it; it is not in the repo or any variable). It is scoped to this project: Project settings and Logs read, Migrations write, Connection pooling and Database config read, Edge Functions write, API keys read. It cannot read the data (no `database_read`), and it expires: when deploys start failing with 401, make a new one in Supabase (Account preferences > Access Tokens) and replace it in the environment's settings.

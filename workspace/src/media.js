@@ -238,3 +238,49 @@ document.addEventListener('keydown', function(e){
   else { var t=Math.max(0,(r.p.getCurrentTime()||0)+(k==='j'?-5:5)); r.p.seekTo(t,true); YTC[pk]=t; }
   tick();
 });
+
+// ---------- Brief files and client logos ----------
+// Any file (pptx, pdf, docx, xlsx, ai, zip...) goes to the private "work" bucket; records keep {path, name, size, type}.
+function uploadFile(file, folder){
+  var safe=String(file.name||'file').replace(/[^\w.\-]+/g,'_').slice(-80);
+  var rec={name:file.name||safe, size:file.size||0, type:file.type||'', by:S.me, at:new Date().toISOString()};
+  if(!S.hosted || !SB){ rec.url=URL.createObjectURL(file); return Promise.resolve(rec); }
+  var path=folder+'/'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+'-'+safe;
+  return SB.storage.from('work').upload(path, file, {contentType:file.type||'application/octet-stream', cacheControl:'31536000', upsert:false}).then(function(r){
+    if(r.error) throw r.error; rec.path=path; return rec; });
+}
+function fileHref(f){ return f.path?signedUrl(f.path):(f.url||''); }
+function fileSize(n){ n=+n||0; return n>=1048576?(n/1048576).toFixed(1)+' MB':n>=1024?Math.round(n/1024)+' KB':n+' B'; }
+// The files of a project, task or client, with an add button and a remove button for whoever may change it
+function filesBlock(col, obj, canAdd, canRemove){
+  var fs=obj.files||[], key=col+':'+obj.id;
+  var h='<div class="files">'+fs.map(function(f,i){ var href=fileHref(f);
+    return '<div class="file-r">'+ICON.link+(href?'<a href="'+esc(href)+'" target="_blank" rel="noopener">'+esc(f.name)+'</a>':'<span>'+esc(f.name)+'</span>')+'<span class="muted s13">'+esc(fileSize(f.size))+'</span>'+(canRemove?'<button class="icon-btn sm" data-act="rmfile" data-k="'+esc(key)+'" data-i="'+i+'" aria-label="'+esc(L('Remove'))+' '+esc(f.name)+'">'+ICON.x+'</button>':'')+'</div>'; }).join('')+'</div>';
+  if(canAdd) h+='<label class="btn sm ghost file-add">'+ICON.upload+'<span>'+esc(L('Add files'))+'</span><input type="file" multiple class="sr" data-upload="'+esc(key)+'"></label>';
+  if(!fs.length && !canAdd) h+='<p class="muted s13">'+esc(L('No files yet.'))+'</p>';
+  return h;
+}
+function filesOwner(key){ var p=key.split(':'), col=p[0], id=p[1]; return {col:col, obj:col==='tasks'?task(id):col==='projects'?project(id):client(id)}; }
+document.addEventListener('change', function(e){
+  var el=e.target; if(!el.dataset || !el.dataset.upload || !el.files || !el.files.length) return;
+  var o=filesOwner(el.dataset.upload), list=Array.prototype.slice.call(el.files); el.value='';
+  if(!o.obj || !o.obj.id) return;
+  var folder=(o.col==='tasks'?'tasks/':o.col==='projects'?'projects/':'clients/')+String(o.obj.id).replace(/[^\w-]/g,'');
+  var big=list.filter(function(f){ return f.size>52428800; }); if(big.length){ toast(L('{name} is over 50 MB. Share it as a Drive link instead.',{name:big[0].name})); list=list.filter(function(f){ return f.size<=52428800; }); }
+  var i=0; toast(L('Uploading {i} of {n}',{i:1,n:list.length}));
+  (function next(){
+    if(i>=list.length){ toast(L('Files added')); render(); return; }
+    var f=list[i++];
+    uploadFile(f, folder).then(function(rec){ o.obj.files=(o.obj.files||[]).concat([rec]); pushItem(o.col, o.obj, ['files'], rec);
+      logIt('file.add',{name:rec.name, clientId:o.col==='clients'?o.obj.id:(o.obj.clientId||(o.col==='tasks'?taskClientId(o.obj):'')), projectId:o.col==='projects'?o.obj.id:(o.col==='tasks'?o.obj.project||'':'')});
+      render(); next(); }, function(){ toast(L('Could not upload {name}. Try again.',{name:f.name})); next(); });
+  })();
+});
+// Client logo: one image, shown in place of the colour dot
+function clientMark(c, big){ var src=c&&c.logo?signedUrl(c.logo):(c&&c.logoUrl)||''; return src?'<img class="clogo'+(big?' big':'')+'" src="'+esc(src)+'" alt="">':'<span class="pdot" style="background:'+esc((c&&c.color)||NOCLIENT.color)+'"></span>'; }
+document.addEventListener('change', function(e){
+  var el=e.target; if(!el.dataset || !el.dataset.logo || !el.files || !el.files[0]) return;
+  var c=client(el.dataset.logo), f=el.files[0]; el.value=''; if(!c.id || !canManage()) return;
+  if(!/^image\//.test(f.type||'')){ toast(L('Choose an image for the logo.')); return; }
+  uploadFile(f, 'clients/'+String(c.id).replace(/[^\w-]/g,'')).then(function(rec){ if(rec.path){ c.logo=rec.path; delete c.logoUrl; saveFields('clients',c,['logo']); } else { c.logoUrl=rec.url; } logIt('client.logo',{name:c.name, clientId:c.id}); render(); toast(L('Logo saved')); }, function(){ toast(L('Could not upload {name}. Try again.',{name:f.name})); });
+});

@@ -76,7 +76,7 @@ window.addEventListener('message', function(e){
   if(m.del){ S[m.col]=arr.filter(function(x){ return x.id!==m.id; }); }
   else if(cur){ Object.keys(cur).forEach(function(k){ delete cur[k]; }); Object.assign(cur, m.obj); }
   else arr.push(m.obj);
-  if(m.col==='tasks' && m.obj && !m.del && m.obj.status==='review' && isPM() && taskProj(m.obj).pm===S.me) toast(L('{name} sent work for review',{name:person(m.obj.who).name}));
+  if(m.col==='tasks' && m.obj && !m.del && m.obj.status==='review' && isPM() && reviewerId(m.obj)===S.me) toast(L('{name} sent work for review',{name:person(m.obj.who).name}));
   if(m.col==='tasks' && isNew && m.obj.who===S.me) toast(L('{name} gave you a new task: {title}',{name:person(m.obj.by).name, title:m.obj.title}));
   render();
 });

@@ -1,12 +1,19 @@
 // ================= What should this person do next? =================
 function rank(t){ if(changesAsked(t)) return 0; if(t.status==='doing') return 1+days(t.due)/100; if(t.status==='todo') return 2+days(t.due)/100; return 9; }
 function verb(t){
+  if(multi(t) && isMember(t,S.me)){
+    if(partDone(t,S.me) || t.status==='done' || t.status==='review') return null;
+    if(changesAsked(t)) return {label:L('Send fixed version'), act:'submit'};
+    if(t.status==='todo') return {label:L('Start'), act:'start'};
+    return {label:L('My part is done'), act:'partdone'};
+  }
   if(changesAsked(t)) return {label:L('Send fixed version'), act:'submit'};
   if(t.status==='doing') return {label:L('Send your work'), act:'submit'};
   if(t.status==='todo') return {label:L('Start'), act:'start'};
   return null;
 }
 function sentence(t){
+  if(multi(t) && isMember(t,S.me) && t.status!=='done' && partDone(t,S.me)){ var left=partsLeft(t); return left.length?L('Your part is done. Waiting for {names}.',{names:left.map(function(id){ return person(id).name; }).join(', ')}):L('Approved'); }
   if(t.status==='review' && unassigned(t)) return L('Waiting for a PM to review');
   if(changesAsked(t)) return L('{name} asked for changes',{name:pmOf(t).name});
   if(t.status==='doing') return L('You are working on this');
@@ -68,6 +75,7 @@ function render(){
   if(allowed && allowed.indexOf(S.view)<0) S.view=home();
   if(S.view==='finance' && !hasFinance()) S.view=home();
   if(S.ready && isPM() && !S.recurDone){ S.recurDone=true; setTimeout(runRecurring,400); }
+  if(S.ready && canManage() && !S.purged){ S.purged=true; setTimeout(purgeTrash,800); }
   if(S.lastView!==S.view+'|'+S.me){ S.enterUntil=Date.now()+650; S.lastView=S.view+'|'+S.me; }
   var entering = Date.now()<(S.enterUntil||0);
   if(S.view==='review'){ document.body.classList.remove('framed'); morph(root,vReview()); mediaAfter(); renderModal(); renderPalette(); return; }
@@ -81,7 +89,7 @@ function render(){
   h+='<div class="bar-r"><button class="search" data-act="palette" aria-label="'+esc(L('Search'))+'">'+ICON.search+'<span>'+esc(L('Search or jump to'))+'</span><kbd>'+(IS_MAC?'⌘':'Ctrl')+' K</kbd></button>'+
     '<button class="icon-btn" data-act="switch" title="'+esc(L('Switch person'))+'" aria-label="'+esc(L('Switch person'))+'">'+ICON.swap+'</button>'+
     '<div class="menu-w"><button class="userbtn" data-act="menu" aria-haspopup="true" aria-expanded="'+S.menu+'">'+av(u)+'<span class="hide-s">'+esc(u.name)+'</span>'+ICON.down+'</button>'+(S.menu?vMenu():'')+'</div></div></div></header>';
-  var V={home:vHome, needs:vNeeds, clients:vClients, client:vClient, projects:vProjects, project:vProject, agency:vAgency, settings:vSettings, finance:vFinance, dash:vDash};
+  var V={home:vHome, needs:vNeeds, clients:vClients, client:vClient, trash:vTrash, projects:vProjects, project:vProject, agency:vAgency, settings:vSettings, finance:vFinance, dash:vDash};
   if(S.view!=='settings') S.wsCur=wsOf(S.view);
   // drop selections that no longer exist (deleted elsewhere, or finance locked)
   S.sel=S.sel.filter(function(s){ return s.k==='task'?!!task(s.id):s.k==='project'?!!project(s.id).id:s.k==='client'?!!client(s.id).id:s.k==='event'?S.events.some(function(x){return x.id===s.id;}):s.k==='person'?!!person(s.id).id:FIN.unlocked; });
@@ -120,8 +128,8 @@ function vPick(){
     return '<div class="group-l">'+esc(L(g[1]))+'</div>'+ps.map(function(p){
       k++; var load='';
       if(p.role==='exec'){ load='<span class="chip">'+esc(L('Agency overview'))+'</span>'; }
-      else if(p.role==='pm'){ var r=S.tasks.filter(function(t){return t.status==='review'&&taskProj(t).pm===p.id;}).length; load=r?'<span class="chip warn">'+esc(L('{n} to review',{n:r}))+'</span>':'<span class="chip ok">'+ICON.check+esc(L('Nothing to review'))+'</span>'; }
-      else { var a=active(p.id), ch=S.tasks.filter(function(t){return t.who===p.id&&changesAsked(t);}).length; load='<span class="chip">'+esc(L('{n} active',{n:a}))+'</span>'+(ch?'<span class="chip red">'+esc(L('{n} to fix',{n:ch}))+'</span>':''); }
+      else if(p.role==='pm'){ var r=S.tasks.filter(function(t){return t.status==='review'&&reviewerId(t)===p.id;}).length; load=r?'<span class="chip warn">'+esc(L('{n} to review',{n:r}))+'</span>':'<span class="chip ok">'+ICON.check+esc(L('Nothing to review'))+'</span>'; }
+      else { var a=active(p.id), ch=S.tasks.filter(function(t){return isMember(t,p.id)&&changesAsked(t);}).length; load='<span class="chip">'+esc(L('{n} active',{n:a}))+'</span>'+(ch?'<span class="chip red">'+esc(L('{n} to fix',{n:ch}))+'</span>':''); }
       return '<button class="person" data-act="pick" data-id="'+esc(p.id)+'">'+av(p,true)+'<div style="min-width:0"><b>'+esc(p.name)+'</b><div class="muted">'+esc(L(ROLES[p.role]))+'</div><div class="load">'+load+'</div></div>'+(k<10?'<kbd>'+k+'</kbd>':'')+'</button>';
     }).join('');
   }).join('')+'</div>';
@@ -132,9 +140,9 @@ function vSetup(){ return '<div class="login"><div class="login-h"><span class="
 
 // ================= Designer / videographer =================
 function vHome(){
-  var u=me(), mine=S.tasks.filter(function(t){return t.who===u.id;});
-  var todo=mine.filter(function(t){return t.status==='todo'||t.status==='doing';}).sort(function(a,b){return rank(a)-rank(b);});
-  var waiting=mine.filter(function(t){return t.status==='review';});
+  var u=me(), mine=S.tasks.filter(function(t){return isMember(t,u.id);});
+  var todo=mine.filter(function(t){return (t.status==='todo'||t.status==='doing') && !partDone(t,u.id);}).sort(function(a,b){return rank(a)-rank(b);});
+  var waiting=mine.filter(function(t){return t.status==='review' || ((t.status==='todo'||t.status==='doing') && partDone(t,u.id));});
   var done=mine.filter(function(t){return t.status==='done';});
   var next=todo[0], rest=todo.slice(1);
   var lede = !next ? '' : changesAsked(next) ? L('{name} sent notes back. Fix them first, the rest can wait.',{name:pmOf(next).name}) : todo.length===1 ? L('One thing on your desk today.') : L('{n} things on your desk. Start with the one below.',{n:todo.length});
@@ -150,7 +158,7 @@ function vHome(){
       '<p class="state'+(ch?' red':'')+'">'+(ch||next.status==='doing'?'<span class="pulse"></span>':'')+esc(sentence(next))+'</p>'+
       (ch?'<ol class="notes-l">'+v.comments.map(function(c,i){return '<li><span class="num">'+(i+1)+'</span><span>'+esc(c.text)+(c.t?' <span class="chip">'+esc(tLabel(c))+'</span>':'')+'</span></li>';}).join('')+'</ol>':(next.brief?'<p class="brief">'+esc(next.brief)+'</p>':''))+
       (next.shoot?'<div class="shoot">'+ICON.pin+' '+esc(next.shoot)+'</div>':'')+
-      '<div class="focus-a">'+(S.readonly?'':'<button class="btn primary xl" data-act="'+vb.act+'" data-id="'+esc(next.id)+'">'+(vb.act==='start'?ICON.play:ICON.upload)+esc(vb.label)+'<kbd>↵</kbd></button>')+
+      '<div class="focus-a">'+(S.readonly?'':'<button class="btn primary xl" data-act="'+vb.act+'" data-id="'+esc(next.id)+'">'+(vb.act==='start'?ICON.play:vb.act==='partdone'?ICON.check:ICON.upload)+esc(vb.label)+'<kbd>↵</kbd></button>')+(vb&&vb.act==='partdone'&&!S.readonly?'<button class="btn ghost xl" data-act="submit" data-id="'+esc(next.id)+'">'+ICON.upload+esc(L('Send your work'))+'</button>':'')+
         (v?'<button class="btn ghost xl" data-act="openreview" data-id="'+esc(next.id)+'">'+esc(ch?L('See notes on the image'):L('See last version'))+'</button>':'')+
         (!person(taskProj(next).pm).id?'':'<button class="btn ghost xl" data-act="thread" data-id="'+esc(next.id)+'">'+ICON.chat+esc(L('Ask {name}',{name:pmOf(next).name}))+((next.thread||[]).length?' <span class="chip">'+next.thread.length+'</span>':'')+'</button>')+'</div>'+
       '</div>'+
@@ -181,11 +189,11 @@ function wallBlock(){
   var list=approvedWork().slice(0,6); if(!list.length) return '';
   return '<div class="sec"><h3>'+esc(L('Studio wall'))+'</h3><span class="muted">'+esc(L('Recently approved, by the whole team'))+'</span></div><div class="wall">'+list.map(function(t){
     var v=last(t), p=taskProj(t);
-    return '<figure><button class="wimg" data-act="openreview" data-id="'+esc(t.id)+'" aria-label="'+esc(t.title)+'" style="display:block;width:100%">'+coverHtml(t,'')+'</button><figcaption>'+av(person(t.who))+'<div style="min-width:0"><b>'+esc(t.title)+'</b><span class="muted">'+esc(p.client)+' · '+esc(person(t.who).name)+'</span></div></figcaption></figure>';
+    return '<figure><button class="wimg" data-act="openreview" data-id="'+esc(t.id)+'" aria-label="'+esc(t.title)+'" style="display:block;width:100%">'+coverHtml(t,'')+'</button><figcaption>'+av(person(t.who))+'<div style="min-width:0"><b>'+esc(t.title)+'</b><span class="muted">'+esc(p.client)+' · '+esc(whoLabel(t))+'</span></div></figcaption></figure>';
   }).join('')+'</div>';
 }
 function agendaBlock(){
-  var ev=allEvents().filter(function(e){ var n=days(e.date); return n>=0&&n<7; });
+  var ev=allEvents().filter(function(e){ return days(evEnd(e))>=0 && days(e.date)<7; });
   ev.sort(function(a,b){ return (forMe(b)&&b.who!=='all')-(forMe(a)&&a.who!=='all') || 0; });
   ev=ev.slice(0,5).sort(function(a,b){ return (a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')); });
   if(!ev.length) return '';
@@ -195,10 +203,10 @@ function weekBlock(editable){
   var dd=weekDays(S.wk*7), ev=allEvents();
   var head = editable ? '' : '<div class="sec"><h3>'+esc(L('This week at the agency'))+'</h3></div>';
   return head+'<div class="week">'+dd.map(function(x){
-    var di=iso(x), list=ev.filter(function(e){return e.date===di;}), isT=di===iso(TODAY), past=x<TODAY;
+    var di=iso(x), list=ev.filter(function(e){return evOn(e,di);}), isT=di===iso(TODAY), past=x<TODAY;
     return '<div class="day'+(isT?' today':'')+(past&&!isT?' past':'')+(list.length?'':' none')+'"><div class="day-h"><span>'+esc(dow(x))+'</span><b>'+x.getDate()+'</b></div>'+list.map(function(e){
       var k=KINDS[e.kind]||KINDS.meeting, mine=forMe(e)&&e.who!=='all';
-      var inner='<b>'+(e.time?esc(e.time)+' ':'')+esc(e.title)+'</b><span>'+esc(mine?L('You'):whoLine(e))+(e.place?' · '+esc(e.place):'')+'</span>';
+      var inner='<b>'+(e.time?esc(e.time)+' ':'')+esc(e.title)+'</b>'+(e.until&&e.until>e.date?'<span>'+esc(md(fromIso(e.date))+' - '+md(fromIso(e.until)))+'</span>':'')+'<span>'+esc(mine?L('You'):whoLine(e))+(e.place?' · '+esc(e.place):'')+'</span>';
       return editable&&!S.readonly ? '<button class="evp" style="--k:'+k.color+'" data-act="'+(e.auto?'evauto':'editevent')+'" data-id="'+esc(e.auto?e.task:e.id)+'">'+inner+'</button>' : '<div class="evp'+(mine?' mine':'')+'" style="--k:'+k.color+'">'+inner+'</div>';
     }).join('')+(editable&&!S.readonly?'<button class="dadd" data-act="newevent" data-date="'+di+'" aria-label="'+esc(L('Add to planner')+' '+md(x))+'">+</button>':'')+'</div>';
   }).join('')+'</div>';
@@ -227,10 +235,10 @@ function vReview(){
   var t=task(S.task); if(!t){ S.view=home(); return ''; }
   var p=taskProj(t); S.curSample=!!t.sample;
   var vi=S.ver==null?t.versions.length-1:S.ver, v=t.versions[vi];
-  var canComment = !!v && !S.readonly && isPM() && vi===t.versions.length-1 && t.status==='review';
+  var canComment = !!v && canReview(t) && vi===t.versions.length-1 && t.status==='review';
   var prev = S.compare && vi>0 ? t.versions[vi-1] : null;
   var h='<div class="viewer" role="dialog" aria-label="'+esc(t.title)+'"><div class="v-top"><button class="btn sm" data-act="back">'+ICON.back+esc(L('Back'))+' <kbd>Esc</kbd></button>'+
-    '<div class="t"><b>'+esc(t.title)+'</b><span>'+esc(p.client)+' · '+esc(person(t.who).name)+(v?' · '+esc(short(v.date)):'')+'</span></div>'+
+    '<div class="t"><b>'+esc(t.title)+'</b><span>'+esc(p.client)+' · '+esc(whoLabel(t))+(v?' · '+esc(short(v.date)):'')+'</span></div>'+
     '<button class="btn sm" data-act="thread" data-id="'+esc(t.id)+'">'+ICON.chat+esc(L('Questions'))+((t.thread||[]).length?' <span class="chip">'+t.thread.length+'</span>':'')+'</button>'+
     (vi>0?'<button class="btn sm'+(S.compare?' primary':'')+'" data-act="compare">'+esc(S.compare?L('Stop comparing'):L('Compare with v{n}',{n:vi}))+'</button>':'')+
     (t.versions.length>1?'<div class="seg" role="tablist">'+t.versions.map(function(x,i){ return '<button role="tab" data-act="ver" data-i="'+i+'" aria-selected="'+(i===vi)+'">v'+(i+1)+'</button>'; }).join('')+'</div>':'')+
@@ -251,7 +259,7 @@ function vReview(){
   h+='</div><div class="v-foot">';
   if(canComment){
     h+='<div class="row"><button class="btn xl" data-act="changes"'+(v.comments.length?'':' disabled')+'>'+esc(v.comments.length?L('Send back with {n} notes',{n:v.comments.length}):L('Write a note first'))+'</button><button class="btn primary xl" data-act="approve">'+ICON.check+esc(L('Approve'))+'</button></div><div class="hint"><span><kbd>A</kbd> '+esc(L('Approve'))+'</span><span><kbd>S</kbd> '+esc(L('Send back'))+'</span><span><kbd>←</kbd><kbd>→</kbd> '+esc(L('Versions'))+'</span></div>';
-  } else if(!isPM() && t.who===S.me && changesAsked(t) && vi===t.versions.length-1 && !S.readonly){
+  } else if(!isPM() && isMember(t,S.me) && changesAsked(t) && vi===t.versions.length-1 && !S.readonly){
     h+='<button class="btn primary xl" data-act="submit" data-id="'+esc(t.id)+'">'+ICON.upload+esc(L('Send fixed version'))+'</button>';
   } else {
     h+='<div class="v-state'+(v.decision==='approved'?' ok':'')+'">'+esc(v.decision==='approved'?L('Approved'):v.decision==='changes'?L('Sent back with notes'):sentence(t))+'</div>';
@@ -274,7 +282,7 @@ function weekStats(){
 }
 function waitLabel(v){ var n=days(v.date); return n===0?L('sent today'):L('waiting {n} days',{n:-n}); }
 function vNeeds(){
-  var mineP=function(t){ return taskProj(t).pm===S.me; };
+  var mineP=function(t){ return reviewerId(t)===S.me; };
   var fb=S.tasks.filter(function(t){return t.status==='review'&&mineP(t);}).sort(function(a,b){return a.due.localeCompare(b.due);});
   var fbu=S.tasks.filter(function(t){return t.status==='review'&&unassigned(t);});
   var fbo=S.tasks.filter(function(t){return t.status==='review'&&!mineP(t)&&!unassigned(t);});
@@ -284,19 +292,21 @@ function vNeeds(){
   h+=annBlock();
   h+='<div class="stats"><div class="stat ink"><b>'+st.approved+'</b><span>'+esc(L('approved this week'))+'</span></div><div class="stat"><b>'+st.back+'</b><span>'+esc(L('sent back this week'))+'</span></div><div class="stat"><b'+(st.late?' class="red"':'')+'>'+st.late+'</b><span>'+esc(L('running late'))+'</span></div></div>';
   if(fb.length) h+='<div class="sec"><h3>'+esc(L('Waiting for you'))+'</h3><span class="muted">'+fb.length+'</span></div>'+queueCards(fb);
+  var nob=S.tasks.filter(function(t){ return t.status!=='done' && !members(t).length && reviewerId(t)===S.me; });
+  if(nob.length) h+='<div class="sec"><h3>'+esc(L('Nobody on these yet'))+'</h3><span class="muted">'+esc(L('Give each one to someone.'))+'</span></div><div class="rows">'+nob.map(function(t){ var p=taskProj(t); return '<div class="rw"><span class="pdot" style="background:'+esc(p.color)+'"></span><button class="rw-m" data-act="info" data-id="'+esc(t.id)+'"><b>'+esc(t.title)+'</b><span class="muted">'+esc(p.client+(p.name?' · '+p.name:''))+' · '+esc(dueLabel(t.due).t)+'</span></button></div>'; }).join('')+'</div>';
   if(fbu.length) h+='<div class="sec"><h3>'+esc(L('Needs a PM'))+'</h3><span class="muted">'+esc(L('No PM is set for these. Any PM can review them.'))+'</span></div>'+queueCards(fbu);
   if(fbo.length) h+='<details class="done"><summary>'+esc(L('Waiting for other PMs {n}',{n:fbo.length}))+'</summary>'+queueCards(fbo)+'</details>';
-  if(late.length) h+='<div class="sec"><h3>'+esc(L('Running late'))+'</h3></div><div class="rows">'+late.map(function(t){ var p=taskProj(t); return '<div class="rw"><span class="pdot" style="background:'+esc(p.color)+'"></span><button class="rw-m" data-act="info" data-id="'+esc(t.id)+'"><b>'+esc(t.title)+'</b><span class="muted">'+esc(p.client)+' · '+esc(person(t.who).name)+' · <span class="red">'+esc(dueLabel(t.due).t)+'</span></span></button>'+av(person(t.who))+'</div>'; }).join('')+'</div>';
+  if(late.length) h+='<div class="sec"><h3>'+esc(L('Running late'))+'</h3></div><div class="rows">'+late.map(function(t){ var p=taskProj(t); return '<div class="rw"><span class="pdot" style="background:'+esc(p.color)+'"></span><button class="rw-m" data-act="info" data-id="'+esc(t.id)+'"><b>'+esc(t.title)+'</b><span class="muted">'+esc(p.client)+' · '+esc(whoLabel(t))+' · <span class="red">'+esc(dueLabel(t.due).t)+'</span></span></button>'+av(person(t.who))+'</div>'; }).join('')+'</div>';
   var myp=S.projects.filter(function(p){return p.pm===S.me&&!p.archived;}), op=S.projects.filter(function(p){return p.pm!==S.me&&!p.archived;});
   if(myp.length) h+='<div class="sec"><h3>'+esc(L('Your projects'))+'</h3><span class="muted">'+myp.length+'</span></div>'+projRows(myp);
   if(op.length) h+='<details class="done"><summary>'+esc(L('Other projects {n}',{n:op.length}))+'</summary>'+projRows(op)+'</details>';
   return h;
 }
-function queueCards(list){ return '<div class="queue">'+list.map(function(t){ var p=taskProj(t), v=last(t); return '<button class="qcard" data-act="openreview" data-id="'+esc(t.id)+'"><div class="qimg">'+coverHtml(t)+'<span class="tag">v'+t.versions.length+'</span></div><div class="qb"><span class="tp"><span class="pdot" style="background:'+esc(p.color)+'"></span>'+esc(p.client)+'</span><b class="t">'+esc(t.title)+'</b><span class="qmeta">'+av(person(t.who))+esc(person(t.who).name)+' · '+esc(waitLabel(v))+'</span></div></button>'; }).join('')+'</div>'; }
+function queueCards(list){ return '<div class="queue">'+list.map(function(t){ var p=taskProj(t), v=last(t); return '<button class="qcard" data-act="openreview" data-id="'+esc(t.id)+'"><div class="qimg">'+coverHtml(t)+'<span class="tag">v'+t.versions.length+'</span></div><div class="qb"><span class="tp"><span class="pdot" style="background:'+esc(p.color)+'"></span>'+esc(p.client)+'</span><b class="t">'+esc(t.title)+'</b><span class="qmeta">'+av(person(t.who))+esc(whoLabel(t))+' · '+esc(waitLabel(v))+'</span></div></button>'; }).join('')+'</div>'; }
 function projRows(list, inClient){
   return '<div class="rows">'+list.map(function(p){
     var ts=S.tasks.filter(function(t){return t.project===p.id;}), st=projStatus(p.id), dn=ts.filter(function(t){return t.status==='done';}).length;
-    var team=[]; ts.forEach(function(t){ if(t.status!=='done' && team.indexOf(t.who)<0) team.push(t.who); });
+    var team=[]; ts.forEach(function(t){ if(t.status!=='done') members(t).forEach(function(w){ if(team.indexOf(w)<0) team.push(w); }); });
     return '<button class="rw rw-btn" data-act="openproj" data-id="'+esc(p.id)+'"><span class="pdot" style="background:'+esc(p.color)+'"></span><span class="rw-m"><b>'+esc(inClient?(p.name||p.client):p.client)+'</b><span class="muted">'+(inClient?'':esc(p.name)+' · ')+esc(L('{a}/{b} done',{a:dn,b:ts.length}))+' · PM '+esc(person(p.pm).name)+(p.deadline&&!p.delivered?' · '+esc(dueLabel(p.deadline).t):'')+(p.recur?' · '+esc(L(p.recur.every==='month'?'Every month':'Every week')):'')+'</span></span><span class="avs hide-s">'+team.map(function(id){return av(person(id));}).join('')+'</span>'+(p.delivered?'<span class="chip ok">'+ICON.check+esc(L('Delivered'))+'</span>':chip(st))+'</button>';
   }).join('')+'</div>';
 }
@@ -322,13 +332,13 @@ function clientStatus(cid){
 function clientRows(list){
   return '<div class="rows">'+list.map(function(c){
     var ps=clientProjects(c.id).filter(function(p){ return !p.archived; }), ts=clientTasks(c.id), open=ts.filter(function(t){ return t.status!=='done'; }).length, lo=looseTasks(c.id).length, st=clientStatus(c.id);
-    var team=[]; ts.forEach(function(t){ if(t.status!=='done' && team.indexOf(t.who)<0) team.push(t.who); });
-    return '<button class="rw rw-btn" data-act="openclient" data-id="'+esc(c.id)+'"><span class="pdot" style="background:'+esc(c.color||NOCLIENT.color)+'"></span><span class="rw-m"><b>'+esc(c.name)+'</b><span class="muted">'+esc(L('{n} projects',{n:ps.length}))+' · '+esc(L('{n} open tasks',{n:open}))+(lo?' · '+esc(L('{n} without a project',{n:lo})):'')+(c.pm&&person(c.pm).id?' · PM '+esc(person(c.pm).name):' · <span class="red">'+esc(L('No PM'))+'</span>')+'</span></span><span class="avs hide-s">'+team.map(function(id){return av(person(id));}).join('')+'</span>'+chip(st)+'</button>';
+    var team=[]; ts.forEach(function(t){ if(t.status!=='done') members(t).forEach(function(w){ if(team.indexOf(w)<0) team.push(w); }); });
+    return '<button class="rw rw-btn" data-act="openclient" data-id="'+esc(c.id)+'">'+clientMark(c)+'<span class="rw-m"><b>'+esc(c.name)+'</b><span class="muted">'+esc(L('{n} projects',{n:ps.length}))+' · '+esc(L('{n} open tasks',{n:open}))+(lo?' · '+esc(L('{n} without a project',{n:lo})):'')+(c.pm&&person(c.pm).id?' · PM '+esc(person(c.pm).name):' · <span class="red">'+esc(L('No PM'))+'</span>')+'</span></span><span class="avs hide-s">'+team.map(function(id){return av(person(id));}).join('')+'</span>'+chip(st)+'</button>';
   }).join('')+'</div>';
 }
 function vClients(){
   var live=S.clients.filter(function(c){ return !c.archived; }).sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); }), arch=S.clients.filter(function(c){ return c.archived; });
-  var h='<header class="ph-head"><div><div class="eyebrow">'+esc(L('{n} clients',{n:live.length}))+'</div><h1 class="display">'+esc(L('Clients'))+'</h1><p class="lede">'+esc(L('Every project and task belongs to a client. Open one to see all its work.'))+'</p></div>'+(canCreate()?'<div class="ph-tools"><button class="btn" data-act="newclient">'+ICON.plus+esc(L('New client'))+'</button><button class="btn ghost" data-act="go" data-v="projects">'+ICON.folder+esc(L('All projects'))+'</button></div>':'<div class="ph-tools"><button class="btn ghost" data-act="go" data-v="projects">'+ICON.folder+esc(L('All projects'))+'</button></div>')+'</header>';
+  var h='<header class="ph-head"><div><div class="eyebrow">'+esc(L('{n} clients',{n:live.length}))+'</div><h1 class="display">'+esc(L('Clients'))+'</h1><p class="lede">'+esc(L('Every project and task belongs to a client. Open one to see all its work.'))+'</p></div>'+(canCreateClient()?'<div class="ph-tools"><button class="btn" data-act="newclient">'+ICON.plus+esc(L('New client'))+'</button><button class="btn ghost" data-act="go" data-v="projects">'+ICON.folder+esc(L('All projects'))+'</button>'+(canManage()?'<button class="btn ghost" data-act="go" data-v="trash">'+ICON.x+esc(L('Trash'))+(S.trash.length?' <span class="chip">'+S.trash.length+'</span>':'')+'</button>':'')+'</div>':'<div class="ph-tools"><button class="btn ghost" data-act="go" data-v="projects">'+ICON.folder+esc(L('All projects'))+'</button>'+(canManage()?'<button class="btn ghost" data-act="go" data-v="trash">'+ICON.x+esc(L('Trash'))+(S.trash.length?' <span class="chip">'+S.trash.length+'</span>':'')+'</button>':'')+'</div>')+'</header>';
   var act=live.filter(function(c){ return clientStatus(c.id)!=='done'; }), quiet=live.filter(function(c){ return clientStatus(c.id)==='done'; });
   if(act.length) h+='<div class="sec"><h3>'+esc(L('Active'))+'</h3><span class="muted">'+act.length+'</span></div>'+clientRows(act);
   if(quiet.length) h+='<div class="sec"><h3>'+esc(L('Completed'))+'</h3><span class="muted">'+quiet.length+'</span></div>'+clientRows(quiet);
@@ -340,7 +350,7 @@ function taskRowsByStatus(ts){
   var h='';
   ['review','doing','todo','done'].forEach(function(s){
     var list=ts.filter(function(t){return t.status===s;});
-    if(list.length) h+='<div class="sec"><h3>'+esc(L(STATUS[s]))+'</h3><span class="muted">'+list.length+'</span></div><div class="rows">'+list.map(function(t){ return '<div class="rw">'+av(person(t.who))+'<button class="rw-m" data-act="'+(t.versions.length?'openreview':'info')+'" data-id="'+esc(t.id)+'"><b>'+esc(t.title)+'</b><span class="muted">'+esc(person(t.who).name)+(t.status==='done'?'':' · '+esc(dueLabel(t.due).t))+(changesAsked(t)?' · <span class="red">'+esc(L('changes asked'))+'</span>':'')+'</span></button><button class="icon-btn sm" data-act="info" data-id="'+esc(t.id)+'" aria-label="'+esc(L('Edit task'))+'">'+ICON.dots+'</button></div>'; }).join('')+'</div>';
+    if(list.length) h+='<div class="sec"><h3>'+esc(L(STATUS[s]))+'</h3><span class="muted">'+list.length+'</span></div><div class="rows">'+list.map(function(t){ return '<div class="rw">'+av(person(t.who))+'<button class="rw-m" data-act="'+(t.versions.length?'openreview':'info')+'" data-id="'+esc(t.id)+'"><b>'+esc(t.title)+'</b><span class="muted">'+esc(whoLabel(t))+(t.status==='done'?'':' · '+esc(dueLabel(t.due).t))+(changesAsked(t)?' · <span class="red">'+esc(L('changes asked'))+'</span>':'')+'</span></button><button class="icon-btn sm" data-act="info" data-id="'+esc(t.id)+'" aria-label="'+esc(L('Edit task'))+'">'+ICON.dots+'</button></div>'; }).join('')+'</div>';
   });
   return h;
 }
@@ -348,16 +358,18 @@ function vClient(){
   var c=client(S.client); if(!c.id){ S.view='clients'; return vClients(); }
   var ps=clientProjects(c.id), live=ps.filter(function(p){ return !p.archived; }), arch=ps.filter(function(p){ return p.archived; });
   var ts=clientTasks(c.id), lo=looseTasks(c.id), dn=ts.filter(function(t){ return t.status==='done'; }).length, drive=safeUrl(c.drive), ed=isPM()&&!S.readonly;
-  var h='<button class="btn ghost sm back" data-act="back">'+ICON.back+esc(L('Back'))+'</button><header class="ph-head"><div><div class="tp"><span class="pdot" style="background:'+esc(c.color||NOCLIENT.color)+'"></span>'+esc(L('Client'))+' '+chip(clientStatus(c.id))+(person(c.pm).id?'<span class="muted">PM '+esc(person(c.pm).name)+'</span>':'<span class="chip red">'+esc(L('No PM'))+'</span>')+'</div><h1 class="display">'+esc(c.name)+'</h1>'+wavy(ts.length?dn/ts.length:0, L('{a}/{b} done',{a:dn,b:ts.length}))+'</div><div class="ph-tools">'+
+  var h='<button class="btn ghost sm back" data-act="back">'+ICON.back+esc(L('Back'))+'</button><header class="ph-head"><div><div class="tp">'+clientMark(c)+esc(L('Client'))+' '+chip(clientStatus(c.id))+(person(c.pm).id?'<span class="muted">PM '+esc(person(c.pm).name)+'</span>':'<span class="chip red">'+esc(L('No PM'))+'</span>')+'</div><div class="ch-name">'+(c.logo||c.logoUrl?clientMark(c,true):'')+'<h1 class="display">'+esc(c.name)+'</h1></div>'+wavy(ts.length?dn/ts.length:0, L('{a}/{b} done',{a:dn,b:ts.length}))+'</div><div class="ph-tools">'+
     (drive?'<a class="btn ghost" href="'+esc(drive)+'" target="_blank" rel="noopener">'+ICON.folder+esc(L('Open Drive folder'))+'</a>':'')+
-    (ed?'<button class="btn ghost" data-act="editclient" data-id="'+esc(c.id)+'">'+esc(L('Edit'))+'</button>':'')+(canCreate()?'<button class="btn ghost" data-act="newproj" data-client="'+esc(c.id)+'">'+ICON.folder+esc(L('New project'))+'</button>':'')+
+    (ed?'<button class="btn ghost" data-act="editclient" data-id="'+esc(c.id)+'">'+esc(L('Edit'))+'</button><label class="btn ghost">'+ICON.image+'<span>'+esc(L(c.logo||c.logoUrl?'Change logo':'Add logo'))+'</span><input type="file" accept="image/*" class="sr" data-logo="'+esc(c.id)+'"></label>':'')+(canCreate()?'<button class="btn ghost" data-act="newproj" data-client="'+esc(c.id)+'">'+ICON.folder+esc(L('New project'))+'</button>':'')+
     (S.readonly?'':'<button class="btn primary" data-act="newtask" data-client="'+esc(c.id)+'">'+ICON.plus+esc(L('Add task'))+'</button>')+'</div></header>';
   h+='<div class="fin-stats">'+statTile(L('Projects'), String(live.length), '')+statTile(L('Open tasks'), String(ts.filter(function(t){ return t.status!=='done'; }).length), '')+statTile(L('Waiting for review'), String(ts.filter(function(t){ return t.status==='review'; }).length), '')+statTile(L('Without a project'), String(lo.length), '')+'</div>';
   if(c.contact||c.notes) h+='<div class="pinfo">'+(c.notes?'<div class="pbrief"><div class="eyebrow">'+esc(L('Notes'))+'</div><p>'+esc(c.notes)+'</p></div>':'')+'<div class="pmeta">'+(c.contact?'<div><div class="eyebrow">'+esc(L('Client contact'))+'</div><b>'+esc(c.contact)+'</b></div>':'')+'</div></div>';
   h+=clientMoney(c);
+  if((c.files||[]).length || canCreate()) h+='<div class="sec"><h3>'+esc(L('Client files'))+'</h3><span class="muted">'+(c.files||[]).length+'</span></div>'+filesBlock('clients', c, canCreate(), canManage());
   h+='<div class="sec"><h3>'+esc(L('Projects'))+'</h3><span class="muted">'+live.length+'</span></div>'+(live.length?projRows(live,true):'<p class="muted s13">'+esc(L('No projects yet.'))+'</p>');
   if(arch.length) h+='<details class="done"><summary>'+esc(L('Archive {n}',{n:arch.length}))+'</summary>'+projRows(arch,true)+'</details>';
   h+='<div class="sec"><h3>'+esc(L('Tasks without a project'))+'</h3><span class="muted">'+lo.length+'</span></div>';
+  h+=logBlock(logFor('client',c.id));
   h+=lo.length?taskRowsByStatus(lo).replace(/<div class="sec"><h3>/g,'<div class="sec sub"><h3>'):'<p class="muted s13">'+esc(L('Small one-off tasks for this client go here. Add one with Add task and leave the project empty.'))+'</p>';
   return h;
 }
@@ -371,6 +383,27 @@ function clientMoney(c){
   h+='<div class="rows" style="margin-top:12px">'+ds.slice().sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); }).slice(0,8).map(function(d){ var left=dealFinal(d)-dealPaid(d); return '<button class="rw rw-btn" data-act="fdeal" data-id="'+esc(d.id)+'"><span class="rw-m"><b>'+esc(d.title||d.work||c.name)+'</b><span class="muted">'+esc(md(fromIso(String(d.date).slice(0,10))))+' · '+esc(money(dealFinal(d)))+'</span></span>'+(left>0.5?'<span class="chip warn">'+esc(L('Owed'))+' '+esc(money(left))+'</span>':'<span class="chip ok">'+ICON.check+esc(L('Paid'))+'</span>')+'</button>'; }).join('')+'</div>';
   return h;
 }
+// ================= Change log =================
+var LOG_TXT={'client.add':'added the client','client.rename':'renamed the client to {name}','client.archive':'archived the client','client.restore':'restored the client','client.delete':'moved the client {name} to the trash',
+  'project.add':'created the project {name}','project.archive':'archived the project {name}','project.restore':'restored the project {name}','project.deliver':'delivered {name}','project.delete':'moved the project {name} to the trash',
+  'task.add':'added the task {title}','task.addMany':'added {n} tasks','task.assign':'put {names} on {title}','task.delete':'moved the task {title} to the trash','task.approved':'approved {title}','task.changes':'sent {title} back with notes','trash.restore':'restored {name} from the trash','file.add':'added the file {name}','client.logo':'changed the logo'};
+function logLine(e){ return person(e.by).name+(e.as&&e.as!==e.by?' ('+person(e.as).name+')':'')+' '+L(LOG_TXT[e.act]||e.act,{name:e.name||'',title:e.title||'',names:e.names||'',n:e.n||''}); }
+function logBlock(list){
+  if(!list.length) return '';
+  var ts=function(at){ var x=new Date(at); return md(x)+' '+('0'+x.getHours()).slice(-2)+':'+('0'+x.getMinutes()).slice(-2); };
+  return '<details class="done logb"><summary>'+esc(L('Change history {n}',{n:list.length}))+'</summary><div class="rows">'+list.slice(0,40).map(function(e){ return '<div class="rw">'+av(person(e.by))+'<span class="rw-m"><b>'+esc(logLine(e))+'</b><span class="muted">'+esc(ts(e.at))+'</span></span></div>'; }).join('')+'</div></details>';
+}
+// ================= Trash: PMs and the super admin restore what was deleted, for 30 days =================
+function vTrash(){
+  if(!canManage()){ S.view='clients'; return vClients(); }
+  var list=S.trash.slice().sort(function(a,b){ return String(b.at).localeCompare(String(a.at)); });
+  var h='<button class="btn ghost sm back" data-act="back">'+ICON.back+esc(L('Back'))+'</button><header><h1 class="display">'+esc(L('Trash'))+'</h1><p class="lede">'+esc(L('Deleted clients, projects and tasks stay here for 30 days. Restore puts them back where they were.'))+'</p></header>';
+  if(!list.length) return h+'<div class="empty" style="margin-top:28px">'+esc(L('The trash is empty.'))+'</div>';
+  var kind={clients:'Client',projects:'Project',tasks:'Task'};
+  h+='<div class="rows" style="margin-top:20px">'+list.map(function(e){ var o=e.obj||{}, nm=o.title||o.name||o.client||'?', left=Math.max(0,30-Math.floor((Date.now()-Date.parse(e.at))/864e5));
+    return '<div class="rw"><span class="chip">'+esc(L(kind[e.col]||e.col))+'</span><span class="rw-m"><b>'+esc(nm)+'</b><span class="muted">'+esc(person(e.by).name)+' · '+esc(md(new Date(e.at)))+' · '+esc(L('{n} days left',{n:left}))+'</span></span>'+(S.readonly?'':'<button class="btn sm" data-act="restore" data-id="'+esc(e.id)+'">'+esc(L('Restore'))+'</button>')+'</div>'; }).join('')+'</div>';
+  return h;
+}
 function vProject(){
   var p=project(S.project); if(!p.id){ S.view=home(); return vNeeds(); }
   var ts=S.tasks.filter(function(t){return t.project===p.id;}), drive=safeUrl(p.drive), dn=ts.filter(function(t){return t.status==='done';}).length;
@@ -382,11 +415,13 @@ function vProject(){
   if(p.delivered) h+='<div class="deliv card"><span class="ann-ic" style="background:var(--ok)">'+ICON.check+'</span><div style="flex:1"><b>'+esc(L('Delivered to the client on {d}',{d:short(p.delivered.at)}))+'</b><div class="muted s13">'+esc(person(p.delivered.by).name)+'</div></div>'+(safeUrl(p.delivered.link)?'<a class="btn" href="'+esc(safeUrl(p.delivered.link))+'" target="_blank" rel="noopener">'+ICON.folder+esc(L('Final files'))+'</a>':'')+(isPM()&&!S.readonly?'<button class="btn ghost sm" data-act="undeliver" data-id="'+esc(p.id)+'">'+esc(L('Undo'))+'</button>':'')+'</div>';
   else if(allDone && isPM() && !S.readonly) h+='<div class="deliv card"><span class="ann-ic">'+ICON.spark+'</span><div style="flex:1"><b>'+esc(L('Everything is approved.'))+'</b><div class="muted s13">'+esc(L('Send it to the client, then mark it delivered here.'))+'</div></div><button class="btn primary" data-act="deliver" data-id="'+esc(p.id)+'">'+esc(L('Deliver to client'))+'</button></div>';
   if(p.brief||p.contact||p.deadline) h+='<div class="pinfo">'+(p.brief?'<div class="pbrief"><div class="eyebrow">'+esc(L('Brief'))+'</div><p>'+esc(p.brief)+'</p></div>':'')+'<div class="pmeta">'+(p.deadline?'<div><div class="eyebrow">'+esc(L('Final deadline'))+'</div><b>'+esc(md(fromIso(p.deadline)))+'</b> <span class="chip '+dueLabel(p.deadline).tone+'">'+esc(dueLabel(p.deadline).t)+'</span></div>':'')+(p.contact?'<div><div class="eyebrow">'+esc(L('Client contact'))+'</div><b>'+esc(p.contact)+'</b></div>':'')+(p.recur?'<div><div class="eyebrow">'+esc(L('Repeat'))+'</div><b>'+esc(L(p.recur.every==='month'?'Every month':'Every week'))+'</b></div>':'')+'</div></div>';
+  if((p.files||[]).length || canCreate()) h+='<div class="sec"><h3>'+esc(L('Brief files'))+'</h3><span class="muted">'+(p.files||[]).length+'</span></div>'+filesBlock('projects', p, canCreate(), canEditProj(p));
   ['review','doing','todo','done'].forEach(function(s){
     var list=ts.filter(function(t){return t.status===s;});
-    if(list.length) h+='<div class="sec"><h3>'+esc(L(STATUS[s]))+'</h3><span class="muted">'+list.length+'</span></div><div class="rows">'+list.map(function(t){ return '<div class="rw">'+av(person(t.who))+'<button class="rw-m" data-act="'+(t.versions.length?'openreview':'info')+'" data-id="'+esc(t.id)+'"><b>'+esc(t.title)+'</b><span class="muted">'+esc(person(t.who).name)+(t.status==='done'?'':' · '+esc(dueLabel(t.due).t))+(changesAsked(t)?' · <span class="red">'+esc(L('changes asked'))+'</span>':'')+'</span></button><button class="icon-btn sm" data-act="info" data-id="'+esc(t.id)+'" aria-label="'+esc(L('Edit task'))+'">'+ICON.dots+'</button></div>'; }).join('')+'</div>';
+    if(list.length) h+='<div class="sec"><h3>'+esc(L(STATUS[s]))+'</h3><span class="muted">'+list.length+'</span></div><div class="rows">'+list.map(function(t){ return '<div class="rw">'+av(person(t.who))+'<button class="rw-m" data-act="'+(t.versions.length?'openreview':'info')+'" data-id="'+esc(t.id)+'"><b>'+esc(t.title)+'</b><span class="muted">'+esc(whoLabel(t))+(t.status==='done'?'':' · '+esc(dueLabel(t.due).t))+(changesAsked(t)?' · <span class="red">'+esc(L('changes asked'))+'</span>':'')+'</span></button><button class="icon-btn sm" data-act="info" data-id="'+esc(t.id)+'" aria-label="'+esc(L('Edit task'))+'">'+ICON.dots+'</button></div>'; }).join('')+'</div>';
   });
   if(!ts.length) h+='<div class="empty" style="margin-top:28px">'+esc(L('No tasks yet. Add the first one.'))+'</div>';
+  h+=logBlock(logFor('project',p.id));
   return h;
 }
 
@@ -404,10 +439,10 @@ function vDash(){
   h+=annBlock();
   h+='<div class="fin-stats">'+statTile(L('Active projects'), String(act.length), '')+statTile(L('Waiting for review'), String(rev), '')+statTile(L('Running late'), String(late), '', late?'neg':'')+statTile(L('Approved this week'), String(st.approved), '', 'ink')+'</div>';
   var people=S.people.filter(function(p){ return p.role==='designer'||p.role==='video'||p.role==='pm'; });
-  var maxA=Math.max(1,Math.max.apply(null,people.map(function(p){ return p.role==='pm'?S.tasks.filter(function(t){return t.status==='review'&&taskProj(t).pm===p.id;}).length:active(p.id); })));
+  var maxA=Math.max(1,Math.max.apply(null,people.map(function(p){ return p.role==='pm'?S.tasks.filter(function(t){return t.status==='review'&&reviewerId(t)===p.id;}).length:active(p.id); })));
   h+='<div class="sec"><h3>'+esc(L('Team'))+'</h3><span class="muted">'+esc(L('What everyone is on'))+'</span></div><div class="rows">'+people.map(function(p){
-    var n=p.role==='pm'?S.tasks.filter(function(t){return t.status==='review'&&taskProj(t).pm===p.id;}).length:active(p.id);
-    var cur=S.tasks.filter(function(t){ return t.who===p.id&&(t.status==='doing'||t.status==='todo'); }).sort(function(a,b){return rank(a)-rank(b);})[0];
+    var n=p.role==='pm'?S.tasks.filter(function(t){return t.status==='review'&&reviewerId(t)===p.id;}).length:active(p.id);
+    var cur=S.tasks.filter(function(t){ return isMember(t,p.id)&&!partDone(t,p.id)&&(t.status==='doing'||t.status==='todo'); }).sort(function(a,b){return rank(a)-rank(b);})[0];
     return '<div class="rw">'+av(p)+'<span class="rw-m"><b>'+esc(p.name)+'</b><span class="muted">'+esc(p.role==='pm'?L('{n} to review',{n:n}):cur?cur.title+' · '+taskProj(cur).client:L('Nothing to do right now. New tasks show up here.'))+'</span></span><div class="load-bar hide-s"><i style="width:'+Math.round(n/maxA*100)+'%"></i></div><span class="chip">'+esc(p.role==='pm'?n:L('{n} active',{n:n}))+'</span></div>';
   }).join('')+'</div>';
   if(act.length) h+='<div class="sec"><h3>'+esc(L('Projects'))+'</h3><span class="muted">'+act.length+'</span></div>'+projRows(act);
@@ -446,7 +481,7 @@ function monthBlock(mref){
   var body='';
   for(var i=0;i<cells;i++){
     var x=new Date(start); x.setDate(start.getDate()+i);
-    var di=iso(x), list=ev.filter(function(e){ return e.date===di; }), isT=di===iso(TODAY), out=x.getMonth()!==mref.getMonth(), past=x<TODAY&&!isT;
+    var di=iso(x), list=ev.filter(function(e){ return evOn(e,di); }), isT=di===iso(TODAY), out=x.getMonth()!==mref.getMonth(), past=x<TODAY&&!isT;
     body+='<div class="mon-d'+(isT?' today':'')+(out?' out':'')+(past?' past':'')+'"><div class="mon-n">'+(edit?'<button class="mon-add" data-act="newevent" data-date="'+di+'" aria-label="'+esc(L('Add to planner')+' '+md(x))+'">'+x.getDate()+'</button>':'<span>'+x.getDate()+'</span>')+'</div>'+
       list.slice(0,3).map(function(e){ var k=KINDS[e.kind]||KINDS.meeting, t=(e.time?e.time+' ':'')+e.title;
         return edit?'<button class="mon-e" style="--k:'+k.color+'" data-act="'+(e.auto?'evauto':'editevent')+'" data-id="'+esc(e.auto?e.task:e.id)+'" title="'+esc(t+' · '+whoLine(e))+'">'+esc(t)+'</button>':'<span class="mon-e" style="--k:'+k.color+'" title="'+esc(t)+'">'+esc(t)+'</span>'; }).join('')+
@@ -476,7 +511,7 @@ function palItems(){
   function m(s){ return !q || String(s).toLowerCase().indexOf(q)>=0; }
   var acts=[
     {g:'Actions', icon:ICON.plus, label:L('New task'), kbd:'N', run:'newtask'},
-    canCreate()?{g:'Actions', icon:ICON.users, label:L('New client'), run:'newclient'}:null,
+    canCreateClient()?{g:'Actions', icon:ICON.users, label:L('New client'), run:'newclient'}:null,
     canCreate()?{g:'Actions', icon:ICON.folder, label:L('New project'), run:'newproj'}:null,
     isPM()?{g:'Actions', icon:ICON.cal, label:L('Add to planner'), run:'newevent'}:null,
     {g:'Actions', icon:S.dark?ICON.sun:ICON.moon, label:L(S.dark?'Light mode':'Dark mode'), run:'theme'},
@@ -486,7 +521,7 @@ function palItems(){
   if(isPM()) [['needs','Review'],['clients','Clients'],['projects','Projects'],['agency','Agency']].forEach(function(x){ acts.push({g:'Go to', icon:ICON.arrow, label:L(x[1]), run:'go', arg:x[0]}); });
   if(hasFinance()) acts.push({g:'Go to', icon:ICON.lock, label:L('Finance'), run:'go', arg:'finance'});
   acts.forEach(function(a){ if(m(a.label)) out.push(a); });
-  var tasks=S.tasks.filter(function(t){ return (isPM()||t.who===S.me) && (m(t.title)||m(taskProj(t).client)); }).slice(0,8);
+  var tasks=S.tasks.filter(function(t){ return (isPM()||isMember(t,S.me)) && (m(t.title)||m(taskProj(t).client)); }).slice(0,8);
   tasks.forEach(function(t){ out.push({g:'Tasks', icon:'<span class="pdot" style="background:'+esc(taskProj(t).color)+'"></span>', label:t.title, sub:taskProj(t).client+' · '+L(STATUS[t.status]), run:t.versions.length?'openreview':'info', arg:t.id}); });
   S.clients.filter(function(c){ return m(c.name); }).slice(0,5).forEach(function(c){ out.push({g:'Clients', icon:'<span class="pdot" style="background:'+esc(c.color||NOCLIENT.color)+'"></span>', label:c.name, sub:L('{n} projects',{n:clientProjects(c.id).length}), run:'openclient', arg:c.id}); });
   S.projects.filter(function(p){ return m(p.client)||m(p.name); }).slice(0,5).forEach(function(p){ out.push({g:'Projects', icon:'<span class="pdot" style="background:'+esc(p.color)+'"></span>', label:p.client, sub:p.name, run:'openproj', arg:p.id}); });

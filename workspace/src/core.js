@@ -26,14 +26,14 @@ function nextFriday(){ var n=(5-TODAY.getDay()+7)%7; return n===0?7:n; }
 var ROLES = { pm:'Project manager', designer:'Graphic designer', video:'Videographer', exec:'Management' };
 var STATUS = { todo:'Not started', doing:'In progress', review:'Needs feedback', done:'Completed' };
 // Event colours carry meaning: blue talks (calm, trust), orange makes (energy), red is a hard line (urgency), sage rests (calm)
-var KINDS = { meeting:{label:'Meeting',color:'#2F5DA8'}, shoot:{label:'Shoot',color:'#C2410C'}, deadline:{label:'Deadline',color:'#DA1F34'}, off:{label:'Day off',color:'#5E8C76'} };
+var KINDS = { meeting:{label:'Meeting',color:'#2F5DA8'}, shoot:{label:'Shoot',color:'#C2410C'}, deadline:{label:'Deadline',color:'#DA1F34'}, off:{label:'Day off',color:'#5E8C76'}, party:{label:'Party',color:'#9D4E8A'}, trip:{label:'Trip',color:'#0F766E'}, training:{label:'Training',color:'#4F46E5'}, holiday:{label:'Holiday',color:'#6B4F3A'} };
 // Project identity colours avoid red and the status greens and ambers, so a project dot is never mistaken for an alert or a state
 var COLORS = ['#3B5BA9','#7A4FB0','#2B6E5B','#9D4E8A','#4F46E5','#0F766E','#6B4F3A','#5B6575'];
 var S = {
   mode:'loading', me:null, uid:null, view:null, project:null, task:null, ver:null, modal:null, pending:null, marking:false, compare:false,
   dark:(function(){ try{ return localStorage.getItem('bo.dark')==='1'; }catch(e){ return false; } })(),
   menu:false, fab:false, palette:null, wk:0, aud:'all', allAnn:false, trail:[], readonly:false, slow:false,
-  people:[], clients:[], projects:[], tasks:[], ann:[], events:[]
+  people:[], clients:[], projects:[], tasks:[], ann:[], events:[], trash:[], log:[]
 };
 
 // ================= Store: live shared data, or demo in memory =================
@@ -67,7 +67,7 @@ function saveFailed(e){
   toast(L('Could not save. Check your connection.'));
 }
 
-var COLS=['people','clients','projects','tasks','ann','events'];
+var COLS=['people','clients','projects','tasks','ann','events','trash','log'];
 function startLive(){
   S.mode='live'; var got={}, timer=setTimeout(function(){ S.slow=true; render(); },10000);
   COLS.forEach(function(col){
@@ -214,13 +214,34 @@ function clientTasks(cid){ return S.tasks.filter(function(t){ return taskClientI
 function looseTasks(cid){ return S.tasks.filter(function(t){ return !(t.project&&project(t.project).id) && t.clientId===cid; }); }
 function pmIds(){ return S.people.filter(function(p){ return p.role==='pm'; }).map(function(p){ return p.id; }); }
 // A review with nobody to look at it: no PM on its project or client, or that PM has left the team
-function unassigned(t){ return !person(taskProj(t).pm).id; }
+function unassigned(t){ return !person(reviewerId(t)).id; }
 function normName(n){ return String(n||'').trim().toLowerCase().replace(/[.,'"«»]/g,'').replace(/\s+/g,' '); }
 // "Nomad Coffee" and "Nomad Coffee LLC": close enough to ask before adding a second one
 function similarClient(name, exceptId){ var n=normName(name); if(n.length<3) return null; return S.clients.filter(function(c){ if(c.id===exceptId) return false; var m=normName(c.name); return m!==n && m.length>=3 && (m.indexOf(n)===0 || n.indexOf(m)===0); })[0]||null; }
-function canEditProj(p){ return !S.readonly && !!p && !!p.id && isPM(); }
-// Anyone but management can add clients, projects and tasks
+function canEditProj(p){ return !S.readonly && !!p && !!p.id && canManage(); }
+// PMs and the super admin manage the studio: add clients, delete or archive clients and projects
+function canManage(){ return !S.readonly && (isPM() || isAdmin()); }
+function canCreateClient(){ return canManage(); }
+// Anyone but management can add projects and tasks
 function canCreate(){ return !S.readonly && !isExec(); }
+// A task can be deleted by a PM, the super admin, or whoever created it
+function canDeleteTask(t){ return !S.readonly && !!t && (canManage() || t.by===S.me); }
+
+// ================= Trash: deleted clients, projects and tasks wait 30 days =================
+function trashIt(col, obj, extra){ var e=stampAs(Object.assign({id:'x'+obj.id, col:col, obj:clone(obj), at:new Date().toISOString(), by:S.me}, extra||{})); add('trash', e); destroy(col, obj.id); return e; }
+function restoreTrash(e){
+  if(!e || (S[e.col]||[]).some(function(x){ return x.id===e.obj.id; })){ if(e) destroy('trash', e.id); return; }
+  add(e.col, clone(e.obj));
+  // a restored project takes back the tasks that were moved out of it when it was deleted
+  (e.tasks||[]).forEach(function(tid){ var t=task(tid); if(t && !t.project && t.clientId===e.obj.clientId){ t.project=e.obj.id; saveFields('tasks',t,['project']); } });
+  destroy('trash', e.id);
+}
+function purgeTrash(){ if(!canManage()) return; var cut=Date.now()-30*864e5; S.trash.filter(function(e){ return Date.parse(e.at)<cut; }).forEach(function(e){ destroy('trash', e.id); }); }
+
+// ================= Change log on clients and projects =================
+// Stored as a code plus names, shown in the viewer's language
+function logIt(act, o){ var e=stampAs(Object.assign({id:newId('l'), at:new Date().toISOString(), by:S.me, act:act}, o||{})); add('log', e); }
+function logFor(kind, id){ return S.log.filter(function(e){ return kind==='client'?e.clientId===id:e.projectId===id; }).sort(function(a,b){ return String(b.at).localeCompare(String(a.at)); }); }
 // Personal work under an "Other" client was retired: what was there becomes an ordinary client, "Бусад"
 function retireOther(){
   var c=S.clients.filter(function(x){ return x.id==='other'; })[0];
@@ -280,7 +301,23 @@ function taskDefaults(extra){
 }
 function me(){ return person(S.me); }
 function isPM(){ return me().role==='pm'; }
-function pmOf(t){ return person(taskProj(t).pm); }
+// A task can have several people. t.team holds all of them (t.who stays the first, for older code and Telegram).
+// Each person marks their own part done in t.parts; the task is done when everyone has.
+function members(t){ var m=(t&&t.team&&t.team.length)?t.team.slice():[]; if(t&&t.who&&m.indexOf(t.who)<0) m.unshift(t.who); return m; }
+function isMember(t,pid){ return !!pid && members(t).indexOf(pid)>=0; }
+function multi(t){ return members(t).length>1; }
+function partDone(t,pid){ return !!(t.parts&&t.parts[pid]); }
+function partsLeft(t){ return members(t).filter(function(p){ return !partDone(t,p); }); }
+function whoLabel(t){ var m=members(t); return m.length?m.map(function(id){ return person(id).name; }).join(', '):L('Not assigned'); }
+function setTeam(t, ids){ ids=(ids||[]).filter(function(x,i,a){ return x && a.indexOf(x)===i; }); t.team=ids; t.who=ids[0]||''; var p={}; ids.forEach(function(id){ if(t.parts&&t.parts[id]) p[id]=true; }); t.parts=p; }
+// Who reviews a task: its own reviewer if set, else the project's PM, else the client's PM
+function reviewerId(t){ return (t&&t.reviewer&&person(t.reviewer).id)?t.reviewer:taskProj(t).pm||''; }
+function pmOf(t){ return person(reviewerId(t)); }
+// An event can span several days: date is the first, until the last
+function evEnd(e){ return e.until&&e.until>e.date?e.until:e.date; }
+function evOn(e, di){ return di>=e.date && di<=evEnd(e); }
+function evIn(e, a, b){ return e.date<=b && evEnd(e)>=a; }
+function canReview(t){ return !S.readonly && (isPM() || reviewerId(t)===S.me); }
 function crew(){ return S.people.filter(function(p){return p.role==='designer'||p.role==='video';}); }
 function isExec(){ return me().role==='exec'; }
 // Super admin (Tulgaa): opens anyone's account without their PIN and manages the team. The role itself stays as it is.
@@ -298,7 +335,7 @@ function projStatus(pid){
   if(ts.some(function(t){return t.status==='review';})) return 'review';
   return 'doing';
 }
-function active(pid){ return S.tasks.filter(function(t){return t.who===pid && t.status!=='done';}).length; }
+function active(pid){ return S.tasks.filter(function(t){return isMember(t,pid) && t.status!=='done' && !partDone(t,pid);}).length; }
 function seenBy(a,pid){ return !!(a.seen && a.seen[pid]); }
 
 // ================= Drive links =================
