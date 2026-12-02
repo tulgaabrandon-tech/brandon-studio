@@ -71,6 +71,11 @@ Feedback without Drive: images upload straight to the private Storage bucket `wo
 - First-time guide per role (`guideBlock`, stored per person on the device). Trash also in the account menu.
 - Corner radius scale unified (see CLAUDE.md, tokens at the end of `spectrum.css`).
 
+## Sidebar instead of a permanent panel (2 Dec)
+- The always-on right panel is gone. `sideHtml()` in `shell.js` renders a sidebar only while one item is selected (`S.sel`): task, person, project, client (from the Details button on their pages), event, transaction or sale. Same content in the phone bottom sheet.
+- Compact layout: breadcrumb, editable title, status, next action plus a ... menu (edit all fields, delete, thread), preview, 32px property rows with quiet fields (`.sp-in`), brief with files, messages with Enter to send.
+- The old workspace summary tiles in the empty panel were removed (the pages show the same numbers).
+
 ## Supabase deploys (2 Dec)
 - No more pasting into Supabase. From a Claude cloud session on the **brandon-studio** environment, run `bash workspace/supabase/deploy.sh`: it deploys `rapid-api` (JWT on) and `clever-handler` (JWT off) from `workspace/supabase/functions/` and applies new files in `workspace/supabase/migrations/` (see `supabase/MIGRATIONS.md`).
 - The Supabase access token is saved on that environment as a network secret (the proxy adds it; it is not in the repo or any variable). It is scoped to this project: Project settings and Logs read, Migrations write, Connection pooling and Database config read, Edge Functions write, API keys read. It cannot read the data (no `database_read`), and it expires: when deploys start failing with 401, make a new one in Supabase (Account preferences > Access Tokens) and replace it in the environment's settings.

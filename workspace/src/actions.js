@@ -440,3 +440,9 @@ document.addEventListener('click', function(e){
   S.newMenu=false;
   if(!e.target.closest('.rail-menu')) setTimeout(render,0);
 }, true);
+// Sidebar keys: Enter finishes a title edit; Enter sends a message (Shift+Enter for a new line)
+document.addEventListener('keydown', function(e){
+  var el=e.target; if(!el || el.tagName!=='TEXTAREA' || e.key!=='Enter' || e.shiftKey || e.isComposing) return;
+  if(el.classList.contains('sp-title')){ e.preventDefault(); el.blur(); return; }
+  if(/^iq-/.test(el.id||'')){ e.preventDefault(); var sb=document.querySelector('[data-act="sendqi"][data-id="'+el.id.slice(3).replace(/"/g,'')+'"]'); if(sb) sb.click(); }
+});

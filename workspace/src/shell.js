@@ -89,13 +89,14 @@ function hasLeft(ws){ return ws==='review'||ws==='production'||ws==='planning'; 
 
 // ---------- the frame around a workspace's canvas ----------
 function frameHtml(content, entering){
-  var ws=wsOf(S.view), l=lay(ws), small=isSmall(), showLeft=hasLeft(ws)&&l.left&&!S.hidePanels, showInsp=l.insp&&!S.hidePanels;
-  var cls='frame ws-'+ws+(S.hidePanels?' bare':'')+(l.side==='right'?' left-right':'')+' iw-'+l.w;
+  var ws=wsOf(S.view), l=lay(ws), small=isSmall(), showLeft=hasLeft(ws)&&l.left&&!S.hidePanels, side=small?'':sideHtml();
+  var cls='frame ws-'+ws+(S.hidePanels?' bare':'')+(l.side==='right'?' left-right':'')+(side?' with-side':'');
   var h='<div class="'+cls+'">';
   if(!small) h+=railHtml(ws);
   if(hasLeft(ws)) h+= showLeft&&!small ? '<aside class="panel lp" aria-label="'+esc(L(leftName(ws)))+'">'+panelHead(leftName(ws),'left')+'<div class="panel-b">'+leftHtml(ws)+'</div></aside>' : (!small&&!S.hidePanels?stripHtml(leftName(ws),'left'):'');
   h+='<div class="canvas" id="canvas">'+(small&&hasLeft(ws)?'<button class="btn ghost sm lp-open" data-act="lpdrawer">'+ICON.folder+esc(L(leftName(ws)))+'</button>':'')+'<main class="page'+(entering?' enter':'')+(S.view==='finance'?' wide':'')+'">'+content+'</main></div>';
-  if(!small) h+= showInsp ? '<aside class="panel insp" aria-label="'+esc(L('Inspector'))+'">'+panelHead('Inspector','insp')+'<div class="panel-b" id="insp">'+inspectorHtml(ws)+'</div></aside>' : (!S.hidePanels?stripHtml('Inspector','insp'):'');
+  // the sidebar: only while something is open
+  if(side) h+='<aside class="side" id="insp" aria-label="'+esc(L('Details'))+'"><button class="icon-btn sm side-x" data-act="selclear" aria-label="'+esc(L('Close'))+'" title="'+esc(L('Close'))+' (Esc)">'+ICON.x+'</button><div class="side-b">'+side+'</div></aside>';
   h+='</div>';
   if(!small) h+=statusHtml(ws);
   else {
@@ -290,102 +291,117 @@ function taskBarActs(s){
 }
 
 // ---------- the inspector ----------
-function insRow(label, inner){ return '<div class="ins-r"><span class="ins-l">'+esc(label)+'</span><div class="ins-v">'+inner+'</div></div>'; }
-function insSec(name, body, open){ return '<details class="ins-s"'+(open===false?'':' open')+'><summary>'+esc(name)+'</summary><div class="ins-sb">'+body+'</div></details>'; }
-function inspectorHtml(ws){
-  if(S.sel.length>1) return '<div class="ins-empty"><b>'+esc(L('{n} selected',{n:S.sel.length}))+'</b><p class="muted s13">'+esc(L('Use the bar at the bottom to change them together.'))+'</p></div>';
-  if(S.sel.length===1){ var s=S.sel[0], f={task:insTask, project:insProject, client:insClient, event:insEvent, person:insPerson, tx:insTx, deal:insDeal}[s.k]; if(f){ var out=f(s.id); if(out) return out; } }
-  if(ws==='production' && S.view==='project') return insProject(S.project, true);
-  if(ws==='production' && S.view==='client') return insClient(S.client, true);
-  return insSummary(ws);
+// ================= The sidebar: opens when you click an item, closes with x, Escape or a second click =================
+// Compact by design: quiet fields that look like text until you touch them, short labels, the next action first.
+function insRow(label, inner){ return '<div class="sp-r"><span class="sp-l">'+esc(label)+'</span><div class="sp-v">'+inner+'</div></div>'; }
+function insSec(name, body){ return '<section class="sp-s"><h4>'+esc(name)+'</h4>'+body+'</section>'; }
+function insHead(color, kicker, title){ return '<div class="sp-k">'+(color?'<span class="pdot" style="background:'+esc(color)+'"></span>':'')+'<span>'+esc(kicker)+'</span></div><h3 class="sp-title">'+esc(title)+'</h3>'; }
+// the ... menu: rarely used actions stay one click away without taking space
+function moreMenu(items){ items=items.filter(Boolean); if(!items.length) return ''; return '<details class="sp-more"><summary class="icon-btn sm" aria-label="'+esc(L('More'))+'" title="'+esc(L('More'))+'">'+ICON.dots+'</summary><div class="menu sp-menu" role="menu">'+items.join('')+'</div></details>'; }
+function moreItem(attrs, label, danger){ return '<button class="menu-item'+(danger?' danger':'')+'" role="menuitem" '+attrs+'>'+esc(label)+'</button>'; }
+function sideHtml(){
+  if(S.sel.length!==1) return '';
+  var s=S.sel[0], f={task:insTask, project:insProject, client:insClient, event:insEvent, person:insPerson, tx:insTx, deal:insDeal}[s.k];
+  return f?f(s.id):'';
 }
-function insHead(color, kicker, title){ return '<div class="ins-h">'+(color?'<span class="pdot" style="background:'+esc(color)+'"></span>':'')+'<span class="eyebrow">'+esc(kicker)+'</span><h3>'+esc(title)+'</h3></div>'; }
+function inspectorHtml(){ return sideHtml(); }
+function sideTitleInput(key, val, ed){ return ed?'<textarea class="sp-title sp-edit" rows="1" data-ins="'+key+'" aria-label="'+esc(L('Title'))+'">'+esc(val)+'</textarea>':'<h3 class="sp-title">'+esc(val)+'</h3>'; }
 function insTask(id){
   var t=task(id); if(!t) return '';
-  var p=taskProj(t), ed=canEditTask(t), dis=ed?'':' disabled', v=last(t), due=dueLabel(t.due);
-  var people=S.people.filter(function(x){ return x.role!=='exec'; });
-  var h=insHead(p.color, p.client, t.title);
-  h+='<div class="ins-state">'+chip(t.status)+'<span class="muted s13">'+esc(sentence(t))+'</span></div>';
-  // the main actions first: the person's next step, the reviewer's review, the viewer
+  var p=taskProj(t), ed=canEditTask(t), dis=ed?'':' disabled', v=last(t), due=dueLabel(t.due), k='task:'+esc(t.id)+':';
+  var people=S.people.filter(function(x){ return x.role!=='exec'; }), mem=members(t), open=S.sidePeople===t.id;
+  var h='<div class="sp-k"><span class="pdot" style="background:'+esc(p.color)+'"></span><span>'+esc(p.client+(p.name?' · '+p.name:''))+'</span></div>';
+  h+=sideTitleInput(k+'title', t.title, ed);
+  h+='<div class="sp-state">'+chip(t.status)+'<span class="muted">'+esc(sentence(t))+'</span></div>';
+  // next action first, then the viewer, then the ... menu
   var vbI=S.readonly?null:(isMember(t,S.me)?verb(t):null), acts='';
   if(t.status==='review' && canReview(t) && v) acts+='<button class="btn primary sm" data-act="openreview" data-id="'+esc(t.id)+'" data-nosel="1">'+ICON.eye+esc(L('Review'))+'</button>';
-  else if(vbI) acts+='<button class="btn primary sm" data-act="'+vbI.act+'" data-id="'+esc(t.id)+'">'+esc(vbI.label)+'</button>'+(vbI.act==='partdone'?'<button class="lnk" data-act="submit" data-id="'+esc(t.id)+'">'+esc(L('or send your work for review'))+'</button>':'');
+  else if(vbI) acts+='<button class="btn primary sm" data-act="'+vbI.act+'" data-id="'+esc(t.id)+'">'+esc(vbI.label)+'</button>';
   if(v && !(t.status==='review' && canReview(t))) acts+='<button class="btn sm" data-act="openreview" data-id="'+esc(t.id)+'" data-nosel="1">'+esc(L('Open viewer'))+'</button>';
-  if(acts) h+='<div class="ins-top-a">'+acts+'</div>';
-  if(v) h+='<button class="ins-prev" data-act="openreview" data-id="'+esc(t.id)+'" data-nosel="1" aria-label="'+esc(L('Open the work full size'))+'">'+coverHtml(t)+'<span class="tag">v'+t.versions.length+'</span></button>';
-  h+=insSec(L('Properties'),
-    insRow(L('Title'), '<input class="input sm" data-ins="task:'+esc(t.id)+':title" value="'+esc(t.title)+'"'+dis+'>')+
-    insRow(L('Assignee'), '<div class="ins-chips">'+people.map(function(x){ var on=isMember(t,x.id); return '<button class="ins-chip'+(on?' on':'')+'" data-act="insteam" data-id="'+esc(t.id)+'" data-p="'+esc(x.id)+'" aria-pressed="'+on+'"'+dis+'>'+av(x)+esc(x.name)+(on&&multi(t)&&partDone(t,x.id)?' '+ICON.check:'')+'</button>'; }).join('')+'</div>')+
-    insRow(L('Reviewer'), '<select class="input sm" data-ins="task:'+esc(t.id)+':reviewer"'+dis+'><option value="">'+esc(L('Project PM'))+(person(taskProj(t).pm).id?': '+esc(person(taskProj(t).pm).name):'')+'</option>'+S.people.filter(function(x){ return x.role==='pm'; }).map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===t.reviewer?' selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+'</select>')+
-    insRow(L('Due'), '<input class="input sm" type="date" data-ins="task:'+esc(t.id)+':due" value="'+esc(t.due||'')+'"'+dis+'><span class="chip '+due.tone+'">'+esc(due.t)+'</span>')+
-    insRow(L('Client'), '<select class="input sm" data-ins="task:'+esc(t.id)+':clientId"'+dis+'>'+clientOpts(taskClientId(t), !taskClientId(t))+'</select>')+
-    insRow(L('Project'), '<select class="input sm" data-ins="task:'+esc(t.id)+':project"'+dis+'>'+projOpts(taskClientId(t), t.project&&project(t.project).id?t.project:'')+'</select>')+
-    (t.shoot?insRow(L('Place'), '<input class="input sm" data-ins="task:'+esc(t.id)+':shoot" value="'+esc(t.shoot)+'"'+dis+'>'):''));
-  h+=insSec(L('Brief'), '<textarea class="input sm" rows="4" data-ins="task:'+esc(t.id)+':brief"'+dis+' placeholder="'+esc(L('What, for whom, must-haves, reference links'))+'">'+esc(t.brief||'')+'</textarea>'+filesBlock('tasks', t, ed, ed));
-  if(v) h+=insSec(L('Last version'), insRow(L('Sent by'), esc(person(v.by||t.who).name))+insRow(L('Date'), esc(short(v.date)))+(v.comments&&v.comments.length?insRow(L('Notes'), esc(String(v.comments.length))):'')+((v.files||[]).filter(function(f){ return safeUrl(f.url); }).map(function(f){ return '<a class="ins-link" href="'+esc(safeUrl(f.url))+'" target="_blank" rel="noopener">'+ICON.link+esc(f.name||L('Drive link'))+'</a>'; }).join('')));
+  acts+=moreMenu([ed?moreItem('data-act="info" data-id="'+esc(t.id)+'" data-nosel="1"', L('Edit all fields')):'', vbI&&vbI.act==='partdone'?moreItem('data-act="submit" data-id="'+esc(t.id)+'"', L('Send your work')):'', moreItem('data-act="thread" data-id="'+esc(t.id)+'"', L('Open thread')), canDeleteTask(t)?moreItem('data-act="insdel" data-id="'+esc(t.id)+'"', L('Delete'), true):'']);
+  h+='<div class="sp-acts">'+acts+'</div>';
+  if(v){ var nc=(v.comments||[]).length;
+    h+='<button class="sp-prev" data-act="openreview" data-id="'+esc(t.id)+'" data-nosel="1" aria-label="'+esc(L('Open the work full size'))+'">'+coverHtml(t)+'</button><p class="sp-cap muted">v'+t.versions.length+' · '+esc(person(v.by||t.who).name)+' · '+esc(short(v.date))+(nc?' · '+esc(L('{n} notes',{n:nc})):'')+'</p>';
+    (v.files||[]).filter(function(f){ return safeUrl(f.url); }).forEach(function(f){ h+='<a class="sp-link" href="'+esc(safeUrl(f.url))+'" target="_blank" rel="noopener">'+ICON.link+esc(f.name||L('Drive link'))+'</a>'; }); }
+  // properties: people as avatars (tap to change), the rest as quiet fields
+  var peopleV=open&&ed?'<div class="sp-people">'+people.map(function(x){ var on=isMember(t,x.id); return '<button class="ins-chip'+(on?' on':'')+'" data-act="insteam" data-id="'+esc(t.id)+'" data-p="'+esc(x.id)+'" aria-pressed="'+on+'">'+av(x)+esc(x.name)+(on&&multi(t)&&partDone(t,x.id)?' '+ICON.check:'')+'</button>'; }).join('')+'<button class="lnk" data-act="sidepeople" data-id="'+esc(t.id)+'">'+esc(L('Done'))+'</button></div>'
+    :'<button class="sp-who" data-act="sidepeople" data-id="'+esc(t.id)+'"'+dis+'>'+(mem.length?mem.map(function(id){ var x=person(id); return '<span class="sp-who-i'+(multi(t)&&partDone(t,id)?' done':'')+'">'+av(x)+esc(x.name)+'</span>'; }).join(''):'<span class="muted">'+esc(L('Not assigned'))+'</span>')+'</button>';
+  h+='<div class="sp-props">'+
+    insRow(L('Assignee'), peopleV)+
+    insRow(L('Reviewer'), '<select class="sp-in" data-ins="'+k+'reviewer"'+dis+'><option value="">'+esc(L('Project PM'))+(person(p.pm).id?': '+esc(person(p.pm).name):'')+'</option>'+S.people.filter(function(x){ return x.role==='pm'; }).map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===t.reviewer?' selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+'</select>')+
+    insRow(L('Due'), '<input class="sp-in sp-date" type="date" data-ins="'+k+'due" value="'+esc(t.due||'')+'"'+dis+'><span class="chip '+due.tone+'">'+esc(due.t)+'</span>')+
+    insRow(L('Client'), '<select class="sp-in" data-ins="'+k+'clientId"'+dis+'>'+clientOpts(taskClientId(t), !taskClientId(t))+'</select>')+
+    insRow(L('Project'), '<select class="sp-in" data-ins="'+k+'project"'+dis+'>'+projOpts(taskClientId(t), t.project&&project(t.project).id?t.project:'')+'</select>')+
+    (t.shoot?insRow(L('Place'), '<input class="sp-in" data-ins="'+k+'shoot" value="'+esc(t.shoot)+'"'+dis+'>'):'')+
+  '</div>';
+  h+=insSec(L('Brief'), '<textarea class="sp-in sp-area" rows="3" data-ins="'+k+'brief"'+dis+' placeholder="'+esc(L('What, for whom, must-haves, reference links'))+'">'+esc(t.brief||'')+'</textarea>'+filesBlock('tasks', t, ed, ed));
   var th=t.thread||[];
-  h+=insSec(L('Thread')+(th.length?' · '+th.length:''), '<div class="ins-thread">'+(th.length?th.slice(-12).map(function(m){ return '<div class="ins-msg'+(m.by===S.me?' mine':'')+'">'+av(person(m.by))+'<div><b>'+esc(person(m.by).name+asNote(m))+'</b><span class="muted s13"> · '+esc(short(String(m.at||'').slice(0,10)))+'</span><p>'+esc(m.text)+'</p></div></div>'; }).join(''):'<p class="muted s13">'+esc(L('No messages yet.'))+'</p>')+'</div>'+
-    (S.readonly?'':'<div class="ins-reply"><label class="sr" for="iq-'+esc(t.id)+'">'+esc(L('Your question'))+'</label><textarea class="input sm" id="iq-'+esc(t.id)+'" rows="2" placeholder="'+esc(L('Write a message'))+'"></textarea><button class="btn sm" data-act="sendqi" data-id="'+esc(t.id)+'">'+esc(L('Send'))+'</button></div>'), true);
-  h+='<div class="ins-a">'+(ed?'<button class="btn sm ghost" data-act="info" data-id="'+esc(t.id)+'" data-nosel="1">'+esc(L('Edit all fields'))+'</button>':'')+(canDeleteTask(t)?'<button class="btn sm ghost danger" data-act="insdel" data-id="'+esc(t.id)+'">'+esc(L('Delete'))+'</button>':'')+'</div>';
+  h+=insSec(L('Messages')+(th.length?' · '+th.length:''), '<div class="ins-thread">'+(th.length?th.slice(-12).map(function(m){ return '<div class="ins-msg'+(m.by===S.me?' mine':'')+'">'+av(person(m.by))+'<div><b>'+esc(person(m.by).name+asNote(m))+'</b><span class="muted"> · '+esc(short(String(m.at||'').slice(0,10)))+'</span><p>'+esc(m.text)+'</p></div></div>'; }).join(''):'<p class="muted">'+esc(L('No messages yet.'))+'</p>')+'</div>'+
+    (S.readonly?'':'<div class="sp-reply"><label class="sr" for="iq-'+esc(t.id)+'">'+esc(L('Your question'))+'</label><textarea class="sp-in sp-area" id="iq-'+esc(t.id)+'" rows="1" placeholder="'+esc(L('Write a message'))+'"></textarea><button class="icon-btn sm" data-act="sendqi" data-id="'+esc(t.id)+'" aria-label="'+esc(L('Send'))+'" title="'+esc(L('Send'))+'">'+ICON.send+'</button></div>'));
   return h;
 }
-function insProject(id, implicit){
+function insProject(id){
   var p=project(id); if(!p.id) return '';
-  var ed=canEditProj(p), dis=ed?'':' disabled', ts=S.tasks.filter(function(t){ return t.project===p.id; }), dn=ts.filter(function(t){ return t.status==='done'; }).length;
-  var pms=S.people.filter(function(x){ return x.role==='pm'; });
-  var h=insHead(p.color, L('Project'), p.client+(p.name?': '+p.name:''));
-  h+='<div class="ins-state">'+chip(projStatus(p.id))+'<span class="muted s13">'+esc(L('{a}/{b} done',{a:dn,b:ts.length}))+'</span></div>'+wavy(ts.length?dn/ts.length:0, '');
-  h+=insSec(L('Properties'),
-    insRow(L('Client'), '<select class="input sm" data-ins="project:'+esc(p.id)+':clientId"'+dis+'>'+clientOpts(p.clientId, !client(p.clientId).id)+'</select>')+
-    insRow(L('Project'), '<input class="input sm" data-ins="project:'+esc(p.id)+':name" value="'+esc(p.name||'')+'"'+dis+'>')+
-    insRow('PM', '<select class="input sm" data-ins="project:'+esc(p.id)+':pm"'+dis+'>'+pms.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===p.pm?' selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+'</select>')+
-    insRow(L('Final deadline'), '<input class="input sm" type="date" data-ins="project:'+esc(p.id)+':deadline" value="'+esc(p.deadline||'')+'"'+dis+'>')+
-    insRow(L('Contact'), '<input class="input sm" data-ins="project:'+esc(p.id)+':contact" value="'+esc(p.contact||'')+'"'+dis+'>')+
-    insRow(L('Drive folder'), '<input class="input sm" data-ins="project:'+esc(p.id)+':drive" value="'+esc(p.drive||'')+'" inputmode="url"'+dis+'>'+(safeUrl(p.drive)?'<a class="icon-btn sm" href="'+esc(safeUrl(p.drive))+'" target="_blank" rel="noopener" aria-label="'+esc(L('Open Drive folder'))+'">'+ICON.link+'</a>':'')));
-  h+=insSec(L('Brief'), '<textarea class="input sm" rows="5" data-ins="project:'+esc(p.id)+':brief"'+dis+'>'+esc(p.brief||'')+'</textarea>');
+  var ed=canEditProj(p), dis=ed?'':' disabled', ts=S.tasks.filter(function(t){ return t.project===p.id; }), dn=ts.filter(function(t){ return t.status==='done'; }).length, k='project:'+esc(p.id)+':';
+  var pms=S.people.filter(function(x){ return x.role==='pm'; }), onPage=S.view==='project'&&S.project===p.id;
+  var h='<div class="sp-k"><span class="pdot" style="background:'+esc(p.color)+'"></span><span>'+esc(L('Project'))+' · '+esc(p.client)+'</span></div>';
+  h+=sideTitleInput(k+'name', p.name||p.client, ed);
+  h+='<div class="sp-state">'+chip(projStatus(p.id))+'<span class="muted">'+esc(L('{a}/{b} done',{a:dn,b:ts.length}))+'</span></div>'+wavy(ts.length?dn/ts.length:0, '');
+  h+='<div class="sp-acts">'+(onPage?'':'<button class="btn primary sm" data-act="openproj" data-id="'+esc(p.id)+'" data-nosel="1">'+esc(L('Open'))+'</button>')+(S.readonly?'':'<button class="btn sm" data-act="newtask" data-proj="'+esc(p.id)+'">'+ICON.plus+esc(L('New task'))+'</button>')+
+    moreMenu([ed?moreItem('data-act="editproj" data-id="'+esc(p.id)+'"', L('Edit all fields')):'', safeUrl(p.drive)?'<a class="menu-item" role="menuitem" href="'+esc(safeUrl(p.drive))+'" target="_blank" rel="noopener">'+esc(L('Open Drive folder'))+'</a>':''])+'</div>';
+  h+='<div class="sp-props">'+
+    insRow(L('Client'), '<select class="sp-in" data-ins="'+k+'clientId"'+dis+'>'+clientOpts(p.clientId, !client(p.clientId).id)+'</select>')+
+    insRow('PM', '<select class="sp-in" data-ins="'+k+'pm"'+dis+'>'+pms.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===p.pm?' selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+'</select>')+
+    insRow(L('Final deadline'), '<input class="sp-in sp-date" type="date" data-ins="'+k+'deadline" value="'+esc(p.deadline||'')+'"'+dis+'>')+
+    insRow(L('Contact'), '<input class="sp-in" data-ins="'+k+'contact" value="'+esc(p.contact||'')+'" placeholder="'+esc(L('Name and phone'))+'"'+dis+'>')+
+    insRow(L('Drive folder'), '<input class="sp-in" data-ins="'+k+'drive" value="'+esc(p.drive||'')+'" inputmode="url" placeholder="'+esc(L('Paste the Drive folder link'))+'"'+dis+'>')+
+  '</div>';
+  h+=insSec(L('Brief'), '<textarea class="sp-in sp-area" rows="3" data-ins="'+k+'brief"'+dis+'>'+esc(p.brief||'')+'</textarea>');
   var team={}; ts.forEach(function(t){ if(t.status!=='done') members(t).forEach(function(w){ team[w]=(team[w]||0)+1; }); });
-  if(Object.keys(team).length) h+=insSec(L('Team'), Object.keys(team).map(function(w){ return '<div class="ins-person">'+av(person(w))+'<span>'+esc(person(w).name)+'</span><span class="muted s13">'+team[w]+'</span></div>'; }).join(''));
-  h+='<div class="ins-a">'+(implicit?'':'<button class="btn sm" data-act="openproj" data-id="'+esc(p.id)+'" data-nosel="1">'+esc(L('Open'))+'</button>')+(S.readonly?'':'<button class="btn sm ghost" data-act="newtask" data-proj="'+esc(p.id)+'">'+ICON.plus+esc(L('New task'))+'</button>')+(ed?'<button class="btn sm ghost" data-act="editproj" data-id="'+esc(p.id)+'">'+esc(L('Edit all fields'))+'</button>':'')+'</div>';
+  if(Object.keys(team).length) h+=insSec(L('Team'), '<div class="sp-team">'+Object.keys(team).map(function(w){ return '<span class="sp-who-i">'+av(person(w))+esc(person(w).name)+' <b>'+team[w]+'</b></span>'; }).join('')+'</div>');
   return h;
 }
-function insClient(id, implicit){
+function insClient(id){
   var c=client(id); if(!c.id) return '';
-  var ed=isPM()&&!S.readonly, dis=ed?'':' disabled', ts=clientTasks(c.id), dn=ts.filter(function(t){ return t.status==='done'; }).length;
-  var pms=S.people.filter(function(x){ return x.role==='pm'; });
-  var h=insHead(c.color, L('Client'), c.name);
-  h+='<div class="ins-state">'+chip(clientStatus(c.id))+'<span class="muted s13">'+esc(L('{a}/{b} done',{a:dn,b:ts.length}))+'</span></div>'+wavy(ts.length?dn/ts.length:0, '');
-  h+=insSec(L('Properties'),
-    insRow(L('Name'), '<input class="input sm" data-ins="client:'+esc(c.id)+':name" value="'+esc(c.name||'')+'"'+dis+'>')+
-    insRow('PM', '<select class="input sm" data-ins="client:'+esc(c.id)+':pm"'+dis+'>'+(person(c.pm).id?'':'<option value="" selected>'+esc(L('Choose a PM'))+'</option>')+pms.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===c.pm?' selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+'</select>')+
-    insRow(L('Contact'), '<input class="input sm" data-ins="client:'+esc(c.id)+':contact" value="'+esc(c.contact||'')+'"'+dis+'>')+
-    insRow(L('Drive folder'), '<input class="input sm" data-ins="client:'+esc(c.id)+':drive" value="'+esc(c.drive||'')+'" inputmode="url"'+dis+'>'));
-  h+=insSec(L('Notes'), '<textarea class="input sm" rows="4" data-ins="client:'+esc(c.id)+':notes"'+dis+'>'+esc(c.notes||'')+'</textarea>');
-  h+=insSec(L('Projects')+' · '+clientProjects(c.id).length, clientProjects(c.id).map(function(p){ return '<button class="ins-item" data-act="openproj" data-id="'+esc(p.id)+'" data-nosel="1"><b>'+esc(p.name||p.client)+'</b><span class="muted">'+esc(L(STATUS[projStatus(p.id)]))+'</span></button>'; }).join('')||'<p class="muted s13">0</p>');
-  h+='<div class="ins-a">'+(implicit?'':'<button class="btn sm" data-act="openclient" data-id="'+esc(c.id)+'" data-nosel="1">'+esc(L('Open'))+'</button>')+(S.readonly?'':'<button class="btn sm ghost" data-act="newtask" data-client="'+esc(c.id)+'">'+ICON.plus+esc(L('New task'))+'</button>')+(ed?'<button class="btn sm ghost" data-act="editclient" data-id="'+esc(c.id)+'">'+esc(L('Edit all fields'))+'</button>':'')+'</div>';
+  var ed=canManage(), dis=ed?'':' disabled', ts=clientTasks(c.id), dn=ts.filter(function(t){ return t.status==='done'; }).length, k='client:'+esc(c.id)+':';
+  var pms=S.people.filter(function(x){ return x.role==='pm'; }), onPage=S.view==='client'&&S.client===c.id, ps=clientProjects(c.id);
+  var h='<div class="sp-k">'+clientMark(c)+'<span>'+esc(L('Client'))+'</span></div>';
+  h+=sideTitleInput(k+'name', c.name, ed);
+  h+='<div class="sp-state">'+chip(clientStatus(c.id))+'<span class="muted">'+esc(L('{a}/{b} done',{a:dn,b:ts.length}))+'</span></div>';
+  h+='<div class="sp-acts">'+(onPage?'':'<button class="btn primary sm" data-act="openclient" data-id="'+esc(c.id)+'" data-nosel="1">'+esc(L('Open'))+'</button>')+(S.readonly?'':'<button class="btn sm" data-act="newtask" data-client="'+esc(c.id)+'">'+ICON.plus+esc(L('New task'))+'</button>')+
+    moreMenu([ed?moreItem('data-act="editclient" data-id="'+esc(c.id)+'"', L('Edit all fields')):''])+'</div>';
+  h+='<div class="sp-props">'+
+    insRow('PM', '<select class="sp-in" data-ins="'+k+'pm"'+dis+'>'+(person(c.pm).id?'':'<option value="" selected>'+esc(L('Choose a PM'))+'</option>')+pms.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===c.pm?' selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+'</select>')+
+    insRow(L('Contact'), '<input class="sp-in" data-ins="'+k+'contact" value="'+esc(c.contact||'')+'" placeholder="'+esc(L('Name and phone'))+'"'+dis+'>')+
+    insRow(L('Drive folder'), '<input class="sp-in" data-ins="'+k+'drive" value="'+esc(c.drive||'')+'" inputmode="url" placeholder="'+esc(L('Paste the Drive folder link'))+'"'+dis+'>')+
+  '</div>';
+  h+=insSec(L('Notes'), '<textarea class="sp-in sp-area" rows="3" data-ins="'+k+'notes"'+dis+' placeholder="'+esc(L('What to know about this client'))+'">'+esc(c.notes||'')+'</textarea>');
+  h+=insSec(L('Projects')+' · '+ps.length, ps.length?ps.map(function(p){ return '<button class="sp-item" data-act="openproj" data-id="'+esc(p.id)+'" data-nosel="1"><span class="pdot" style="background:'+esc(p.color)+'"></span><b>'+esc(p.name||p.client)+'</b><span class="muted">'+esc(L(STATUS[projStatus(p.id)]))+'</span></button>'; }).join(''):'<p class="muted">'+esc(L('No projects yet.'))+'</p>');
   return h;
 }
 function insEvent(id){
   var e=S.events.filter(function(x){ return x.id===id; })[0]; if(!e) return '';
-  var ed=isPM()&&!S.readonly, dis=ed?'':' disabled', k=KINDS[e.kind]||KINDS.meeting;
-  var h=insHead(k.color, L(k.label), e.title);
-  h+=insSec(L('Properties'),
-    insRow(L('Title'), '<input class="input sm" data-ins="event:'+esc(e.id)+':title" value="'+esc(e.title)+'"'+dis+'>')+
-    insRow(L('Kind'), '<select class="input sm" data-ins="event:'+esc(e.id)+':kind"'+dis+'>'+Object.keys(KINDS).filter(function(x){ return x!=='shoot'; }).map(function(x){ return '<option value="'+x+'"'+(x===e.kind?' selected':'')+'>'+esc(L(KINDS[x].label))+'</option>'; }).join('')+'</select>')+
-    insRow(L('Date'), '<input class="input sm" type="date" data-ins="event:'+esc(e.id)+':date" value="'+esc(e.date)+'"'+dis+'>')+
-    insRow(L('Time'), '<input class="input sm" type="time" data-ins="event:'+esc(e.id)+':time" value="'+esc(e.time||'')+'"'+dis+'>')+
-    insRow(L('Place'), '<input class="input sm" data-ins="event:'+esc(e.id)+':place" value="'+esc(e.place||'')+'"'+dis+'>')+
-    insRow(L('Who'), '<span class="s13">'+esc(whoLine(e))+'</span>'));
-  if(ed) h+='<div class="ins-a"><button class="btn sm" data-act="editevent" data-id="'+esc(e.id)+'" data-nosel="1">'+esc(L('Edit all fields'))+'</button><button class="btn sm ghost danger" data-act="insdelev" data-id="'+esc(e.id)+'">'+esc(L('Delete'))+'</button></div>';
+  var ed=isPM()&&!S.readonly, dis=ed?'':' disabled', kk=KINDS[e.kind]||KINDS.meeting, k='event:'+esc(e.id)+':';
+  var h='<div class="sp-k"><span class="pdot" style="background:'+esc(kk.color)+'"></span><span>'+esc(L(kk.label))+'</span></div>'+sideTitleInput(k+'title', e.title, ed);
+  h+='<div class="sp-acts">'+(ed?'<button class="btn sm" data-act="editevent" data-id="'+esc(e.id)+'" data-nosel="1">'+esc(L('Edit all fields'))+'</button>':'')+moreMenu([ed?moreItem('data-act="insdelev" data-id="'+esc(e.id)+'"', L('Delete'), true):''])+'</div>';
+  h+='<div class="sp-props">'+
+    insRow(L('Kind'), '<select class="sp-in" data-ins="'+k+'kind"'+dis+'>'+Object.keys(KINDS).filter(function(x){ return x!=='shoot'; }).map(function(x){ return '<option value="'+x+'"'+(x===e.kind?' selected':'')+'>'+esc(L(KINDS[x].label))+'</option>'; }).join('')+'</select>')+
+    insRow(L('Date'), '<input class="sp-in sp-date" type="date" data-ins="'+k+'date" value="'+esc(e.date)+'"'+dis+'>')+
+    insRow(L('Until'), '<input class="sp-in sp-date" type="date" data-ins="'+k+'until" value="'+esc(e.until||'')+'"'+dis+'>')+
+    insRow(L('Time'), '<input class="sp-in" type="time" data-ins="'+k+'time" value="'+esc(e.time||'')+'"'+dis+'>')+
+    insRow(L('Place'), '<input class="sp-in" data-ins="'+k+'place" value="'+esc(e.place||'')+'"'+dis+'>')+
+    insRow(L('Who'), '<span>'+esc(whoLine(e))+'</span>')+
+  '</div>';
   return h;
 }
 function insPerson(id){
   var p=person(id); if(!p.id) return '';
   var mine=S.tasks.filter(function(t){ return isMember(t,p.id) && t.status!=='done' && !partDone(t,p.id); }).sort(function(a,b){ return String(a.due).localeCompare(String(b.due)); });
   var dd=weekDays(S.wk*7), a=iso(dd[0]), b=iso(dd[6]), ev=allEvents().filter(function(x){ return evIn(x,a,b) && (x.who==='all'||(x.who||[]).indexOf(p.id)>=0); });
-  var h='<div class="ins-h ins-ph">'+av(p,'av-lg')+'<div><span class="eyebrow">'+esc(L(ROLES[p.role]||p.role))+'</span><h3>'+esc(p.name)+'</h3></div></div>';
-  h+=insSec(L('Active tasks')+' · '+mine.length, mine.length?mine.map(function(t){ var due=dueLabel(t.due); return '<button class="ins-item" data-act="info" data-id="'+esc(t.id)+'"><b>'+esc(t.title)+'</b><span class="muted">'+esc(taskProj(t).client)+' · <span class="'+(due.tone==='red'?'red':'')+'">'+esc(due.t)+'</span></span></button>'; }).join(''):'<p class="muted s13">0</p>');
-  h+=insSec(L('This week')+' · '+ev.length, ev.length?ev.map(function(e){ return '<div class="ins-ev" style="--k:'+(KINDS[e.kind]||KINDS.meeting).color+'"><b>'+esc(dshort(e.date)+(e.time?' '+e.time:''))+'</b> '+esc(e.title)+'</div>'; }).join(''):'<p class="muted s13">0</p>');
-  if(!S.readonly && !isExec()) h+='<div class="ins-a"><button class="btn sm" data-act="selopen">'+ICON.plus+esc(L('Assign a task'))+'</button></div>';
+  var h='<div class="sp-person">'+av(p,true)+'<div><h3 class="sp-title">'+esc(p.name)+'</h3><span class="muted">'+esc(L(ROLES[p.role]||p.role))+'</span></div></div>';
+  if(!S.readonly && !isExec()) h+='<div class="sp-acts"><button class="btn primary sm" data-act="selopen">'+ICON.plus+esc(L('Assign a task'))+'</button></div>';
+  h+=insSec(L('Active tasks')+' · '+mine.length, mine.length?mine.map(function(t){ var due=dueLabel(t.due); return '<button class="sp-item" data-act="showtask" data-id="'+esc(t.id)+'"><span class="pdot" style="background:'+esc(taskProj(t).color)+'"></span><b>'+esc(t.title)+'</b><span class="'+(due.tone==='red'?'red':'muted')+'">'+esc(due.t)+'</span></button>'; }).join(''):'<p class="muted">'+esc(L('Nothing to do right now. New tasks show up here.'))+'</p>');
+  h+=insSec(L('This week')+' · '+ev.length, ev.length?ev.map(function(e){ return '<div class="ins-ev" style="--k:'+(KINDS[e.kind]||KINDS.meeting).color+'"><b>'+esc(dshort(e.date)+(e.time?' '+e.time:''))+'</b> '+esc(e.title)+'</div>'; }).join(''):'<p class="muted">0</p>');
   return h;
 }
 function insTx(id){
@@ -393,13 +409,14 @@ function insTx(id){
   var t=FIN.data.fin_tx.filter(function(x){ return x.id===id; })[0]; if(!t) return '';
   var cats=t.type==='in'?FIN_IN:t.type==='out'?FIN_OUT:[FIN_MOVE], ro=S.readonly?' disabled':'';
   var h=insHead(fcatColor(t.cat), (t.type==='in'?'+':t.type==='out'?'-':'')+money(t.amount), t.note||fcatName(t.cat));
-  h+=insSec(L('Properties'),
+  h+='<div class="sp-acts"><button class="btn sm" data-act="ftxedit" data-id="'+esc(t.id)+'" data-nosel="1">'+esc(L('Edit all fields'))+'</button></div>';
+  h+='<div class="sp-props">'+
     insRow(L('Date'), esc(t.date))+
-    insRow(L('Category'), '<select class="input sm" data-ins="tx:'+esc(t.id)+':cat"'+ro+'>'+cats.map(function(c){ return '<option value="'+c.k+'"'+(c.k===t.cat?' selected':'')+'>'+esc(LANG==='mn'?c.mn:c.en)+'</option>'; }).join('')+'</select>')+
-    (t.type!=='move'?insRow(L('Job'), '<select class="input sm" data-ins="tx:'+esc(t.id)+':deal"'+ro+'><option value="">'+esc(L('No job'))+'</option>'+FIN.data.fin_deals.slice().sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); }).slice(0,60).map(function(d){ return '<option value="'+esc(d.id)+'"'+(d.id===t.deal?' selected':'')+'>'+esc(d.client+' · '+dshort(d.date))+'</option>'; }).join('')+'</select>'):'')+
+    insRow(L('Category'), '<select class="sp-in" data-ins="tx:'+esc(t.id)+':cat"'+ro+'>'+cats.map(function(c){ return '<option value="'+c.k+'"'+(c.k===t.cat?' selected':'')+'>'+esc(LANG==='mn'?c.mn:c.en)+'</option>'; }).join('')+'</select>')+
+    (t.type!=='move'?insRow(L('Job'), '<select class="sp-in" data-ins="tx:'+esc(t.id)+':deal"'+ro+'><option value="">'+esc(L('No job'))+'</option>'+FIN.data.fin_deals.slice().sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); }).slice(0,60).map(function(d){ return '<option value="'+esc(d.id)+'"'+(d.id===t.deal?' selected':'')+'>'+esc(d.client+' · '+dshort(d.date))+'</option>'; }).join('')+'</select>'):'')+
     (t.client?insRow(L('Client'), esc(t.client)):'')+
-    (t.type!=='move'?insRow(L('VAT'), '<select class="input sm" data-ins="tx:'+esc(t.id)+':'+(t.type==='in'?'vat':'receipt')+'"'+ro+'>'+[['none',L('Not needed')],['todo',t.type==='in'?L('To file'):F('Ирээгүй','Not yet')],['done',t.type==='in'?L('Filed'):F('Ирсэн','Received')]].map(function(o){ var cur=t.type==='in'?t.vat:t.receipt; return '<option value="'+o[0]+'"'+((cur||'none')===o[0]?' selected':'')+'>'+esc(o[1])+'</option>'; }).join('')+'</select>'):''));
-  h+='<div class="ins-a"><button class="btn sm" data-act="ftxedit" data-id="'+esc(t.id)+'" data-nosel="1">'+esc(L('Edit all fields'))+'</button></div>';
+    (t.type!=='move'?insRow(L('VAT'), '<select class="sp-in" data-ins="tx:'+esc(t.id)+':'+(t.type==='in'?'vat':'receipt')+'"'+ro+'>'+[['none',L('Not needed')],['todo',t.type==='in'?L('To file'):F('Ирээгүй','Not yet')],['done',t.type==='in'?L('Filed'):F('Ирсэн','Received')]].map(function(o){ var cur=t.type==='in'?t.vat:t.receipt; return '<option value="'+o[0]+'"'+((cur||'none')===o[0]?' selected':'')+'>'+esc(o[1])+'</option>'; }).join('')+'</select>'):'')+
+  '</div>';
   return h;
 }
 function insDeal(id){
@@ -407,38 +424,14 @@ function insDeal(id){
   var d0=FIN.data.fin_deals.filter(function(x){ return x.id===id; })[0]; if(!d0) return '';
   var fin=dealFinal(d0), paid=dealPaid(d0), cost=dealCosts(d0);
   var h=insHead('', dshort(d0.date)+(d0.work?' · '+d0.work:''), d0.client+(d0.title?': '+d0.title:''));
-  h+='<div class="ins-state"><span class="chip">'+esc(dealStLabel(d0.status||(fin-paid<=0.5?'paid':'active')))+'</span></div>';
-  h+=insSec(L('Properties'), insRow(L('Contract'), esc(money(d0.amount)))+(fin!==+d0.amount?insRow(F('Эцсийн','Final'), '<span class="red">'+esc(money(fin))+'</span>'):'')+insRow(L('Received'), '<span class="pos">'+esc(money(paid))+'</span>')+insRow(L('Owed'), '<span class="owed">'+esc(money(Math.max(0,fin-paid)))+'</span>')+insRow(L('Costs'), esc(money(cost)))+insRow(L('Profit'), '<b>'+esc(money(paid-cost))+'</b>'));
+  h+='<div class="sp-state"><span class="chip">'+esc(dealStLabel(d0.status||(fin-paid<=0.5?'paid':'active')))+'</span></div>';
+  h+='<div class="sp-acts"><button class="btn sm" data-act="fdeal" data-id="'+esc(d0.id)+'" data-nosel="1">'+esc(L('Open'))+'</button></div>';
+  h+='<div class="sp-props">'+insRow(L('Contract'), esc(money(d0.amount)))+(fin!==+d0.amount?insRow(F('Эцсийн','Final'), '<span class="red">'+esc(money(fin))+'</span>'):'')+insRow(L('Received'), '<span class="pos">'+esc(money(paid))+'</span>')+insRow(L('Owed'), '<span class="owed">'+esc(money(Math.max(0,fin-paid)))+'</span>')+insRow(L('Costs'), esc(money(cost)))+insRow(L('Profit'), '<b>'+esc(money(paid-cost))+'</b>')+'</div>';
   var cl=dealCostList(d0);
-  if(cl.length) h+=insSec(L('Costs')+' · '+cl.length, cl.map(function(t){ return '<div class="ins-r"><span class="ins-l">'+esc(t.date.slice(5))+'</span><div class="ins-v"><span class="s13">'+esc((t.note||fcatName(t.cat)).slice(0,40))+'</span><b class="s13">'+esc(money(t.amount))+'</b></div></div>'; }).join(''), false);
-  h+='<div class="ins-a"><button class="btn sm" data-act="fdeal" data-id="'+esc(d0.id)+'" data-nosel="1">'+esc(L('Open'))+'</button></div>';
+  if(cl.length) h+=insSec(L('Costs')+' · '+cl.length, cl.map(function(t){ return insRow(t.date.slice(5), '<span>'+esc((t.note||fcatName(t.cat)).slice(0,40))+'</span> <b>'+esc(money(t.amount))+'</b>'); }).join(''));
   return h;
 }
 function fcatColor(k){ var c=FIN_IN.concat(FIN_OUT,[FIN_MOVE]).filter(function(x){ return x.k===k; })[0]; return c?c.c:''; }
-function insSummary(ws){
-  var stat=function(label, val, cls){ return '<div class="ins-stat"><b class="'+(cls||'')+'">'+esc(String(val))+'</b><span>'+esc(label)+'</span></div>'; };
-  var h='<div class="ins-empty"><p class="muted s13">'+esc(L('Click a task to see its details here.'))+'</p></div><div class="ins-stats">';
-  if(ws==='today' && isExec()) ws='production';
-  if(ws==='today'){
-    var mine=S.tasks.filter(function(t){ return isMember(t,S.me) && t.status!=='done' && !partDone(t,S.me); }), nx=mine.filter(function(t){ return t.status!=='review'; }).sort(function(a,b){ return String(a.due).localeCompare(String(b.due)); })[0];
-    h+=stat(L('Active tasks'), mine.filter(function(t){ return t.status!=='review'; }).length)+stat(L('In review'), mine.filter(function(t){ return t.status==='review'; }).length)+stat(L('Events today'), allEvents().filter(function(e){ return evOn(e,iso(TODAY)) && forMe(e); }).length)+(nx?stat(L('Next deadline'), dueLabel(nx.due).t, dueLabel(nx.due).tone==='red'?'red':''):'');
-  } else if(ws==='review'){
-    var q=S.tasks.filter(function(t){ return t.status==='review' && reviewerId(t)===S.me; }), old=q.reduce(function(m,t){ var v=last(t); return Math.max(m, v?-days(v.date):0); },0);
-    h+=stat(L('Waiting'), q.length, q.length?'warn-t':'')+stat(L('Oldest wait'), old?L('waited {n} days',{n:old}):'0', old>=3?'warn-t':'');
-  } else if(ws==='production'){
-    h+=stat(L('Active projects'), S.projects.filter(function(p){ return !p.archived && !p.delivered; }).length)+stat(L('Delivered'), S.projects.filter(function(p){ return p.delivered; }).length)+stat(L('Archived'), S.projects.filter(function(p){ return p.archived; }).length);
-  } else if(ws==='planning'){
-    var dd=weekDays(S.wk*7), a=iso(dd[0]), b=iso(dd[6]), ev=allEvents().filter(function(e){ return evIn(e,a,b); });
-    var busy=S.people.slice().sort(function(x,y){ return active(y.id)-active(x.id); })[0];
-    h+=stat(L('Events this week'), ev.length)+stat(L('Shoots'), ev.filter(function(e){ return e.kind==='shoot'; }).length)+(busy?stat(L('Busiest'), busy.name+' · '+active(busy.id)):'');
-  } else if(ws==='money'){
-    if(!FIN.unlocked) h+=stat(L('Money'), L('Locked'));
-    else { var list=FIN.data.fin_tx.filter(function(t){ return inPer(t.date); }), inn=list.filter(function(t){ return t.type==='in'; }).reduce(function(s,t){ return s+(+t.amount||0); },0), out=list.filter(function(t){ return t.type==='out'; }).reduce(function(s,t){ return s+(+t.amount||0); },0);
-      h+=stat(L('Money in'), moneyShort(inn), 'pos')+stat(L('Money out'), moneyShort(out))+stat(L('Net'), moneyShort(inn-out), inn-out<0?'red':'pos'); }
-  }
-  return h+'</div>';
-}
-
 // ---------- editing from the inspector: change commits, undo lives in History ----------
 document.addEventListener('change', function(e){
   var el=e.target;
@@ -493,7 +486,10 @@ document.addEventListener('click', function(e){
   if(a==='resetlay'){ e.stopImmediatePropagation(); var ws4=wsOf(S.view); S.layout[ws4]=Object.assign({}, LAYOUT_DEF[ws4]); S.hidePanels=false; saveLay(ws4); render(); _toast(L('Layout reset')); return; }
   if(a==='history'){ e.stopImmediatePropagation(); openModal({kind:'history'}); return; }
   if(a==='histundo'){ e.stopImmediatePropagation(); var hx=S.hist[+b.dataset.i]; if(hx&&hx.undo&&!hx.done){ hx.undo(); hx.done=true; render(); _toast(L('Undone')); } return; }
-  if(a==='selclear'){ e.stopImmediatePropagation(); S.sel=[]; render(); return; }
+  if(a==='selclear'){ e.stopImmediatePropagation(); S.sel=[]; S.sidePeople=null; render(); return; }
+  if(a==='sidepeople'){ e.stopImmediatePropagation(); S.sidePeople=S.sidePeople===b.dataset.id?null:b.dataset.id; render(); return; }
+  if(a==='showtask'){ e.stopImmediatePropagation(); S.sel=[]; showTask(b.dataset.id); return; }
+  if(a==='sideinfo'){ e.stopImmediatePropagation(); var sk=b.dataset.k, sid=b.dataset.id; S.sel=(S.sel.length===1&&S.sel[0].k===sk&&S.sel[0].id===sid)?[]:[{k:sk,id:sid}]; render(); return; }
   if(a==='selopen'){ e.stopImmediatePropagation(); openSel(); return; }
   if(a==='lpdrawer'){ e.stopImmediatePropagation(); S.lpDrawer=!S.lpDrawer; render(); return; }
   if(a==='tool-select'){ e.stopImmediatePropagation(); var cv=document.getElementById('canvas'); if(cv){ cv.setAttribute('tabindex','-1'); cv.focus({preventScroll:true}); } return; }
@@ -509,14 +505,16 @@ document.addEventListener('click', function(e){
   if(e.shiftKey||e.metaKey||e.ctrlKey){ e.stopImmediatePropagation(); e.preventDefault(); selectEl(b, e); return; }
   // a task opens its details, except review cards and wall images, which open the viewer
   if(SEL_KIND[a]==='task' && !b.closest('.qcard,.wimg,.lp')){ e.stopImmediatePropagation(); e.preventDefault(); showTask(b.dataset.id); return; }
+  if(SEL_KIND[a]==='person'){ e.stopImmediatePropagation(); e.preventDefault(); S.sel=(S.sel.length===1&&S.sel[0].id===b.dataset.id)?[]:[{k:'person',id:b.dataset.id}]; render(); return; }
   // everything else runs its own open action
   if(S.sel.length) S.sel=[];
 }, true);
 // Show one task's details: the right panel on a desktop (opened if it was hidden), a bottom sheet on a phone
 function showTask(id){
   if(!task(id)) return;
-  var ws=wsOf(S.view), l=lay(ws); if(!l.insp || S.hidePanels){ l.insp=true; S.hidePanels=false; saveLay(ws); }
-  S.sel=[{k:'task', id:id}]; render();
+  // a second click on the open task closes it
+  if(S.sel.length===1 && S.sel[0].k==='task' && S.sel[0].id===id){ S.sel=[]; S.sidePeople=null; render(); return; }
+  S.sel=[{k:'task', id:id}]; S.sidePeople=null; render();
 }
 
 // ---------- keys: Adobe habits, the same in every workspace ----------
