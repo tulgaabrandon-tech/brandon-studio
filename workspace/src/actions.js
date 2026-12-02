@@ -407,6 +407,7 @@ document.addEventListener('keydown', function(e){
     return;
   }
   if(k==='Escape'){
+    if(S.newMenu){ S.newMenu=false; render(); var rb=document.querySelector('[data-act="railnew"]'); if(rb) rb.focus(); return; }
     if(S.modal){ closeModal(); return; }
     if(S.menu){ S.menu=false; render(); return; }
     if(S.fab){ S.fab=false; render(); return; }
@@ -430,3 +431,10 @@ document.addEventListener('keydown', function(e){
   if((k==='n'||k==='N') && !S.readonly){ openModal(taskDefaults()); return; }
   if(k==='Enter' && S.view==='home'){ var hb=document.querySelector('.focus-a .btn.primary'); if(hb){ e.preventDefault(); hb.click(); } }
 });
+
+// The rail's + menu closes on any click outside its button, before other handlers can swallow the click
+document.addEventListener('click', function(e){
+  if(!S.newMenu || e.target.closest('[data-act="railnew"]')) return;
+  S.newMenu=false;
+  if(!e.target.closest('.rail-menu')) setTimeout(render,0);
+}, true);

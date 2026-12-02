@@ -101,7 +101,7 @@ function render(){
   renderModal(); renderPalette(); shellAfter();
 }
 function fabHtml(){
-  var items=isPM()?[['newtask',ICON.check,L('New task')],['newclient',ICON.users,L('New client')],['newproj',ICON.folder,L('New project')],['newevent',ICON.cal,L('Add to planner')],['go-agency',ICON.mega,L('Announce')]]:null;
+  var items=newItems(wsOf(S.view)).map(function(x){ return [x.act,x.icon,x.label]; }); if(isPM()) items.push(['go-agency',ICON.mega,L('Announce')]); if(items.length<2) items=null;
   var h=S.fab&&items?'<div class="fab-scrim" data-act="fab"></div>':'';
   h+='<div class="fab-w">';
   if(S.fab&&items) h+='<div class="fab-menu" role="menu">'+items.map(function(x){ return '<button class="fab-item" role="menuitem" data-act="'+(x[0]==='go-agency'?'go':x[0])+'"'+(x[0]==='go-agency'?' data-v="agency"':'')+'>'+x[1]+esc(x[2])+'</button>'; }).join('')+'</div>';

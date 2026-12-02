@@ -350,3 +350,12 @@ select.input{padding-right:34px;background-position:calc(100% - 18px) 50%,calc(1
 .clogo.big{width:48px;height:48px;border-radius:10px;margin-right:12px;border:1px solid var(--line)}
 .ch-name{display:flex;align-items:center}
 .logb{margin-top:28px}
+/* The rail's single + : red like every main action, opening a labelled menu beside it */
+.rail-new-w{position:relative}
+.rail-b.rail-add{background:var(--red);color:#fff}
+.rail-b.rail-add:hover{background:var(--red);filter:brightness(.92)}
+.rail-b.rail-add[aria-expanded="true"]{box-shadow:0 0 0 2px var(--chrome),0 0 0 4px var(--red)}
+.rail-menu{left:calc(100% + 10px);right:auto;top:0;min-width:220px}
+.rail-menu .menu-item{width:100%;border:0;background:none;color:var(--ink);cursor:pointer;font:inherit;font-size:14px}
+.rail-menu .menu-item:hover,.rail-menu .menu-item:focus-visible{background:var(--sunk);outline:none}
+.rail-menu .menu-item .i{width:16px;height:16px;flex:none}
