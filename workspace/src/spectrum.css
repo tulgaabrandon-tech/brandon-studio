@@ -656,3 +656,18 @@ details.done .jgrid.sm{margin-top:12px}
 .fld-avs i.more{position:static;color:var(--muted);text-shadow:none}
 .jc-who .av,.jc-who .av-pic{width:18px!important;height:18px!important;font-size:8px!important;flex:none}
 .jc-who{color:var(--text)}
+
+/* ===== Projects: folder-shaped compact cards ===== */
+.fgrid2{padding-top:10px;row-gap:22px}
+.fcard{position:relative;display:flex;flex-direction:column;text-align:left;width:100%;padding:0;border:1px solid var(--line);border-radius:0 var(--r-card) var(--r-card) var(--r-card);background:var(--surface);color:inherit;font:inherit;cursor:pointer;transition:box-shadow .15s,border-color .15s}
+.fcard:hover{border-color:var(--s-gray-300,var(--line));box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.fcard:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+/* the folder tab sits on the top edge, in the project colour */
+.fc-tab{position:absolute;left:-1px;top:-10px;width:42%;max-width:120px;height:10px;background:var(--c);border-radius:8px 8px 0 0}
+.fc-tab::after{content:"";position:absolute;right:-8px;bottom:0;width:10px;height:10px;background:var(--c);clip-path:polygon(0 0,0 100%,100% 100%)}
+.fcard .jc-b{padding:12px 14px 12px}
+.fcard .jc-k{justify-content:space-between}
+.fc-n{flex:none;font-variant-numeric:tabular-nums;color:var(--muted)}
+.fc-bar{display:block;height:3px;margin:0 14px 12px;border-radius:var(--r-pill);background:var(--s-gray-200,var(--line));overflow:hidden}
+.fc-bar i{display:block;height:100%;background:var(--ok)}
+.fcard.quiet .jc-t,.fcard.quiet .fc-tab{opacity:.6}

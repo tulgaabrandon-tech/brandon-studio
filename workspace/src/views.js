@@ -336,15 +336,19 @@ function vNeeds(){
   return h;
 }
 function queueCards(list){ return '<div class="queue">'+list.map(function(t){ var p=taskProj(t), v=last(t); return '<button class="qcard" data-act="openreview" data-id="'+esc(t.id)+'"><div class="qimg">'+coverHtml(t)+'<span class="tag">v'+t.versions.length+'</span></div><div class="qb"><span class="tp"><span class="pdot" style="background:'+esc(p.color)+'"></span>'+esc(p.client)+'</span><b class="t">'+esc(t.title)+'</b><span class="qmeta">'+av(person(t.who))+esc(whoLabel(t))+' · '+esc(waitLabel(v))+'</span></div></button>'; }).join('')+'</div>'; }
+// Projects as folder-shaped compact cards: a tab in the project colour, then the same three rows as a job card
 function projRows(list, inClient){
-  return '<div class="fgrid">'+list.map(function(p){
+  return '<div class="jgrid sm fgrid2">'+list.map(function(p){
     var ts=S.tasks.filter(function(t){return t.project===p.id;}), st=projStatus(p.id), dn=ts.filter(function(t){return t.status==='done';}).length;
     var team=[]; ts.forEach(function(t){ if(t.status!=='done') members(t).forEach(function(w){ if(team.indexOf(w)<0) team.push(w); }); });
-    var due=p.deadline&&!p.delivered?dueLabel(p.deadline):null;
-    return '<button class="fld'+(st==='done'?' quiet':'')+'" data-act="openproj" data-id="'+esc(p.id)+'" style="--c:'+esc(p.color||'#8A8F99')+'">'+
-      '<span class="fld-ic" aria-hidden="true"><svg viewBox="0 0 48 38"><path class="b" d="M2 6a4 4 0 014-4h11.5l4.5 4.5H42a4 4 0 014 4V32a4 4 0 01-4 4H6a4 4 0 01-4-4z"/><path class="f" d="M2 12.5h44V32a4 4 0 01-4 4H6a4 4 0 01-4-4z"/></svg>'+(ts.length?'<i>'+dn+'/'+ts.length+'</i>':'')+(team.length?'<span class="jc-avs fld-avs">'+team.slice(0,3).map(function(id){ return av(person(id)); }).join('')+(team.length>3?'<i class="more">+'+(team.length-3)+'</i>':'')+'</span>':'')+'</span>'+
-      '<span class="fld-t">'+esc(inClient?(p.name||p.client):(p.name||p.client))+'</span>'+
-      '<span class="fld-m">'+(inClient?'':esc(p.client)+' · ')+(st==='done'?esc(L('Completed')):esc(L(STATUS[st])))+(due?' · <span class="'+(due.tone==='red'?'red':'')+'">'+esc(due.t)+'</span>':'')+'</span>'+
+    var due=p.deadline&&!p.delivered?dueLabel(p.deadline):null, k=st==='done'?'done':st==='review'?'rev':st==='doing'?'work':'todo';
+    return '<button class="fcard'+(st==='done'?' quiet':'')+'" data-act="openproj" data-id="'+esc(p.id)+'" style="--c:'+esc(p.color||'#8A8F99')+'">'+
+      '<span class="fc-tab" aria-hidden="true"></span>'+
+      '<span class="jc-b"><span class="jc-k"><span>'+esc((inClient?'':p.client+' · ')+(person(p.pm).id?'PM '+person(p.pm).name:L('No PM')))+'</span><span class="fc-n">'+esc(dn+'/'+ts.length)+'</span></span>'+
+      '<b class="jc-t">'+esc(p.name||p.client)+'</b>'+
+      '<span class="jc-m"><span class="jc-st t-'+k+'"><span class="dot"></span>'+esc(st==='done'?L('Completed'):L(STATUS[st]))+'</span>'+(due?'<span class="jc-due'+(due.tone==='red'?' red':'')+'">'+esc(due.t)+'</span>':'')+
+      (team.length?'<span class="jc-avs">'+team.slice(0,3).map(function(id){ return av(person(id)); }).join('')+(team.length>3?'<i>+'+(team.length-3)+'</i>':'')+'</span>':'')+'</span></span>'+
+      '<span class="fc-bar" aria-hidden="true"><i style="width:'+(ts.length?Math.round(dn/ts.length*100):0)+'%"></i></span>'+
     '</button>';
   }).join('')+'</div>';
 }
