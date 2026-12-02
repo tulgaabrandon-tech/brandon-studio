@@ -115,6 +115,7 @@ function vMenu(){
     (tgOn()?'<button class="menu-item" data-act="tg" role="menuitem">'+ICON.send+esc(me().tgChat?L('Telegram connected'):L('Connect Telegram'))+(me().tgChat?'<span class="chip ok" style="margin-left:auto">'+ICON.check+'</span>':'')+'</button>':'')+
     '<button class="menu-item" data-act="keys" role="menuitem">'+ICON.key+esc(L('Keyboard shortcuts'))+'<kbd>?</kbd></button>'+
     (isPM()||isAdmin()?'<button class="menu-item" data-act="go" data-v="settings" role="menuitem">'+ICON.users+esc(L('Team settings'))+'</button>':'')+
+    (canManage()?'<button class="menu-item" data-act="go" data-v="trash" role="menuitem">'+ICON.x+esc(L('Trash'))+(S.trash.length?'<span class="chip" style="margin-left:auto">'+S.trash.length+'</span>':'')+'</button>':'')+
     '<button class="menu-item" data-act="switch" role="menuitem">'+ICON.swap+esc(L('Switch person'))+'</button>'+
   '</div>';
 }
@@ -147,18 +148,18 @@ function vHome(){
   var next=todo[0], rest=todo.slice(1);
   var lede = !next ? '' : changesAsked(next) ? L('{name} sent notes back. Fix them first, the rest can wait.',{name:pmOf(next).name}) : todo.length===1 ? L('One thing on your desk today.') : L('{n} things on your desk. Start with the one below.',{n:todo.length});
   var h='<header><div class="eyebrow">'+esc(today())+'</div><h1 class="display">'+esc(greeting())+', '+esc(u.name)+'<span class="dot">.</span></h1>'+(lede?'<p class="lede">'+esc(lede)+'</p>':'')+''+'</header>';
+  h+=guideBlock();
   h+=annBlock();
   if(!next) h+=zeroBlock();
   else {
     var p=taskProj(next), due=dueLabel(next.due), vb=verb(next), v=last(next), drive=safeUrl(p.drive), ch=changesAsked(next);
-    if(!hinted()) h+='<div class="hint-pop" role="note">'+esc(L('This card is always your next step. Finish it and the next one moves up.'))+'<button class="btn sm" data-act="hinted">'+esc(L('OK'))+'</button></div>';
     h+='<section class="focus" aria-label="'+esc(L('Next task'))+'"><div class="focus-b">'+
-      '<div class="focus-top"><span class="pdot" style="background:'+esc(p.color)+'"></span>'+esc(p.client)+'<span class="chip '+due.tone+'">'+esc(due.t)+'</span>'+(drive?'<a class="tp-link" href="'+esc(drive)+'" target="_blank" rel="noopener">'+ICON.folder+esc(L('Drive folder'))+'</a>':'')+'</div>'+
+      '<div class="focus-top"><span class="pdot" style="background:'+esc(p.color)+'"></span>'+esc(p.client)+'<span class="chip '+due.tone+'">'+esc(due.t)+'</span>'+(pmOf(next).id?'<span class="chip">'+esc(L('Reviewed by {name}',{name:pmOf(next).name}))+'</span>':'')+(drive?'<a class="tp-link" href="'+esc(drive)+'" target="_blank" rel="noopener">'+ICON.folder+esc(L('Drive folder'))+'</a>':'')+'</div>'+
       '<h2 class="h2">'+esc(next.title)+'</h2>'+
       '<p class="state'+(ch?' red':'')+'">'+(ch||next.status==='doing'?'<span class="pulse"></span>':'')+esc(sentence(next))+'</p>'+
       (ch?'<ol class="notes-l">'+v.comments.map(function(c,i){return '<li><span class="num">'+(i+1)+'</span><span>'+esc(c.text)+(c.t?' <span class="chip">'+esc(tLabel(c))+'</span>':'')+'</span></li>';}).join('')+'</ol>':(next.brief?'<p class="brief">'+esc(next.brief)+'</p>':''))+
       (next.shoot?'<div class="shoot">'+ICON.pin+' '+esc(next.shoot)+'</div>':'')+
-      '<div class="focus-a">'+(S.readonly?'':'<button class="btn primary xl" data-act="'+vb.act+'" data-id="'+esc(next.id)+'">'+(vb.act==='start'?ICON.play:vb.act==='partdone'?ICON.check:ICON.upload)+esc(vb.label)+'<kbd>↵</kbd></button>')+(vb&&vb.act==='partdone'&&!S.readonly?'<button class="btn ghost xl" data-act="submit" data-id="'+esc(next.id)+'">'+ICON.upload+esc(L('Send your work'))+'</button>':'')+
+      '<div class="focus-a">'+(S.readonly?'':'<button class="btn primary xl" data-act="'+vb.act+'" data-id="'+esc(next.id)+'">'+(vb.act==='start'?ICON.play:vb.act==='partdone'?ICON.check:ICON.upload)+esc(vb.label)+'<kbd>↵</kbd></button>')+(vb&&vb.act==='partdone'&&!S.readonly?'<button class="lnk" data-act="submit" data-id="'+esc(next.id)+'">'+esc(L('or send your work for review'))+'</button>':'')+
         (v?'<button class="btn ghost xl" data-act="openreview" data-id="'+esc(next.id)+'">'+esc(ch?L('See notes on the image'):L('See last version'))+'</button>':'')+
         (!person(taskProj(next).pm).id?'':'<button class="btn ghost xl" data-act="thread" data-id="'+esc(next.id)+'">'+ICON.chat+esc(L('Ask {name}',{name:pmOf(next).name}))+((next.thread||[]).length?' <span class="chip">'+next.thread.length+'</span>':'')+'</button>')+'</div>'+
       '</div>'+
@@ -167,7 +168,7 @@ function vHome(){
     '</section>';
   }
   if(rest.length) h+='<div class="sec"><h3>'+esc(L('Up next'))+'</h3><span class="muted">'+rest.length+'</span></div><div class="rows">'+rest.map(row).join('')+'</div>';
-  if(waiting.length) h+='<div class="sec"><h3>'+esc(L('Waiting for review'))+'</h3><span class="muted">'+esc(L("You don't need to do anything"))+'</span></div><div class="rows">'+waiting.map(row).join('')+'</div>';
+  if(waiting.length) h+='<div class="sec"><h3>'+esc(L('In review'))+'</h3><span class="muted">'+esc(L("You don't need to do anything"))+'</span></div><div class="rows">'+waiting.map(row).join('')+'</div>';
   h+=agendaBlock();
   h+=wallBlock();
   if(done.length) h+='<details class="done"><summary>'+esc(L('Completed {n}',{n:done.length}))+'</summary><div class="rows">'+done.slice(-20).reverse().map(row).join('')+'</div></details>';
@@ -211,11 +212,20 @@ function weekBlock(editable){
     }).join('')+(editable&&!S.readonly?'<button class="dadd" data-act="newevent" data-date="'+di+'" aria-label="'+esc(L('Add to planner')+' '+md(x))+'">+</button>':'')+'</div>';
   }).join('')+'</div>';
 }
+// A short first-time guide for each role, shown once per person on this device
+function guideBlock(){
+  if(window.BO_BRIDGE || S.readonly) return '';
+  try{ if(localStorage.getItem('bo.guide.'+S.me)==='1') return ''; }catch(e){ if(S.guideDone) return ''; }
+  var lines=isExec()?['The agency today: active projects, work in review and what everyone is on.','Production lists every client and project. Click one to open it.']
+    :isPM()?['Review holds the work waiting for you. Click a card to see it full size and mark what to change.','The red + adds tasks, projects and clients. One task can go to several people.','Click a task to see and change its details on the right.','Deleted things wait 30 days in the Trash, in your account menu.']
+    :['The big card is always your next task. Press Start, then send your work when it is ready.','Click any task to see its details, messages and files on the right.','The red + adds a task or a project.','Questions for your PM go in the task\'s messages.'];
+  return '<section class="guide" role="note"><b>'+esc(L('Quick tour'))+'</b><ul>'+lines.map(function(x){ return '<li>'+esc(L(x))+'</li>'; }).join('')+'</ul><button class="btn sm" data-act="guided">'+esc(L('Got it'))+'</button></section>';
+}
 function hinted(){ if(window.BO_BRIDGE) return true; try{ return localStorage.getItem('bo.hint.'+S.me)==='1'; }catch(e){ return !!S.hintDone; } }
 function row(t){
   var p=taskProj(t), due=dueLabel(t.due), vb=S.readonly?null:verb(t);
   var right = vb ? '<button class="btn'+(vb.act==='submit'?' primary':'')+'" data-act="'+vb.act+'" data-id="'+esc(t.id)+'">'+esc(vb.label)+'</button>'
-    : t.status==='review' ? '<span class="chip red hide-s"><span class="dot"></span>'+esc(L('Needs feedback'))+'</span>' : t.status==='done' ? '<span class="chip ok">'+ICON.check+esc(L('Completed'))+'</span>' : '';
+    : t.status==='review' ? '<span class="chip red hide-s"><span class="dot"></span>'+esc(L('In review'))+'</span>' : t.status==='done' ? '<span class="chip ok">'+ICON.check+esc(L('Completed'))+'</span>' : '';
   return '<div class="rw"><span class="pdot" style="background:'+esc(p.color)+'"></span><button class="rw-m" data-act="'+(t.versions.length?'openreview':'info')+'" data-id="'+esc(t.id)+'"><b>'+esc(t.title)+'</b><span class="muted">'+esc(p.client)+(t.status==='done'?'':' · <span class="'+(due.tone==='red'?'red':'')+'">'+esc(due.t)+'</span>')+(t.shoot?' · '+esc(t.shoot):'')+'</span></button>'+right+'</div>';
 }
 
@@ -289,6 +299,7 @@ function vNeeds(){
   var late=S.tasks.filter(function(t){return (t.status==='todo'||t.status==='doing')&&days(t.due)<0&&mineP(t);});
   var st=weekStats();
   var h='<header><div class="eyebrow">'+esc(today())+'</div><h1 class="display">'+esc(greeting())+', '+esc(me().name)+'<span class="dot">.</span></h1><p class="lede">'+esc(fb.length?L('{n} pieces of work are waiting for your eye.',{n:fb.length}):L('Nothing waiting for you. The team is heads down.'))+'</p></header>';
+  h+=guideBlock();
   h+=annBlock();
   h+='<div class="stats"><div class="stat ink"><b>'+st.approved+'</b><span>'+esc(L('approved this week'))+'</span></div><div class="stat"><b>'+st.back+'</b><span>'+esc(L('sent back this week'))+'</span></div><div class="stat"><b'+(st.late?' class="red"':'')+'>'+st.late+'</b><span>'+esc(L('running late'))+'</span></div></div>';
   if(fb.length) h+='<div class="sec"><h3>'+esc(L('Waiting for you'))+'</h3><span class="muted">'+fb.length+'</span></div>'+queueCards(fb);
@@ -362,7 +373,7 @@ function vClient(){
     (drive?'<a class="btn ghost" href="'+esc(drive)+'" target="_blank" rel="noopener">'+ICON.folder+esc(L('Open Drive folder'))+'</a>':'')+
     (ed?'<button class="btn ghost" data-act="editclient" data-id="'+esc(c.id)+'">'+esc(L('Edit'))+'</button><label class="btn ghost">'+ICON.image+'<span>'+esc(L(c.logo||c.logoUrl?'Change logo':'Add logo'))+'</span><input type="file" accept="image/*" class="sr" data-logo="'+esc(c.id)+'"></label>':'')+(canCreate()?'<button class="btn ghost" data-act="newproj" data-client="'+esc(c.id)+'">'+ICON.folder+esc(L('New project'))+'</button>':'')+
     (S.readonly?'':'<button class="btn primary" data-act="newtask" data-client="'+esc(c.id)+'">'+ICON.plus+esc(L('Add task'))+'</button>')+'</div></header>';
-  h+='<div class="fin-stats">'+statTile(L('Projects'), String(live.length), '')+statTile(L('Open tasks'), String(ts.filter(function(t){ return t.status!=='done'; }).length), '')+statTile(L('Waiting for review'), String(ts.filter(function(t){ return t.status==='review'; }).length), '')+statTile(L('Without a project'), String(lo.length), '')+'</div>';
+  h+='<div class="fin-stats">'+statTile(L('Projects'), String(live.length), '')+statTile(L('Open tasks'), String(ts.filter(function(t){ return t.status!=='done'; }).length), '')+statTile(L('In review'), String(ts.filter(function(t){ return t.status==='review'; }).length), '')+statTile(L('Without a project'), String(lo.length), '')+'</div>';
   if(c.contact||c.notes) h+='<div class="pinfo">'+(c.notes?'<div class="pbrief"><div class="eyebrow">'+esc(L('Notes'))+'</div><p>'+esc(c.notes)+'</p></div>':'')+'<div class="pmeta">'+(c.contact?'<div><div class="eyebrow">'+esc(L('Client contact'))+'</div><b>'+esc(c.contact)+'</b></div>':'')+'</div></div>';
   h+=clientMoney(c);
   if((c.files||[]).length || canCreate()) h+='<div class="sec"><h3>'+esc(L('Client files'))+'</h3><span class="muted">'+(c.files||[]).length+'</span></div>'+filesBlock('clients', c, canCreate(), canManage());
@@ -436,8 +447,9 @@ function vDash(){
   var act=S.projects.filter(function(p){ return !p.archived && !p.delivered; }), rev=S.tasks.filter(function(t){return t.status==='review';}).length;
   var late=S.tasks.filter(function(t){return t.status!=='done'&&days(t.due)<0;}).length, st=weekStats();
   var h='<header><div class="eyebrow">'+esc(today())+'</div><h1 class="display">'+esc(greeting())+', '+esc(me().name)+'<span class="dot">.</span></h1><p class="lede">'+esc(L('Here is how the agency is doing today.'))+'</p></header>';
+  h+=guideBlock();
   h+=annBlock();
-  h+='<div class="fin-stats">'+statTile(L('Active projects'), String(act.length), '')+statTile(L('Waiting for review'), String(rev), '')+statTile(L('Running late'), String(late), '', late?'neg':'')+statTile(L('Approved this week'), String(st.approved), '', 'ink')+'</div>';
+  h+='<div class="fin-stats">'+statTile(L('Active projects'), String(act.length), '')+statTile(L('In review'), String(rev), '')+statTile(L('Running late'), String(late), '', late?'neg':'')+statTile(L('Approved this week'), String(st.approved), '', 'ink')+'</div>';
   var people=S.people.filter(function(p){ return p.role==='designer'||p.role==='video'||p.role==='pm'; });
   var maxA=Math.max(1,Math.max.apply(null,people.map(function(p){ return p.role==='pm'?S.tasks.filter(function(t){return t.status==='review'&&reviewerId(t)===p.id;}).length:active(p.id); })));
   h+='<div class="sec"><h3>'+esc(L('Team'))+'</h3><span class="muted">'+esc(L('What everyone is on'))+'</span></div><div class="rows">'+people.map(function(p){

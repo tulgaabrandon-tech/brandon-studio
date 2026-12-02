@@ -1365,6 +1365,33 @@ select.input{padding-right:34px;background-position:calc(100% - 18px) 50%,calc(1
 .rail-menu .menu-item{width:100%;border:0;background:none;color:var(--ink);cursor:pointer;font:inherit;font-size:14px}
 .rail-menu .menu-item:hover,.rail-menu .menu-item:focus-visible{background:var(--sunk);outline:none}
 .rail-menu .menu-item .i{width:16px;height:16px;flex:none}
+/* First-time guide, task details actions, task form summary */
+.guide{display:flex;flex-direction:column;gap:8px;align-items:flex-start;margin:20px 0 4px;padding:14px 16px;border-radius:12px;background:var(--sel-soft);color:var(--ink);border:1px solid color-mix(in srgb,var(--sel) 30%,transparent)}
+.guide ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;max-width:65ch}
+.ins-top-a{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}
+.form-sum{margin:-4px 0 0}
+
+/* ================= One rounding scale (Spectrum 2) =================
+   pill  : buttons and toggle chips
+   8px   : fields, action buttons, list rows, small controls, thumbnails inside panels
+   7px   : badges and calendar chips
+   12px  : cards, tiles, popovers, toasts, message bubbles
+   16px  : dialogs, sheets and floating bars
+   Nothing changes shape when pressed. */
+:root{ --r-pill:999px; --r-ctl:8px; --r-badge:7px; --r-card:12px; --r-dialog:16px; }
+.btn,.btn.sm,.btn.xl,.btn:active,.btn.sm:active,.btn.xl:active,.btn.xl:active,.search,.ins-chip,.tchip,.tag,.count{border-radius:var(--r-pill)}
+.icon-btn,.icon-btn.sm,.icon-btn:active,.rail-b,.rail-b.rail-add,.seg button,.seg button[aria-pressed="true"],.seg button[aria-selected="true"],.tabs,.tabs button,.pl-r,.pl-client,.tb-b,.sb-b,.dadd,.cell,.mini-check,.mark,.input,.input.sm,.pick,.ins-item,.ins-s summary,.mon-add,.bnav button,.vt-m,.clogo.big{border-radius:var(--r-ctl)}
+.chip,.pl-n,.mon-e,.evp,.ins-ev{border-radius:var(--r-badge)}
+.card,.rows,.stat,.qcard,.focus,.said,.wall .wimg,.ins-prev,.ins-stat,.day,.linkcard,.v-state,.nt,.bubble,.msg.mine .bubble,.fin-note,.deal-sum div,.cost-box,.link-list,.fin-tip,.dropz,.dz-ic,.hist,.hint-pop,.zero-art > *,.bonus div,.amt-in,.fin-lock,.fin-link .fin-lock,.ann,.ann-ic,.guide,.menu,.rail-menu,.per-pop,.toast,.stamp,.fab-item,.fab-item:active,.fixrow{border-radius:var(--r-card)}
+.ann-ic.sm{border-radius:var(--r-ctl)}
+.modal,.modal.glass,.pal,.insp-sheet,.taskbar,.actionbar,.bnav{border-radius:var(--r-dialog)}
+.fab,.fab:hover{border-radius:50%}
+/* Rounded containers clip what sits at their edges, so a coloured row or image never pokes out of a corner */
+.rows,.qcard,.focus,.wall .wimg,.ins-prev,.card,.linkcard,.cost-box,.link-list,.deal-sum div,.menu,.rail-menu{overflow:hidden}
+/* focus rings sit inside clipped containers so they are never cut off */
+.rows :focus-visible,.qcard:focus-visible,.card :focus-visible{outline-offset:-2px}
+/* a focused field shows one ring: its own border turns blue */
+.input:focus,.input:focus-visible{outline:none;border-color:var(--sel);box-shadow:0 0 0 1px var(--sel)}
 
 </style>
 </head>
@@ -1406,7 +1433,7 @@ var MN = {
   'This week at the agency':'Энэ долоо хоногийн хуваарь', 'Completed {n}':'Дууссан {n}',
   'This card is always your next step. Finish it and the next one moves up.':'Энд үргэлж таны дараагийн хийх ажил харагдана. Дуусгахаар дараагийнх нь гарч ирнэ.', 'OK':'Ойлголоо',
   '{name} asked for changes':'{name} засвар хүссэн', 'You are working on this':'Та хийж байна', 'Not started yet':'Хараахан эхлээгүй',
-  'Waiting for {name} to review':'{name} хянахыг хүлээж байна', 'Approved':'Батлагдсан',
+  'Waiting for {name} to review':'{name} хянаж байна', 'Approved':'Батлагдсан',
   'Start':'Эхлэх', 'Send your work':'Ажлаа илгээх', 'Send fixed version':'Зассан хувилбар илгээх',
   'See notes on the image':'Зураг дээрх тэмдэглэлийг харах', 'See last version':'Сүүлийн хувилбарыг харах', '{n} notes':'{n} тэмдэглэл',
   'Open Drive folder':'Drive хавтас нээх', 'Started. Send it when it is ready.':'Эхэллээ. Бэлэн болохоор илгээгээрэй.',
@@ -1498,12 +1525,12 @@ var MN = {
   'Versions':'Хувилбар',
   'sent today':'өнөөдөр илгээсэн',
   'waiting {n} days':'{n} хоног хүлээж байна',
-  '{n} pieces of work are waiting for your eye.':'{n} ажил таны хяналтыг хүлээж байна.',
+  '{n} pieces of work are waiting for your eye.':'Танд хянах {n} ажил байна.',
   'Nothing waiting for you. The team is heads down.':'Танд хянах ажил алга. Баг ажлаа хийж байна.',
   'approved this week':'энэ долоо хоногт батлагдсан',
   'sent back this week':'энэ долоо хоногт буцаасан',
   'running late':'хугацаа хэтэрсэн',
-  'Waiting for you':'Таны хяналт хүлээж буй',
+  'Waiting for you':'Таны хянах ажил',
   '{n} projects':'{n} төсөл',
   'Sample data':'Жишээ мэдээлэл',
   'The tool came with {n} sample items so you can see how it feels. Clear them when the team starts for real.':'Туршиж үзэхэд зориулж {n} жишээ мэдээлэл оруулсан. Баг жинхэнэ ажлаа эхлэхэд устгаарай.',
@@ -1620,8 +1647,9 @@ var MN = {
   "Here is how the agency is doing today.":"Агентлагийн өнөөдрийн байдал.","Active projects":"Идэвхтэй төсөл","Approved this week":"Энэ долоо хоногт батлагдсан","What everyone is on":"Хэн юу хийж байна",
   "Open finance":"Санхүү нээх","Money in and out, sales against the plan, payroll":"Орлого, зарлага, борлуулалтын гүйцэтгэл, цалин",
   'Removed {name}':'{name}-г хаслаа', 'Write a name.':'Нэр бичнэ үү.', 'Reset sign-in':'Нэвтрэлтийг цэвэрлэх',
-  "Clients":"Харилцагчид", "All clients":"Бүх харилцагч", "New client":"Шинэ харилцагч", "Edit client":"Харилцагч засах", "Delete client":"Харилцагч устгах", "No client":"Харилцагчгүй", "Choose a client":"Харилцагч сонгох", "Choose a client.":"Харилцагчаа сонгоно уу.", "Add a client first.":"Эхлээд харилцагч нэмнэ үү.", "+ New client":"+ Шинэ харилцагч", "No project":"Төсөлгүй", "{n} open tasks":"{n} нээлттэй ажил", "{n} without a project":"төсөлгүй {n} ажил", "{n} clients":"{n} харилцагч", "Every project and task belongs to a client. Open one to see all its work.":"Төсөл, ажил бүр аль нэг харилцагчид хамаарна. Харилцагчаа нээгээд бүх ажлыг нь харна уу.", "Active":"Идэвхтэй", "No clients yet. Add the first one.":"Одоогоор харилцагч алга. Эхнийхээ нэмээрэй.", "Open tasks":"Нээлттэй ажил", "No projects yet.":"Одоогоор төсөл алга.", "Tasks without a project":"Төсөлгүй ажил", "Without a project":"Төсөлгүй", "Small one-off tasks for this client go here. Add one with Add task and leave the project empty.":"Энэ харилцагчийн жижиг, нэг удаагийн ажлууд энд байна. \"Ажил нэмэх\"-ээр нэмээд төслийг нь хоосон орхиорой.", "Search clients and projects":"Харилцагч, төсөл хайх", "Client saved":"Харилцагч хадгалагдлаа", "Client added":"Харилцагч нэмэгдлээ", "Client deleted":"Харилцагч устлаа", "What to know about this client":"Энэ харилцагчийн талаар мэдвэл зохих зүйл", "Move or delete its projects and tasks first.":"Эхлээд төсөл, ажлуудыг нь өөр харилцагч руу шилжүүлэх эсвэл устгана уу.", "{name} is already a client.":"{name} аль хэдийн бүртгэлтэй байна.", "You are in {name}'s account as super admin.":"Та {name}-н бүртгэлээр супер админ эрхээр орсон байна.", "Back to {name}":"{name} руу буцах", "Super admin: {name}. Tap anyone to open their account without a PIN.":"Супер админ: {name}. Хүссэн хүнийхээ нэр дээр дарж PIN-гүйгээр орно.", "Lock":"Түгжих", "Super admin":"Супер админ", "Open account":"Бүртгэлээр нь орох", "Super admin locked. Every account needs its own PIN again.":"Супер админ эрх түгжигдлээ. Одоо хүн бүр өөрийн PIN-ээр орно.", "Forgot it? Ask Tulgaa, Suvdaa or Reka to reset your PIN.":"Мартсан уу? PIN-ээ Tulgaa, Suvdaa эсвэл Reka-аар шинэчлүүлээрэй.", "Choose a PM":"PM сонгох", "Choose a PM for this client.":"Энэ харилцагчид PM сонгоно уу.", "Done":"Дууссан", "Money for this client":"Энэ харилцагчийн санхүү", "Needs a PM":"PM хэрэгтэй", "New client name":"Шинэ харилцагчийн нэр", "No PM":"PM-гүй", "No PM is set for these. Any PM can review them.":"Эдгээрт PM томилоогүй. Аль ч PM хянаж болно.", "No sales for this client in Finance yet.":"Санхүүд энэ харилцагчийн борлуулалт бүртгэгдээгүй байна.", "Now choose your own 4-digit PIN":"Одоо өөрийн 4 оронтой PIN-ээ сонгоно уу", "Open finance to see contracts, payments and what is owed.":"Гэрээ, төлбөр, үлдэгдлийг харахын тулд санхүүгээ нээнэ үү.", "Paid":"Төлөгдсөн", "Project deleted. Its {n} tasks stay with the client.":"Төсөл устлаа. Түүний {n} ажил харилцагч дээрээ үлдэв.", "Tell {name} this PIN. The first time they use it, they choose their own.":"Энэ PIN-ийг {name}-д хэлээрэй. Анх нэвтрэхдээ өөрийн PIN-ээ сонгоно.", "Temporary PIN":"Түр PIN", "Temporary PIN for {name}":"{name}-н түр PIN", "Temporary PIN set. {name} chooses their own when they sign in.":"Түр PIN тохирууллаа. {name} нэвтрэхдээ өөрийн PIN-ээ сонгоно.", "This looks like {name}. Pick it from the list, or press Create again to add a new client.":"{name} гэсэн харилцагч бүртгэлтэй байна. Жагсаалтаас сонгох, эсвэл шинээр нэмэх бол \"Үүсгэх\"-ийг дахин дарна уу.", "This looks like {name}. Press Save again if it really is a different client.":"{name} гэсэн харилцагч бүртгэлтэй байна. Өөр харилцагч бол \"Хадгалах\"-ыг дахин дарна уу.", "Use 4 digits.":"4 оронтой тоо оруулна уу.", "Waiting for a PM to review":"PM-ийн хяналтыг хүлээж байна", "Waiting for other PMs {n}":"Бусад PM-ийн хяналтад {n}", "by {name}":"{name} хийсэн", "{n} sales":"{n} борлуулалт",
-  "+ Add several at once":"+ Олон ажил зэрэг нэмэх", "Add files":"Файл нэмэх", "Back to one task":"Нэг ажил болгох", "Brief files":"Брифийн файлууд", "Change history {n}":"Өөрчлөлтийн түүх {n}", "Choose an image for the logo.":"Логонд зураг сонгоно уу.", "Client files":"Харилцагчийн файлууд", "Client moved to the trash":"Харилцагчийг хогийн сав руу хийлээ", "Creates {n} steps up to the deadline, with nobody on them yet. You choose who does each.":"Эцсийн хугацаа хүртэл {n} алхам үүснэ. Хэн хийхийг та алхам бүр дээр сонгоно.", "Deleted clients, projects and tasks stay here for 30 days. Restore puts them back where they were.":"Устгасан харилцагч, төсөл, ажил энд 30 хоног хадгалагдана. \"Сэргээх\" дарвал байсан газарт нь буцаана.", "Everyone is done. The task is closed.":"Бүгд хэсгээ дуусгалаа. Ажил хаагдлаа.", "File removed":"Файлыг хаслаа", "Files added":"Файл нэмэгдлээ", "Give each one to someone.":"Тус бүрийг хэн нэгэнд өгнө үү.", "Holiday":"Амралт, баяр", "Logo saved":"Лого хадгалагдлаа", "My part is done":"Миний хэсэг дууссан", "No files yet.":"Файл алга.", "Nobody on these yet":"Хүн оноогоогүй ажил", "Not assigned":"Хүн оноогоогүй", "Party":"Үдэшлэг", "Project PM":"Төслийн PM", "Project PM: {name}":"Төслийн PM: {name}", "Project moved to the trash":"Төслийг хогийн сав руу хийлээ", "Project moved to the trash. Its {n} tasks stay with the client.":"Төслийг хогийн сав руу хийлээ. {n} ажил нь харилцагч дээрээ үлдлээ.", "Restore":"Сэргээх", "Restored":"Сэргээлээ", "Reviewer":"Хянах хүн", "Task added. Nobody is on it yet.":"Ажил нэмэгдлээ. Одоогоор хүн оноогоогүй байна.", "Task moved to the trash":"Ажлыг хогийн сав руу хийлээ", "Tasks, one per line":"Ажлууд, мөр бүрт нэгийг", "The trash is empty.":"Хогийн сав хоосон байна.", "Training":"Сургалт", "Trash":"Хогийн сав", "Trip":"Аялал", "Until":"Хүртэл", "Who reviews it?":"Хэн хянах вэ?", "Who? You can pick several.":"Хэн хийх вэ? Хэд хэдэн хүн сонгож болно.", "Write a message":"Мессеж бичих", "Your part is done. Waiting for {names}.":"Таны хэсэг дууссан. {names}-г хүлээж байна.", "e.g. Poster 1: New Year sale":"жишээ нь: Постер 1, Шинэ жилийн хямдрал", "{name} is over 50 MB. Share it as a Drive link instead.":"{name} 50 MB-аас том байна. Drive холбоосоор илгээгээрэй.", "{n} days left":"{n} хоног үлдсэн", "{n} tasks added":"{n} ажил нэмэгдлээ", "Add logo":"Лого нэмэх", "Change logo":"Лого солих", "Write at least one task, one per line.":"Мөр бүрт нэг ажил бичнэ үү.", "added the client":"харилцагчийг нэмсэн", "added the file {name}":"{name} файлыг нэмсэн", "added the task {title}":"«{title}» ажлыг нэмсэн", "added {n} tasks":"{n} ажил нэмсэн", "approved {title}":"«{title}»-г баталсан", "archived the client":"харилцагчийг архивласан", "archived the project {name}":"«{name}» төслийг архивласан", "changed the logo":"логог сольсон", "created the project {name}":"«{name}» төслийг үүсгэсэн", "delivered {name}":"«{name}»-г хүлээлгэн өгсөн", "moved the client {name} to the trash":"«{name}» харилцагчийг хогийн сав руу хийсэн", "moved the project {name} to the trash":"«{name}» төслийг хогийн сав руу хийсэн", "moved the task {title} to the trash":"«{title}» ажлыг хогийн сав руу хийсэн", "put {names} on {title}":"«{title}» ажилд {names}-г оноосон", "renamed the client to {name}":"харилцагчийн нэрийг «{name}» болгосон", "restored the client":"харилцагчийг сэргээсэн", "restored the project {name}":"«{name}» төслийг сэргээсэн", "restored {name} from the trash":"«{name}»-г хогийн савнаас сэргээсэн", "sent {title} back with notes":"«{title}»-г засвартай буцаасан"
+  "Clients":"Харилцагчид", "All clients":"Бүх харилцагч", "New client":"Шинэ харилцагч", "Edit client":"Харилцагч засах", "Delete client":"Харилцагч устгах", "No client":"Харилцагчгүй", "Choose a client":"Харилцагч сонгох", "Choose a client.":"Харилцагчаа сонгоно уу.", "Add a client first.":"Эхлээд харилцагч нэмнэ үү.", "+ New client":"+ Шинэ харилцагч", "No project":"Төсөлгүй", "{n} open tasks":"{n} нээлттэй ажил", "{n} without a project":"төсөлгүй {n} ажил", "{n} clients":"{n} харилцагч", "Every project and task belongs to a client. Open one to see all its work.":"Төсөл, ажил бүр аль нэг харилцагчид хамаарна. Харилцагчаа нээгээд бүх ажлыг нь харна уу.", "Active":"Идэвхтэй", "No clients yet. Add the first one.":"Одоогоор харилцагч алга. Эхнийхээ нэмээрэй.", "Open tasks":"Нээлттэй ажил", "No projects yet.":"Одоогоор төсөл алга.", "Tasks without a project":"Төсөлгүй ажил", "Without a project":"Төсөлгүй", "Small one-off tasks for this client go here. Add one with Add task and leave the project empty.":"Энэ харилцагчийн жижиг, нэг удаагийн ажлууд энд байна. \"Ажил нэмэх\"-ээр нэмээд төслийг нь хоосон орхиорой.", "Search clients and projects":"Харилцагч, төсөл хайх", "Client saved":"Харилцагч хадгалагдлаа", "Client added":"Харилцагч нэмэгдлээ", "Client deleted":"Харилцагч устлаа", "What to know about this client":"Энэ харилцагчийн талаар мэдвэл зохих зүйл", "Move or delete its projects and tasks first.":"Эхлээд төсөл, ажлуудыг нь өөр харилцагч руу шилжүүлэх эсвэл устгана уу.", "{name} is already a client.":"{name} аль хэдийн бүртгэлтэй байна.", "You are in {name}'s account as super admin.":"Та {name}-н бүртгэлээр супер админ эрхээр орсон байна.", "Back to {name}":"{name} руу буцах", "Super admin: {name}. Tap anyone to open their account without a PIN.":"Супер админ: {name}. Хүссэн хүнийхээ нэр дээр дарж PIN-гүйгээр орно.", "Lock":"Түгжих", "Super admin":"Супер админ", "Open account":"Бүртгэлээр нь орох", "Super admin locked. Every account needs its own PIN again.":"Супер админ эрх түгжигдлээ. Одоо хүн бүр өөрийн PIN-ээр орно.", "Forgot it? Ask Tulgaa, Suvdaa or Reka to reset your PIN.":"Мартсан уу? PIN-ээ Tulgaa, Suvdaa эсвэл Reka-аар шинэчлүүлээрэй.", "Choose a PM":"PM сонгох", "Choose a PM for this client.":"Энэ харилцагчид PM сонгоно уу.", "Done":"Дууссан", "Money for this client":"Энэ харилцагчийн санхүү", "Needs a PM":"PM хэрэгтэй", "New client name":"Шинэ харилцагчийн нэр", "No PM":"PM-гүй", "No PM is set for these. Any PM can review them.":"Эдгээрт PM томилоогүй. Аль ч PM хянаж болно.", "No sales for this client in Finance yet.":"Санхүүд энэ харилцагчийн борлуулалт бүртгэгдээгүй байна.", "Now choose your own 4-digit PIN":"Одоо өөрийн 4 оронтой PIN-ээ сонгоно уу", "Open finance to see contracts, payments and what is owed.":"Гэрээ, төлбөр, үлдэгдлийг харахын тулд санхүүгээ нээнэ үү.", "Paid":"Төлөгдсөн", "Project deleted. Its {n} tasks stay with the client.":"Төсөл устлаа. Түүний {n} ажил харилцагч дээрээ үлдэв.", "Tell {name} this PIN. The first time they use it, they choose their own.":"Энэ PIN-ийг {name}-д хэлээрэй. Анх нэвтрэхдээ өөрийн PIN-ээ сонгоно.", "Temporary PIN":"Түр PIN", "Temporary PIN for {name}":"{name}-н түр PIN", "Temporary PIN set. {name} chooses their own when they sign in.":"Түр PIN тохирууллаа. {name} нэвтрэхдээ өөрийн PIN-ээ сонгоно.", "This looks like {name}. Pick it from the list, or press Create again to add a new client.":"{name} гэсэн харилцагч бүртгэлтэй байна. Жагсаалтаас сонгох, эсвэл шинээр нэмэх бол \"Үүсгэх\"-ийг дахин дарна уу.", "This looks like {name}. Press Save again if it really is a different client.":"{name} гэсэн харилцагч бүртгэлтэй байна. Өөр харилцагч бол \"Хадгалах\"-ыг дахин дарна уу.", "Use 4 digits.":"4 оронтой тоо оруулна уу.", "Waiting for a PM to review":"Хянах PM томилоогүй", "Waiting for other PMs {n}":"Бусад PM-ийн хянах ажил {n}", "by {name}":"{name} хийсэн", "{n} sales":"{n} борлуулалт",
+  "+ Add several at once":"+ Олон ажил зэрэг нэмэх", "Add files":"Файл нэмэх", "Back to one task":"Нэг ажил болгох", "Brief files":"Брифийн файлууд", "Change history {n}":"Өөрчлөлтийн түүх {n}", "Choose an image for the logo.":"Логонд зураг сонгоно уу.", "Client files":"Харилцагчийн файлууд", "Client moved to the trash":"Харилцагчийг хогийн сав руу хийлээ", "Creates {n} steps up to the deadline, with nobody on them yet. You choose who does each.":"Эцсийн хугацаа хүртэл {n} алхам үүснэ. Хэн хийхийг та алхам бүр дээр сонгоно.", "Deleted clients, projects and tasks stay here for 30 days. Restore puts them back where they were.":"Устгасан харилцагч, төсөл, ажил энд 30 хоног хадгалагдана. \"Сэргээх\" дарвал байсан газарт нь буцаана.", "Everyone is done. The task is closed.":"Бүгд хэсгээ дуусгалаа. Ажил хаагдлаа.", "File removed":"Файлыг хаслаа", "Files added":"Файл нэмэгдлээ", "Give each one to someone.":"Тус бүрийг хэн нэгэнд өгнө үү.", "Holiday":"Амралт, баяр", "Logo saved":"Лого хадгалагдлаа", "My part is done":"Миний хэсэг дууссан", "No files yet.":"Файл алга.", "Nobody on these yet":"Хүн оноогоогүй ажил", "Not assigned":"Хүн оноогоогүй", "Party":"Үдэшлэг", "Project PM":"Төслийн PM", "Project PM: {name}":"Төслийн PM: {name}", "Project moved to the trash":"Төслийг хогийн сав руу хийлээ", "Project moved to the trash. Its {n} tasks stay with the client.":"Төслийг хогийн сав руу хийлээ. {n} ажил нь харилцагч дээрээ үлдлээ.", "Restore":"Сэргээх", "Restored":"Сэргээлээ", "Reviewer":"Хянах хүн", "Task added. Nobody is on it yet.":"Ажил нэмэгдлээ. Одоогоор хүн оноогоогүй байна.", "Task moved to the trash":"Ажлыг хогийн сав руу хийлээ", "Tasks, one per line":"Ажлууд, мөр бүрт нэгийг", "The trash is empty.":"Хогийн сав хоосон байна.", "Training":"Сургалт", "Trash":"Хогийн сав", "Trip":"Аялал", "Until":"Хүртэл", "Who reviews it?":"Хэн хянах вэ?", "Who? You can pick several.":"Хэн хийх вэ? Хэд хэдэн хүн сонгож болно.", "Write a message":"Мессеж бичих", "Your part is done. Waiting for {names}.":"Таны хэсэг дууссан. {names}-г хүлээж байна.", "e.g. Poster 1: New Year sale":"жишээ нь: Постер 1, Шинэ жилийн хямдрал", "{name} is over 50 MB. Share it as a Drive link instead.":"{name} 50 MB-аас том байна. Drive холбоосоор илгээгээрэй.", "{n} days left":"{n} хоног үлдсэн", "{n} tasks added":"{n} ажил нэмэгдлээ", "Add logo":"Лого нэмэх", "Change logo":"Лого солих", "Write at least one task, one per line.":"Мөр бүрт нэг ажил бичнэ үү.", "added the client":"харилцагчийг нэмсэн", "added the file {name}":"{name} файлыг нэмсэн", "added the task {title}":"«{title}» ажлыг нэмсэн", "added {n} tasks":"{n} ажил нэмсэн", "approved {title}":"«{title}»-г баталсан", "archived the client":"харилцагчийг архивласан", "archived the project {name}":"«{name}» төслийг архивласан", "changed the logo":"логог сольсон", "created the project {name}":"«{name}» төслийг үүсгэсэн", "delivered {name}":"«{name}»-г хүлээлгэн өгсөн", "moved the client {name} to the trash":"«{name}» харилцагчийг хогийн сав руу хийсэн", "moved the project {name} to the trash":"«{name}» төслийг хогийн сав руу хийсэн", "moved the task {title} to the trash":"«{title}» ажлыг хогийн сав руу хийсэн", "put {names} on {title}":"«{title}» ажилд {names}-г оноосон", "renamed the client to {name}":"харилцагчийн нэрийг «{name}» болгосон", "restored the client":"харилцагчийг сэргээсэн", "restored the project {name}":"«{name}» төслийг сэргээсэн", "restored {name} from the trash":"«{name}»-г хогийн савнаас сэргээсэн", "sent {title} back with notes":"«{title}»-г засвартай буцаасан",
+  "In review":"Хянагдаж байна", "Click a task to see its details here.":"Ажил дээр дарвал дэлгэрэнгүй нь энд гарна.", "or send your work for review":"эсвэл ажлаа хянуулахаар илгээх", "Reviewed by {name}":"Хянах: {name}", "the project PM":"төслийн PM", "More options: reviewer, brief, references":"Нэмэлт: хянах хүн, бриф, референс", "Quick tour":"Товч танилцуулга", "The agency today: active projects, work in review and what everyone is on.":"Агентлагийн өнөөдрийн байдал: идэвхтэй төсөл, хянагдаж буй ажил, хэн юу хийж байгаа.", "Production lists every client and project. Click one to open it.":"Үйлдвэрлэл хэсэгт бүх харилцагч, төсөл байна. Аль нэг дээр дарж нээнэ.", "Review holds the work waiting for you. Click a card to see it full size and mark what to change.":"Хянах хэсэгт таны хянах ажлууд байна. Карт дээр дарж томоор харж, засах газраа тэмдэглэнэ.", "The red + adds tasks, projects and clients. One task can go to several people.":"Улаан + товчоор ажил, төсөл, харилцагч нэмнэ. Нэг ажлыг хэд хэдэн хүнд өгч болно.", "Click a task to see and change its details on the right.":"Ажил дээр дарвал баруун талд дэлгэрэнгүй нь гарч, засаж болно.", "Deleted things wait 30 days in the Trash, in your account menu.":"Устгасан зүйл Хогийн саванд 30 хоног хадгалагдана. Хогийн сав таны нэрийн цэсэнд бий.", "The big card is always your next task. Press Start, then send your work when it is ready.":"Том карт бол таны дараагийн ажил. \"Эхлэх\" дарж эхлээд, бэлэн болохоор ажлаа илгээнэ.", "Click any task to see its details, messages and files on the right.":"Ажил дээр дарвал баруун талд дэлгэрэнгүй, мессеж, файл нь гарна.", "The red + adds a task or a project.":"Улаан + товчоор ажил, төсөл нэмнэ.", "Questions for your PM go in the task's messages.":"PM-ээс асуух зүйлээ ажлын мессежээр бичээрэй."
 };
 function L(en, vars){
   var s = (LANG==='mn' && MN[en]) ? MN[en] : en;
@@ -1661,7 +1689,7 @@ function nextFriday(){ var n=(5-TODAY.getDay()+7)%7; return n===0?7:n; }
 
 // ================= State =================
 var ROLES = { pm:'Project manager', designer:'Graphic designer', video:'Videographer', exec:'Management' };
-var STATUS = { todo:'Not started', doing:'In progress', review:'Needs feedback', done:'Completed' };
+var STATUS = { todo:'Not started', doing:'In progress', review:'In review', done:'Completed' };
 // Event colours carry meaning: blue talks (calm, trust), orange makes (energy), red is a hard line (urgency), sage rests (calm)
 var KINDS = { meeting:{label:'Meeting',color:'#2F5DA8'}, shoot:{label:'Shoot',color:'#C2410C'}, deadline:{label:'Deadline',color:'#DA1F34'}, off:{label:'Day off',color:'#5E8C76'}, party:{label:'Party',color:'#9D4E8A'}, trip:{label:'Trip',color:'#0F766E'}, training:{label:'Training',color:'#4F46E5'}, holiday:{label:'Holiday',color:'#6B4F3A'} };
 // Project identity colours avoid red and the status greens and ambers, so a project dot is never mistaken for an alert or a state
@@ -3216,6 +3244,7 @@ function vMenu(){
     (tgOn()?'<button class="menu-item" data-act="tg" role="menuitem">'+ICON.send+esc(me().tgChat?L('Telegram connected'):L('Connect Telegram'))+(me().tgChat?'<span class="chip ok" style="margin-left:auto">'+ICON.check+'</span>':'')+'</button>':'')+
     '<button class="menu-item" data-act="keys" role="menuitem">'+ICON.key+esc(L('Keyboard shortcuts'))+'<kbd>?</kbd></button>'+
     (isPM()||isAdmin()?'<button class="menu-item" data-act="go" data-v="settings" role="menuitem">'+ICON.users+esc(L('Team settings'))+'</button>':'')+
+    (canManage()?'<button class="menu-item" data-act="go" data-v="trash" role="menuitem">'+ICON.x+esc(L('Trash'))+(S.trash.length?'<span class="chip" style="margin-left:auto">'+S.trash.length+'</span>':'')+'</button>':'')+
     '<button class="menu-item" data-act="switch" role="menuitem">'+ICON.swap+esc(L('Switch person'))+'</button>'+
   '</div>';
 }
@@ -3248,18 +3277,18 @@ function vHome(){
   var next=todo[0], rest=todo.slice(1);
   var lede = !next ? '' : changesAsked(next) ? L('{name} sent notes back. Fix them first, the rest can wait.',{name:pmOf(next).name}) : todo.length===1 ? L('One thing on your desk today.') : L('{n} things on your desk. Start with the one below.',{n:todo.length});
   var h='<header><div class="eyebrow">'+esc(today())+'</div><h1 class="display">'+esc(greeting())+', '+esc(u.name)+'<span class="dot">.</span></h1>'+(lede?'<p class="lede">'+esc(lede)+'</p>':'')+''+'</header>';
+  h+=guideBlock();
   h+=annBlock();
   if(!next) h+=zeroBlock();
   else {
     var p=taskProj(next), due=dueLabel(next.due), vb=verb(next), v=last(next), drive=safeUrl(p.drive), ch=changesAsked(next);
-    if(!hinted()) h+='<div class="hint-pop" role="note">'+esc(L('This card is always your next step. Finish it and the next one moves up.'))+'<button class="btn sm" data-act="hinted">'+esc(L('OK'))+'</button></div>';
     h+='<section class="focus" aria-label="'+esc(L('Next task'))+'"><div class="focus-b">'+
-      '<div class="focus-top"><span class="pdot" style="background:'+esc(p.color)+'"></span>'+esc(p.client)+'<span class="chip '+due.tone+'">'+esc(due.t)+'</span>'+(drive?'<a class="tp-link" href="'+esc(drive)+'" target="_blank" rel="noopener">'+ICON.folder+esc(L('Drive folder'))+'</a>':'')+'</div>'+
+      '<div class="focus-top"><span class="pdot" style="background:'+esc(p.color)+'"></span>'+esc(p.client)+'<span class="chip '+due.tone+'">'+esc(due.t)+'</span>'+(pmOf(next).id?'<span class="chip">'+esc(L('Reviewed by {name}',{name:pmOf(next).name}))+'</span>':'')+(drive?'<a class="tp-link" href="'+esc(drive)+'" target="_blank" rel="noopener">'+ICON.folder+esc(L('Drive folder'))+'</a>':'')+'</div>'+
       '<h2 class="h2">'+esc(next.title)+'</h2>'+
       '<p class="state'+(ch?' red':'')+'">'+(ch||next.status==='doing'?'<span class="pulse"></span>':'')+esc(sentence(next))+'</p>'+
       (ch?'<ol class="notes-l">'+v.comments.map(function(c,i){return '<li><span class="num">'+(i+1)+'</span><span>'+esc(c.text)+(c.t?' <span class="chip">'+esc(tLabel(c))+'</span>':'')+'</span></li>';}).join('')+'</ol>':(next.brief?'<p class="brief">'+esc(next.brief)+'</p>':''))+
       (next.shoot?'<div class="shoot">'+ICON.pin+' '+esc(next.shoot)+'</div>':'')+
-      '<div class="focus-a">'+(S.readonly?'':'<button class="btn primary xl" data-act="'+vb.act+'" data-id="'+esc(next.id)+'">'+(vb.act==='start'?ICON.play:vb.act==='partdone'?ICON.check:ICON.upload)+esc(vb.label)+'<kbd>↵</kbd></button>')+(vb&&vb.act==='partdone'&&!S.readonly?'<button class="btn ghost xl" data-act="submit" data-id="'+esc(next.id)+'">'+ICON.upload+esc(L('Send your work'))+'</button>':'')+
+      '<div class="focus-a">'+(S.readonly?'':'<button class="btn primary xl" data-act="'+vb.act+'" data-id="'+esc(next.id)+'">'+(vb.act==='start'?ICON.play:vb.act==='partdone'?ICON.check:ICON.upload)+esc(vb.label)+'<kbd>↵</kbd></button>')+(vb&&vb.act==='partdone'&&!S.readonly?'<button class="lnk" data-act="submit" data-id="'+esc(next.id)+'">'+esc(L('or send your work for review'))+'</button>':'')+
         (v?'<button class="btn ghost xl" data-act="openreview" data-id="'+esc(next.id)+'">'+esc(ch?L('See notes on the image'):L('See last version'))+'</button>':'')+
         (!person(taskProj(next).pm).id?'':'<button class="btn ghost xl" data-act="thread" data-id="'+esc(next.id)+'">'+ICON.chat+esc(L('Ask {name}',{name:pmOf(next).name}))+((next.thread||[]).length?' <span class="chip">'+next.thread.length+'</span>':'')+'</button>')+'</div>'+
       '</div>'+
@@ -3268,7 +3297,7 @@ function vHome(){
     '</section>';
   }
   if(rest.length) h+='<div class="sec"><h3>'+esc(L('Up next'))+'</h3><span class="muted">'+rest.length+'</span></div><div class="rows">'+rest.map(row).join('')+'</div>';
-  if(waiting.length) h+='<div class="sec"><h3>'+esc(L('Waiting for review'))+'</h3><span class="muted">'+esc(L("You don't need to do anything"))+'</span></div><div class="rows">'+waiting.map(row).join('')+'</div>';
+  if(waiting.length) h+='<div class="sec"><h3>'+esc(L('In review'))+'</h3><span class="muted">'+esc(L("You don't need to do anything"))+'</span></div><div class="rows">'+waiting.map(row).join('')+'</div>';
   h+=agendaBlock();
   h+=wallBlock();
   if(done.length) h+='<details class="done"><summary>'+esc(L('Completed {n}',{n:done.length}))+'</summary><div class="rows">'+done.slice(-20).reverse().map(row).join('')+'</div></details>';
@@ -3312,11 +3341,20 @@ function weekBlock(editable){
     }).join('')+(editable&&!S.readonly?'<button class="dadd" data-act="newevent" data-date="'+di+'" aria-label="'+esc(L('Add to planner')+' '+md(x))+'">+</button>':'')+'</div>';
   }).join('')+'</div>';
 }
+// A short first-time guide for each role, shown once per person on this device
+function guideBlock(){
+  if(window.BO_BRIDGE || S.readonly) return '';
+  try{ if(localStorage.getItem('bo.guide.'+S.me)==='1') return ''; }catch(e){ if(S.guideDone) return ''; }
+  var lines=isExec()?['The agency today: active projects, work in review and what everyone is on.','Production lists every client and project. Click one to open it.']
+    :isPM()?['Review holds the work waiting for you. Click a card to see it full size and mark what to change.','The red + adds tasks, projects and clients. One task can go to several people.','Click a task to see and change its details on the right.','Deleted things wait 30 days in the Trash, in your account menu.']
+    :['The big card is always your next task. Press Start, then send your work when it is ready.','Click any task to see its details, messages and files on the right.','The red + adds a task or a project.','Questions for your PM go in the task\'s messages.'];
+  return '<section class="guide" role="note"><b>'+esc(L('Quick tour'))+'</b><ul>'+lines.map(function(x){ return '<li>'+esc(L(x))+'</li>'; }).join('')+'</ul><button class="btn sm" data-act="guided">'+esc(L('Got it'))+'</button></section>';
+}
 function hinted(){ if(window.BO_BRIDGE) return true; try{ return localStorage.getItem('bo.hint.'+S.me)==='1'; }catch(e){ return !!S.hintDone; } }
 function row(t){
   var p=taskProj(t), due=dueLabel(t.due), vb=S.readonly?null:verb(t);
   var right = vb ? '<button class="btn'+(vb.act==='submit'?' primary':'')+'" data-act="'+vb.act+'" data-id="'+esc(t.id)+'">'+esc(vb.label)+'</button>'
-    : t.status==='review' ? '<span class="chip red hide-s"><span class="dot"></span>'+esc(L('Needs feedback'))+'</span>' : t.status==='done' ? '<span class="chip ok">'+ICON.check+esc(L('Completed'))+'</span>' : '';
+    : t.status==='review' ? '<span class="chip red hide-s"><span class="dot"></span>'+esc(L('In review'))+'</span>' : t.status==='done' ? '<span class="chip ok">'+ICON.check+esc(L('Completed'))+'</span>' : '';
   return '<div class="rw"><span class="pdot" style="background:'+esc(p.color)+'"></span><button class="rw-m" data-act="'+(t.versions.length?'openreview':'info')+'" data-id="'+esc(t.id)+'"><b>'+esc(t.title)+'</b><span class="muted">'+esc(p.client)+(t.status==='done'?'':' · <span class="'+(due.tone==='red'?'red':'')+'">'+esc(due.t)+'</span>')+(t.shoot?' · '+esc(t.shoot):'')+'</span></button>'+right+'</div>';
 }
 
@@ -3390,6 +3428,7 @@ function vNeeds(){
   var late=S.tasks.filter(function(t){return (t.status==='todo'||t.status==='doing')&&days(t.due)<0&&mineP(t);});
   var st=weekStats();
   var h='<header><div class="eyebrow">'+esc(today())+'</div><h1 class="display">'+esc(greeting())+', '+esc(me().name)+'<span class="dot">.</span></h1><p class="lede">'+esc(fb.length?L('{n} pieces of work are waiting for your eye.',{n:fb.length}):L('Nothing waiting for you. The team is heads down.'))+'</p></header>';
+  h+=guideBlock();
   h+=annBlock();
   h+='<div class="stats"><div class="stat ink"><b>'+st.approved+'</b><span>'+esc(L('approved this week'))+'</span></div><div class="stat"><b>'+st.back+'</b><span>'+esc(L('sent back this week'))+'</span></div><div class="stat"><b'+(st.late?' class="red"':'')+'>'+st.late+'</b><span>'+esc(L('running late'))+'</span></div></div>';
   if(fb.length) h+='<div class="sec"><h3>'+esc(L('Waiting for you'))+'</h3><span class="muted">'+fb.length+'</span></div>'+queueCards(fb);
@@ -3463,7 +3502,7 @@ function vClient(){
     (drive?'<a class="btn ghost" href="'+esc(drive)+'" target="_blank" rel="noopener">'+ICON.folder+esc(L('Open Drive folder'))+'</a>':'')+
     (ed?'<button class="btn ghost" data-act="editclient" data-id="'+esc(c.id)+'">'+esc(L('Edit'))+'</button><label class="btn ghost">'+ICON.image+'<span>'+esc(L(c.logo||c.logoUrl?'Change logo':'Add logo'))+'</span><input type="file" accept="image/*" class="sr" data-logo="'+esc(c.id)+'"></label>':'')+(canCreate()?'<button class="btn ghost" data-act="newproj" data-client="'+esc(c.id)+'">'+ICON.folder+esc(L('New project'))+'</button>':'')+
     (S.readonly?'':'<button class="btn primary" data-act="newtask" data-client="'+esc(c.id)+'">'+ICON.plus+esc(L('Add task'))+'</button>')+'</div></header>';
-  h+='<div class="fin-stats">'+statTile(L('Projects'), String(live.length), '')+statTile(L('Open tasks'), String(ts.filter(function(t){ return t.status!=='done'; }).length), '')+statTile(L('Waiting for review'), String(ts.filter(function(t){ return t.status==='review'; }).length), '')+statTile(L('Without a project'), String(lo.length), '')+'</div>';
+  h+='<div class="fin-stats">'+statTile(L('Projects'), String(live.length), '')+statTile(L('Open tasks'), String(ts.filter(function(t){ return t.status!=='done'; }).length), '')+statTile(L('In review'), String(ts.filter(function(t){ return t.status==='review'; }).length), '')+statTile(L('Without a project'), String(lo.length), '')+'</div>';
   if(c.contact||c.notes) h+='<div class="pinfo">'+(c.notes?'<div class="pbrief"><div class="eyebrow">'+esc(L('Notes'))+'</div><p>'+esc(c.notes)+'</p></div>':'')+'<div class="pmeta">'+(c.contact?'<div><div class="eyebrow">'+esc(L('Client contact'))+'</div><b>'+esc(c.contact)+'</b></div>':'')+'</div></div>';
   h+=clientMoney(c);
   if((c.files||[]).length || canCreate()) h+='<div class="sec"><h3>'+esc(L('Client files'))+'</h3><span class="muted">'+(c.files||[]).length+'</span></div>'+filesBlock('clients', c, canCreate(), canManage());
@@ -3537,8 +3576,9 @@ function vDash(){
   var act=S.projects.filter(function(p){ return !p.archived && !p.delivered; }), rev=S.tasks.filter(function(t){return t.status==='review';}).length;
   var late=S.tasks.filter(function(t){return t.status!=='done'&&days(t.due)<0;}).length, st=weekStats();
   var h='<header><div class="eyebrow">'+esc(today())+'</div><h1 class="display">'+esc(greeting())+', '+esc(me().name)+'<span class="dot">.</span></h1><p class="lede">'+esc(L('Here is how the agency is doing today.'))+'</p></header>';
+  h+=guideBlock();
   h+=annBlock();
-  h+='<div class="fin-stats">'+statTile(L('Active projects'), String(act.length), '')+statTile(L('Waiting for review'), String(rev), '')+statTile(L('Running late'), String(late), '', late?'neg':'')+statTile(L('Approved this week'), String(st.approved), '', 'ink')+'</div>';
+  h+='<div class="fin-stats">'+statTile(L('Active projects'), String(act.length), '')+statTile(L('In review'), String(rev), '')+statTile(L('Running late'), String(late), '', late?'neg':'')+statTile(L('Approved this week'), String(st.approved), '', 'ink')+'</div>';
   var people=S.people.filter(function(p){ return p.role==='designer'||p.role==='video'||p.role==='pm'; });
   var maxA=Math.max(1,Math.max.apply(null,people.map(function(p){ return p.role==='pm'?S.tasks.filter(function(t){return t.status==='review'&&reviewerId(t)===p.id;}).length:active(p.id); })));
   h+='<div class="sec"><h3>'+esc(L('Team'))+'</h3><span class="muted">'+esc(L('What everyone is on'))+'</span></div><div class="rows">'+people.map(function(p){
@@ -3949,7 +3989,7 @@ Object.assign(MN, {
   'Changes in this session':'Энэ удаагийн өөрчлөлт', 'Layout reset':'Байрлал сэргээгдлээ', 'Panels hidden. Press Tab to bring them back.':'Самбарууд нуугдлаа. Tab дарж гаргана.',
   'Deleted {n} tasks':'{n} ажил устгалаа', 'Updated {n} items':'{n} зүйл шинэчиллээ', 'Only you can change this.':'Үүнийг өөрчлөх эрх танд алга.',
   'Select something to see its details here.':'Аль нэгийг сонговол дэлгэрэнгүй нь энд гарна.', 'Double-click or Enter opens it.':'Давхар дарах эсвэл Enter дарж нээнэ.',
-  'Next deadline':'Дараагийн хугацаа', 'Events today':'Өнөөдрийн хуваарь', 'Waiting for review':'Хяналт хүлээж буй',
+  'Next deadline':'Дараагийн хугацаа', 'Events today':'Өнөөдрийн хуваарь', 'Waiting for review':'Хянагдаж байна',
   'Active projects':'Идэвхтэй төсөл', 'Delivered':'Хүлээлгэн өгсөн', 'Archived':'Архивласан', 'Events this week':'Энэ долоо хоногийн хуваарь', 'Shoots':'Зураг авалт',
   'Busiest':'Хамгийн их ачаалалтай', 'Oldest wait':'Хамгийн удаан хүлээсэн', 'Money in':'Орлого', 'Money out':'Зарлага', 'Net':'Цэвэр дүн',
   'New':'Шинэ', 'New project':'Шинэ төсөл', 'Add transaction':'Гүйлгээ нэмэх', 'Thread':'Асуулт, хариулт', 'Category':'Ангилал', 'Job':'Ажил',
@@ -4181,7 +4221,8 @@ window.addEventListener('resize', function(){ var was=S._small, now=isSmall(); S
 // ---------- task bar (one selected) and action bar (several) ----------
 function canEditTask(t){ return !S.readonly && t && (isPM() || isMember(t,S.me) || t.by===S.me); }
 function selBars(){
-  if(!S.sel.length || isSmall()&&S.sel.length===1) return '';
+  // one item: its actions live in the details panel, so no floating bar; several: the bulk bar
+  if(S.sel.length<2) return '';
   if(S.sel.length===1){
     var acts=taskBarActs(S.sel[0]); if(!acts.length) return '';
     return '<div class="taskbar glass" id="taskbar" role="toolbar" aria-label="'+esc(L('Actions'))+'" style="visibility:hidden">'+acts.map(function(a){ return '<button class="tb-b'+(a.primary?' primary':'')+'" '+a.attrs+'>'+esc(a.label)+(a.key?'<kbd>'+esc(a.key)+'</kbd>':'')+'</button>'; }).join('')+'</div>';
@@ -4190,7 +4231,7 @@ function selBars(){
   if(k==='task' && !S.readonly){
     h+='<label class="ab-f"><span>'+esc(L('Reassign'))+'</span><select class="input sm" id="ab-who"><option value=""></option>'+S.people.filter(function(p){ return p.role!=='exec'; }).map(function(p){ return '<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>'; }).join('')+'</select></label>';
     h+='<label class="ab-f"><span>'+esc(L('Move due date'))+'</span><input class="input sm" type="date" id="ab-due"></label>';
-    if(isPM()) h+='<button class="btn sm ghost" data-act="abdel">'+esc(L('Delete'))+'</button>';
+    if(canManage()) h+='<button class="btn sm ghost" data-act="abdel">'+esc(L('Delete'))+'</button>';
   }
   if(k==='tx' && FIN.unlocked){
     var txs=S.sel.map(function(s){ return FIN.data.fin_tx.filter(function(t){ return t.id===s.id; })[0]; }).filter(Boolean), ty=txs.length&&txs.every(function(t){ return t.type===txs[0].type; })?txs[0].type:null;
@@ -4235,6 +4276,12 @@ function insTask(id){
   var people=S.people.filter(function(x){ return x.role!=='exec'; });
   var h=insHead(p.color, p.client, t.title);
   h+='<div class="ins-state">'+chip(t.status)+'<span class="muted s13">'+esc(sentence(t))+'</span></div>';
+  // the main actions first: the person's next step, the reviewer's review, the viewer
+  var vbI=S.readonly?null:(isMember(t,S.me)?verb(t):null), acts='';
+  if(t.status==='review' && canReview(t) && v) acts+='<button class="btn primary sm" data-act="openreview" data-id="'+esc(t.id)+'" data-nosel="1">'+ICON.eye+esc(L('Review'))+'</button>';
+  else if(vbI) acts+='<button class="btn primary sm" data-act="'+vbI.act+'" data-id="'+esc(t.id)+'">'+esc(vbI.label)+'</button>'+(vbI.act==='partdone'?'<button class="lnk" data-act="submit" data-id="'+esc(t.id)+'">'+esc(L('or send your work for review'))+'</button>':'');
+  if(v && !(t.status==='review' && canReview(t))) acts+='<button class="btn sm" data-act="openreview" data-id="'+esc(t.id)+'" data-nosel="1">'+esc(L('Open viewer'))+'</button>';
+  if(acts) h+='<div class="ins-top-a">'+acts+'</div>';
   if(v) h+='<button class="ins-prev" data-act="openreview" data-id="'+esc(t.id)+'" data-nosel="1" aria-label="'+esc(L('Open the work full size'))+'">'+coverHtml(t)+'<span class="tag">v'+t.versions.length+'</span></button>';
   h+=insSec(L('Properties'),
     insRow(L('Title'), '<input class="input sm" data-ins="task:'+esc(t.id)+':title" value="'+esc(t.title)+'"'+dis+'>')+
@@ -4340,11 +4387,11 @@ function insDeal(id){
 function fcatColor(k){ var c=FIN_IN.concat(FIN_OUT,[FIN_MOVE]).filter(function(x){ return x.k===k; })[0]; return c?c.c:''; }
 function insSummary(ws){
   var stat=function(label, val, cls){ return '<div class="ins-stat"><b class="'+(cls||'')+'">'+esc(String(val))+'</b><span>'+esc(label)+'</span></div>'; };
-  var h='<div class="ins-empty"><p class="muted s13">'+esc(L('Select something to see its details here.'))+' '+esc(L('Double-click or Enter opens it.'))+'</p></div><div class="ins-stats">';
+  var h='<div class="ins-empty"><p class="muted s13">'+esc(L('Click a task to see its details here.'))+'</p></div><div class="ins-stats">';
   if(ws==='today' && isExec()) ws='production';
   if(ws==='today'){
     var mine=S.tasks.filter(function(t){ return isMember(t,S.me) && t.status!=='done' && !partDone(t,S.me); }), nx=mine.filter(function(t){ return t.status!=='review'; }).sort(function(a,b){ return String(a.due).localeCompare(String(b.due)); })[0];
-    h+=stat(L('Active tasks'), mine.filter(function(t){ return t.status!=='review'; }).length)+stat(L('Waiting for review'), mine.filter(function(t){ return t.status==='review'; }).length)+stat(L('Events today'), allEvents().filter(function(e){ return evOn(e,iso(TODAY)) && forMe(e); }).length)+(nx?stat(L('Next deadline'), dueLabel(nx.due).t, dueLabel(nx.due).tone==='red'?'red':''):'');
+    h+=stat(L('Active tasks'), mine.filter(function(t){ return t.status!=='review'; }).length)+stat(L('In review'), mine.filter(function(t){ return t.status==='review'; }).length)+stat(L('Events today'), allEvents().filter(function(e){ return evOn(e,iso(TODAY)) && forMe(e); }).length)+(nx?stat(L('Next deadline'), dueLabel(nx.due).t, dueLabel(nx.due).tone==='red'?'red':''):'');
   } else if(ws==='review'){
     var q=S.tasks.filter(function(t){ return t.status==='review' && reviewerId(t)===S.me; }), old=q.reduce(function(m,t){ var v=last(t); return Math.max(m, v?-days(v.date):0); },0);
     h+=stat(L('Waiting'), q.length, q.length?'warn-t':'')+stat(L('Oldest wait'), old?L('waited {n} days',{n:old}):'0', old>=3?'warn-t':'');
@@ -4402,7 +4449,9 @@ function undoLast(){
   h.undo(); h.done=true; render(); _toast(L('Undone'));
 }
 
-// ---------- clicks: select first, open on double-click or Enter ----------
+// ---------- clicks: one click opens, like any web app ----------
+// Projects, clients, people and events open on click. A task opens its details on the right (a sheet on phones);
+// review cards and wall images open the viewer. Ctrl, Cmd or Shift + click selects several for bulk changes.
 document.addEventListener('click', function(e){
   if(S.bypass || !S.me || S.view==='review') return;
   var b=e.target.closest('[data-act]'); if(!b) return;
@@ -4424,19 +4473,21 @@ document.addEventListener('click', function(e){
   if(a==='insdelev'){ e.stopImmediatePropagation(); var ge=S.events.filter(function(x){ return x.id===b.dataset.id; })[0]; if(!ge||!isPM()) return; destroy('events',ge.id); S.sel=[]; render(); toast(L('Removed from the planner'), function(){ add('events',ge); }); return; }
   if(a==='abdel'){ e.stopImmediatePropagation(); var gone=S.sel.map(function(s){ return task(s.id); }).filter(canDeleteTask); var ents=gone.map(function(t){ logIt('task.delete',{title:t.title, clientId:taskClientId(t), projectId:t.project||''}); return trashIt('tasks',t); }); S.sel=[]; render(); toast(L('Deleted {n} tasks',{n:gone.length}), function(){ ents.forEach(restoreTrash); }); return; }
   if(a==='abvat'){ e.stopImmediatePropagation(); bulkTx(function(t){ return t.type==='in'?['vat','done']:null; }); return; }
-  // selection: a row's own open action selects instead, when the frame is showing
   if(!SEL_KIND[a] || b.dataset.nosel || b.closest('.taskbar,.actionbar,.insp,.insp-sheet,#modal,.lp-drawer') && !b.closest('.lp')) return;
   if(!b.closest('#canvas') && !b.closest('.lp')) return;
-  if(a==='openreview' && b.closest('.lp')){ e.stopImmediatePropagation(); selectEl(b, e); return; }
-  e.stopImmediatePropagation(); e.preventDefault(); selectEl(b, e);
+  // several at once: Ctrl, Cmd or Shift + click
+  if(e.shiftKey||e.metaKey||e.ctrlKey){ e.stopImmediatePropagation(); e.preventDefault(); selectEl(b, e); return; }
+  // a task opens its details, except review cards and wall images, which open the viewer
+  if(SEL_KIND[a]==='task' && !b.closest('.qcard,.wimg,.lp')){ e.stopImmediatePropagation(); e.preventDefault(); showTask(b.dataset.id); return; }
+  // everything else runs its own open action
+  if(S.sel.length) S.sel=[];
 }, true);
-document.addEventListener('dblclick', function(e){
-  if(!S.me || S.view==='review') return;
-  var b=e.target.closest('[data-act]'); if(!b || !SEL_KIND[b.dataset.act] || b.dataset.nosel) return;
-  if(!b.closest('#canvas') && !b.closest('.lp')) return;
-  if(!isSel(SEL_KIND[b.dataset.act], b.dataset.id)) S.sel=[{k:SEL_KIND[b.dataset.act], id:b.dataset.id}];
-  e.preventDefault(); openSel();
-});
+// Show one task's details: the right panel on a desktop (opened if it was hidden), a bottom sheet on a phone
+function showTask(id){
+  if(!task(id)) return;
+  var ws=wsOf(S.view), l=lay(ws); if(!l.insp || S.hidePanels){ l.insp=true; S.hidePanels=false; saveLay(ws); }
+  S.sel=[{k:'task', id:id}]; render();
+}
 
 // ---------- keys: Adobe habits, the same in every workspace ----------
 document.addEventListener('keydown', function(e){
@@ -4507,9 +4558,10 @@ function renderModal(){
       field(L('By when?'), '<div class="chips">'+dueOpts.map(function(o){ return '<button class="pick" data-act="tdue" data-o="'+o[0]+'" aria-pressed="'+(dueOff===o[0])+'">'+esc(o[1])+'</button>'; }).join('')+'<label class="pick datepick'+(dueOff!=null&&!dueOpts.some(function(o){return o[0]===dueOff;})?' on':'')+'">'+ICON.cal+'<input type="date" id="tdate" value="'+esc(md.due||'')+'" aria-label="'+esc(L('Other date'))+'"></label></div>')+
       '<div class="two-f">'+field(L('Client'), '<select class="input" id="tc">'+clientOpts(md.clientId, !md.clientId, {add:canCreateClient()})+'</select>'+(md.clientId==='+'?'<input class="input" id="tcn" placeholder="'+esc(L('New client name'))+'" value="'+esc(md.newClient||'')+'" style="margin-top:8px">':''))+
         field(L('Project'), '<select class="input" id="tp"'+(md.clientId&&md.clientId!=='+'?'':' disabled')+'>'+projOpts(md.clientId, md.project)+'</select>', true)+'</div>'+
-      (pmsR.length?field(L('Who reviews it?'), '<select class="input" id="trv"><option value="">'+esc(defRev.id?L('Project PM: {name}',{name:defRev.name}):L('Project PM'))+'</option>'+pmsR.map(function(p){ return '<option value="'+esc(p.id)+'"'+(p.id===md.reviewer?' selected':'')+'>'+esc(p.name)+'</option>'; }).join('')+'</select>', true):'')+
+      (md.more||md.reviewer||md.brief?(pmsR.length?field(L('Who reviews it?'), '<select class="input" id="trv"><option value="">'+esc(defRev.id?L('Project PM: {name}',{name:defRev.name}):L('Project PM'))+'</option>'+pmsR.map(function(p){ return '<option value="'+esc(p.id)+'"'+(p.id===md.reviewer?' selected':'')+'>'+esc(p.name)+'</option>'; }).join('')+'</select>', true):'')
+        :'<p class="muted s13 form-sum">'+esc(L('Reviewed by {name}',{name:(person(md.reviewer).id?person(md.reviewer):defRev).name||L('the project PM')}))+'</p>')+
       (hasVideo?'<label class="fixrow"><input type="checkbox" id="tshoot"'+(md.shootOn?' checked':'')+'><span>'+esc(L('It is a shoot'))+'</span></label>'+(md.shootOn?'<input class="input" id="tshootp" placeholder="'+esc(L('Where is the shoot?'))+'" value="'+esc(md.shoot||'')+'">':''):'')+
-      (md.more||md.brief?field(L('Brief'), '<textarea class="input" id="tb" placeholder="'+esc(L('What, for whom, must-haves, reference links'))+'" style="min-height:80px">'+esc(md.brief||'')+'</textarea>', true):'<button class="lnk" data-act="more" style="align-self:flex-start">'+esc(L('+ Add a brief or reference'))+'</button>')+
+      (md.more||md.brief?field(L('Brief'), '<textarea class="input" id="tb" placeholder="'+esc(L('What, for whom, must-haves, reference links'))+'" style="min-height:80px">'+esc(md.brief||'')+'</textarea>', true):'<button class="lnk" data-act="more" style="align-self:flex-start">'+esc(L('More options: reviewer, brief, references'))+'</button>')+
       '<p class="err" id="terr" role="alert"></p><div class="m-a">'+(edit&&canDeleteTask(task(md.id))?'<button class="btn ghost" data-act="rmtask" style="margin-right:auto">'+esc(L('Delete'))+'</button>':'')+'<button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" data-act="savetask">'+esc(L(edit?'Save':'Create'))+'</button></div>';
   }
   if(md.kind==='event'){
@@ -4640,6 +4692,7 @@ document.addEventListener('click', function(e){
   if(a==='theme'){ S.dark=!S.dark; try{ localStorage.setItem('bo.dark',S.dark?'1':'0'); }catch(x){} render(); return; }
   if(a==='go'){ S.trail=[]; go(b.dataset.v); return; }
   if(a==='back'){ go(S.trail.pop()||home()); return; }
+  if(a==='guided'){ S.guideDone=true; try{ localStorage.setItem('bo.guide.'+S.me,'1'); }catch(x){} render(); return; }
   if(a==='hinted'){ S.hintDone=true; try{ localStorage.setItem('bo.hint.'+S.me,'1'); }catch(x){} render(); return; }
   if(a==='openproj'){ S.project=id; pushGo('project'); return; }
   if(a==='openclient'){ S.client=id; pushGo('client'); return; }

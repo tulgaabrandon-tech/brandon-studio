@@ -24,7 +24,7 @@ function nextFriday(){ var n=(5-TODAY.getDay()+7)%7; return n===0?7:n; }
 
 // ================= State =================
 var ROLES = { pm:'Project manager', designer:'Graphic designer', video:'Videographer', exec:'Management' };
-var STATUS = { todo:'Not started', doing:'In progress', review:'Needs feedback', done:'Completed' };
+var STATUS = { todo:'Not started', doing:'In progress', review:'In review', done:'Completed' };
 // Event colours carry meaning: blue talks (calm, trust), orange makes (energy), red is a hard line (urgency), sage rests (calm)
 var KINDS = { meeting:{label:'Meeting',color:'#2F5DA8'}, shoot:{label:'Shoot',color:'#C2410C'}, deadline:{label:'Deadline',color:'#DA1F34'}, off:{label:'Day off',color:'#5E8C76'}, party:{label:'Party',color:'#9D4E8A'}, trip:{label:'Trip',color:'#0F766E'}, training:{label:'Training',color:'#4F46E5'}, holiday:{label:'Holiday',color:'#6B4F3A'} };
 // Project identity colours avoid red and the status greens and ambers, so a project dot is never mistaken for an alert or a state

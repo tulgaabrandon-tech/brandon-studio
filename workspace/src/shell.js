@@ -19,7 +19,7 @@ Object.assign(MN, {
   'Changes in this session':'Энэ удаагийн өөрчлөлт', 'Layout reset':'Байрлал сэргээгдлээ', 'Panels hidden. Press Tab to bring them back.':'Самбарууд нуугдлаа. Tab дарж гаргана.',
   'Deleted {n} tasks':'{n} ажил устгалаа', 'Updated {n} items':'{n} зүйл шинэчиллээ', 'Only you can change this.':'Үүнийг өөрчлөх эрх танд алга.',
   'Select something to see its details here.':'Аль нэгийг сонговол дэлгэрэнгүй нь энд гарна.', 'Double-click or Enter opens it.':'Давхар дарах эсвэл Enter дарж нээнэ.',
-  'Next deadline':'Дараагийн хугацаа', 'Events today':'Өнөөдрийн хуваарь', 'Waiting for review':'Хяналт хүлээж буй',
+  'Next deadline':'Дараагийн хугацаа', 'Events today':'Өнөөдрийн хуваарь', 'Waiting for review':'Хянагдаж байна',
   'Active projects':'Идэвхтэй төсөл', 'Delivered':'Хүлээлгэн өгсөн', 'Archived':'Архивласан', 'Events this week':'Энэ долоо хоногийн хуваарь', 'Shoots':'Зураг авалт',
   'Busiest':'Хамгийн их ачаалалтай', 'Oldest wait':'Хамгийн удаан хүлээсэн', 'Money in':'Орлого', 'Money out':'Зарлага', 'Net':'Цэвэр дүн',
   'New':'Шинэ', 'New project':'Шинэ төсөл', 'Add transaction':'Гүйлгээ нэмэх', 'Thread':'Асуулт, хариулт', 'Category':'Ангилал', 'Job':'Ажил',
@@ -251,7 +251,8 @@ window.addEventListener('resize', function(){ var was=S._small, now=isSmall(); S
 // ---------- task bar (one selected) and action bar (several) ----------
 function canEditTask(t){ return !S.readonly && t && (isPM() || isMember(t,S.me) || t.by===S.me); }
 function selBars(){
-  if(!S.sel.length || isSmall()&&S.sel.length===1) return '';
+  // one item: its actions live in the details panel, so no floating bar; several: the bulk bar
+  if(S.sel.length<2) return '';
   if(S.sel.length===1){
     var acts=taskBarActs(S.sel[0]); if(!acts.length) return '';
     return '<div class="taskbar glass" id="taskbar" role="toolbar" aria-label="'+esc(L('Actions'))+'" style="visibility:hidden">'+acts.map(function(a){ return '<button class="tb-b'+(a.primary?' primary':'')+'" '+a.attrs+'>'+esc(a.label)+(a.key?'<kbd>'+esc(a.key)+'</kbd>':'')+'</button>'; }).join('')+'</div>';
@@ -260,7 +261,7 @@ function selBars(){
   if(k==='task' && !S.readonly){
     h+='<label class="ab-f"><span>'+esc(L('Reassign'))+'</span><select class="input sm" id="ab-who"><option value=""></option>'+S.people.filter(function(p){ return p.role!=='exec'; }).map(function(p){ return '<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>'; }).join('')+'</select></label>';
     h+='<label class="ab-f"><span>'+esc(L('Move due date'))+'</span><input class="input sm" type="date" id="ab-due"></label>';
-    if(isPM()) h+='<button class="btn sm ghost" data-act="abdel">'+esc(L('Delete'))+'</button>';
+    if(canManage()) h+='<button class="btn sm ghost" data-act="abdel">'+esc(L('Delete'))+'</button>';
   }
   if(k==='tx' && FIN.unlocked){
     var txs=S.sel.map(function(s){ return FIN.data.fin_tx.filter(function(t){ return t.id===s.id; })[0]; }).filter(Boolean), ty=txs.length&&txs.every(function(t){ return t.type===txs[0].type; })?txs[0].type:null;
@@ -305,6 +306,12 @@ function insTask(id){
   var people=S.people.filter(function(x){ return x.role!=='exec'; });
   var h=insHead(p.color, p.client, t.title);
   h+='<div class="ins-state">'+chip(t.status)+'<span class="muted s13">'+esc(sentence(t))+'</span></div>';
+  // the main actions first: the person's next step, the reviewer's review, the viewer
+  var vbI=S.readonly?null:(isMember(t,S.me)?verb(t):null), acts='';
+  if(t.status==='review' && canReview(t) && v) acts+='<button class="btn primary sm" data-act="openreview" data-id="'+esc(t.id)+'" data-nosel="1">'+ICON.eye+esc(L('Review'))+'</button>';
+  else if(vbI) acts+='<button class="btn primary sm" data-act="'+vbI.act+'" data-id="'+esc(t.id)+'">'+esc(vbI.label)+'</button>'+(vbI.act==='partdone'?'<button class="lnk" data-act="submit" data-id="'+esc(t.id)+'">'+esc(L('or send your work for review'))+'</button>':'');
+  if(v && !(t.status==='review' && canReview(t))) acts+='<button class="btn sm" data-act="openreview" data-id="'+esc(t.id)+'" data-nosel="1">'+esc(L('Open viewer'))+'</button>';
+  if(acts) h+='<div class="ins-top-a">'+acts+'</div>';
   if(v) h+='<button class="ins-prev" data-act="openreview" data-id="'+esc(t.id)+'" data-nosel="1" aria-label="'+esc(L('Open the work full size'))+'">'+coverHtml(t)+'<span class="tag">v'+t.versions.length+'</span></button>';
   h+=insSec(L('Properties'),
     insRow(L('Title'), '<input class="input sm" data-ins="task:'+esc(t.id)+':title" value="'+esc(t.title)+'"'+dis+'>')+
@@ -410,11 +417,11 @@ function insDeal(id){
 function fcatColor(k){ var c=FIN_IN.concat(FIN_OUT,[FIN_MOVE]).filter(function(x){ return x.k===k; })[0]; return c?c.c:''; }
 function insSummary(ws){
   var stat=function(label, val, cls){ return '<div class="ins-stat"><b class="'+(cls||'')+'">'+esc(String(val))+'</b><span>'+esc(label)+'</span></div>'; };
-  var h='<div class="ins-empty"><p class="muted s13">'+esc(L('Select something to see its details here.'))+' '+esc(L('Double-click or Enter opens it.'))+'</p></div><div class="ins-stats">';
+  var h='<div class="ins-empty"><p class="muted s13">'+esc(L('Click a task to see its details here.'))+'</p></div><div class="ins-stats">';
   if(ws==='today' && isExec()) ws='production';
   if(ws==='today'){
     var mine=S.tasks.filter(function(t){ return isMember(t,S.me) && t.status!=='done' && !partDone(t,S.me); }), nx=mine.filter(function(t){ return t.status!=='review'; }).sort(function(a,b){ return String(a.due).localeCompare(String(b.due)); })[0];
-    h+=stat(L('Active tasks'), mine.filter(function(t){ return t.status!=='review'; }).length)+stat(L('Waiting for review'), mine.filter(function(t){ return t.status==='review'; }).length)+stat(L('Events today'), allEvents().filter(function(e){ return evOn(e,iso(TODAY)) && forMe(e); }).length)+(nx?stat(L('Next deadline'), dueLabel(nx.due).t, dueLabel(nx.due).tone==='red'?'red':''):'');
+    h+=stat(L('Active tasks'), mine.filter(function(t){ return t.status!=='review'; }).length)+stat(L('In review'), mine.filter(function(t){ return t.status==='review'; }).length)+stat(L('Events today'), allEvents().filter(function(e){ return evOn(e,iso(TODAY)) && forMe(e); }).length)+(nx?stat(L('Next deadline'), dueLabel(nx.due).t, dueLabel(nx.due).tone==='red'?'red':''):'');
   } else if(ws==='review'){
     var q=S.tasks.filter(function(t){ return t.status==='review' && reviewerId(t)===S.me; }), old=q.reduce(function(m,t){ var v=last(t); return Math.max(m, v?-days(v.date):0); },0);
     h+=stat(L('Waiting'), q.length, q.length?'warn-t':'')+stat(L('Oldest wait'), old?L('waited {n} days',{n:old}):'0', old>=3?'warn-t':'');
@@ -472,7 +479,9 @@ function undoLast(){
   h.undo(); h.done=true; render(); _toast(L('Undone'));
 }
 
-// ---------- clicks: select first, open on double-click or Enter ----------
+// ---------- clicks: one click opens, like any web app ----------
+// Projects, clients, people and events open on click. A task opens its details on the right (a sheet on phones);
+// review cards and wall images open the viewer. Ctrl, Cmd or Shift + click selects several for bulk changes.
 document.addEventListener('click', function(e){
   if(S.bypass || !S.me || S.view==='review') return;
   var b=e.target.closest('[data-act]'); if(!b) return;
@@ -494,19 +503,21 @@ document.addEventListener('click', function(e){
   if(a==='insdelev'){ e.stopImmediatePropagation(); var ge=S.events.filter(function(x){ return x.id===b.dataset.id; })[0]; if(!ge||!isPM()) return; destroy('events',ge.id); S.sel=[]; render(); toast(L('Removed from the planner'), function(){ add('events',ge); }); return; }
   if(a==='abdel'){ e.stopImmediatePropagation(); var gone=S.sel.map(function(s){ return task(s.id); }).filter(canDeleteTask); var ents=gone.map(function(t){ logIt('task.delete',{title:t.title, clientId:taskClientId(t), projectId:t.project||''}); return trashIt('tasks',t); }); S.sel=[]; render(); toast(L('Deleted {n} tasks',{n:gone.length}), function(){ ents.forEach(restoreTrash); }); return; }
   if(a==='abvat'){ e.stopImmediatePropagation(); bulkTx(function(t){ return t.type==='in'?['vat','done']:null; }); return; }
-  // selection: a row's own open action selects instead, when the frame is showing
   if(!SEL_KIND[a] || b.dataset.nosel || b.closest('.taskbar,.actionbar,.insp,.insp-sheet,#modal,.lp-drawer') && !b.closest('.lp')) return;
   if(!b.closest('#canvas') && !b.closest('.lp')) return;
-  if(a==='openreview' && b.closest('.lp')){ e.stopImmediatePropagation(); selectEl(b, e); return; }
-  e.stopImmediatePropagation(); e.preventDefault(); selectEl(b, e);
+  // several at once: Ctrl, Cmd or Shift + click
+  if(e.shiftKey||e.metaKey||e.ctrlKey){ e.stopImmediatePropagation(); e.preventDefault(); selectEl(b, e); return; }
+  // a task opens its details, except review cards and wall images, which open the viewer
+  if(SEL_KIND[a]==='task' && !b.closest('.qcard,.wimg,.lp')){ e.stopImmediatePropagation(); e.preventDefault(); showTask(b.dataset.id); return; }
+  // everything else runs its own open action
+  if(S.sel.length) S.sel=[];
 }, true);
-document.addEventListener('dblclick', function(e){
-  if(!S.me || S.view==='review') return;
-  var b=e.target.closest('[data-act]'); if(!b || !SEL_KIND[b.dataset.act] || b.dataset.nosel) return;
-  if(!b.closest('#canvas') && !b.closest('.lp')) return;
-  if(!isSel(SEL_KIND[b.dataset.act], b.dataset.id)) S.sel=[{k:SEL_KIND[b.dataset.act], id:b.dataset.id}];
-  e.preventDefault(); openSel();
-});
+// Show one task's details: the right panel on a desktop (opened if it was hidden), a bottom sheet on a phone
+function showTask(id){
+  if(!task(id)) return;
+  var ws=wsOf(S.view), l=lay(ws); if(!l.insp || S.hidePanels){ l.insp=true; S.hidePanels=false; saveLay(ws); }
+  S.sel=[{k:'task', id:id}]; render();
+}
 
 // ---------- keys: Adobe habits, the same in every workspace ----------
 document.addEventListener('keydown', function(e){

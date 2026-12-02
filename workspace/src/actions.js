@@ -35,9 +35,10 @@ function renderModal(){
       field(L('By when?'), '<div class="chips">'+dueOpts.map(function(o){ return '<button class="pick" data-act="tdue" data-o="'+o[0]+'" aria-pressed="'+(dueOff===o[0])+'">'+esc(o[1])+'</button>'; }).join('')+'<label class="pick datepick'+(dueOff!=null&&!dueOpts.some(function(o){return o[0]===dueOff;})?' on':'')+'">'+ICON.cal+'<input type="date" id="tdate" value="'+esc(md.due||'')+'" aria-label="'+esc(L('Other date'))+'"></label></div>')+
       '<div class="two-f">'+field(L('Client'), '<select class="input" id="tc">'+clientOpts(md.clientId, !md.clientId, {add:canCreateClient()})+'</select>'+(md.clientId==='+'?'<input class="input" id="tcn" placeholder="'+esc(L('New client name'))+'" value="'+esc(md.newClient||'')+'" style="margin-top:8px">':''))+
         field(L('Project'), '<select class="input" id="tp"'+(md.clientId&&md.clientId!=='+'?'':' disabled')+'>'+projOpts(md.clientId, md.project)+'</select>', true)+'</div>'+
-      (pmsR.length?field(L('Who reviews it?'), '<select class="input" id="trv"><option value="">'+esc(defRev.id?L('Project PM: {name}',{name:defRev.name}):L('Project PM'))+'</option>'+pmsR.map(function(p){ return '<option value="'+esc(p.id)+'"'+(p.id===md.reviewer?' selected':'')+'>'+esc(p.name)+'</option>'; }).join('')+'</select>', true):'')+
+      (md.more||md.reviewer||md.brief?(pmsR.length?field(L('Who reviews it?'), '<select class="input" id="trv"><option value="">'+esc(defRev.id?L('Project PM: {name}',{name:defRev.name}):L('Project PM'))+'</option>'+pmsR.map(function(p){ return '<option value="'+esc(p.id)+'"'+(p.id===md.reviewer?' selected':'')+'>'+esc(p.name)+'</option>'; }).join('')+'</select>', true):'')
+        :'<p class="muted s13 form-sum">'+esc(L('Reviewed by {name}',{name:(person(md.reviewer).id?person(md.reviewer):defRev).name||L('the project PM')}))+'</p>')+
       (hasVideo?'<label class="fixrow"><input type="checkbox" id="tshoot"'+(md.shootOn?' checked':'')+'><span>'+esc(L('It is a shoot'))+'</span></label>'+(md.shootOn?'<input class="input" id="tshootp" placeholder="'+esc(L('Where is the shoot?'))+'" value="'+esc(md.shoot||'')+'">':''):'')+
-      (md.more||md.brief?field(L('Brief'), '<textarea class="input" id="tb" placeholder="'+esc(L('What, for whom, must-haves, reference links'))+'" style="min-height:80px">'+esc(md.brief||'')+'</textarea>', true):'<button class="lnk" data-act="more" style="align-self:flex-start">'+esc(L('+ Add a brief or reference'))+'</button>')+
+      (md.more||md.brief?field(L('Brief'), '<textarea class="input" id="tb" placeholder="'+esc(L('What, for whom, must-haves, reference links'))+'" style="min-height:80px">'+esc(md.brief||'')+'</textarea>', true):'<button class="lnk" data-act="more" style="align-self:flex-start">'+esc(L('More options: reviewer, brief, references'))+'</button>')+
       '<p class="err" id="terr" role="alert"></p><div class="m-a">'+(edit&&canDeleteTask(task(md.id))?'<button class="btn ghost" data-act="rmtask" style="margin-right:auto">'+esc(L('Delete'))+'</button>':'')+'<button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" data-act="savetask">'+esc(L(edit?'Save':'Create'))+'</button></div>';
   }
   if(md.kind==='event'){
@@ -168,6 +169,7 @@ document.addEventListener('click', function(e){
   if(a==='theme'){ S.dark=!S.dark; try{ localStorage.setItem('bo.dark',S.dark?'1':'0'); }catch(x){} render(); return; }
   if(a==='go'){ S.trail=[]; go(b.dataset.v); return; }
   if(a==='back'){ go(S.trail.pop()||home()); return; }
+  if(a==='guided'){ S.guideDone=true; try{ localStorage.setItem('bo.guide.'+S.me,'1'); }catch(x){} render(); return; }
   if(a==='hinted'){ S.hintDone=true; try{ localStorage.setItem('bo.hint.'+S.me,'1'); }catch(x){} render(); return; }
   if(a==='openproj'){ S.project=id; pushGo('project'); return; }
   if(a==='openclient'){ S.client=id; pushGo('client'); return; }

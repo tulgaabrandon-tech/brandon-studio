@@ -63,6 +63,14 @@ Feedback without Drive: images upload straight to the private Storage bucket `wo
 - **Files:** brief files on projects, tasks and clients (`files: [{path,name,size,type,by,at}]`) in the private `work` bucket, which now accepts any type up to 50 MB (migration `brief_files`). Client logo (`c.logo`).
 - **Permissions:** only PMs and the super admin add clients, edit or delete clients and projects (`canManage`). Designers delete only tasks they created. Deletes go to **Trash** (`trash` collection, 30 days, restore puts projects back with their tasks). **Change history** (`log` collection) on client and project pages.
 
+## Clarity pass (2 Dec)
+- One click opens (no more select-then-double-click); tasks open their details panel, review cards the viewer, Ctrl/Cmd/Shift + click selects several (`showTask` in `shell.js`).
+- Task form shows what, who, when, client and project; reviewer and brief sit under "More options", with a "Reviewed by" line. Cards show "Хянах: name".
+- One review word: state "Хянагдаж байна" (English "In review"), action "Хянах".
+- Shared tasks: one main button "Миний хэсэг дууссан", sending work is a link.
+- First-time guide per role (`guideBlock`, stored per person on the device). Trash also in the account menu.
+- Corner radius scale unified (see CLAUDE.md, tokens at the end of `spectrum.css`).
+
 ## Supabase deploys (2 Dec)
 - No more pasting into Supabase. From a Claude cloud session on the **brandon-studio** environment, run `bash workspace/supabase/deploy.sh`: it deploys `rapid-api` (JWT on) and `clever-handler` (JWT off) from `workspace/supabase/functions/` and applies new files in `workspace/supabase/migrations/` (see `supabase/MIGRATIONS.md`).
 - The Supabase access token is saved on that environment as a network secret (the proxy adds it; it is not in the repo or any variable). It is scoped to this project: Project settings and Logs read, Migrations write, Connection pooling and Database config read, Edge Functions write, API keys read. It cannot read the data (no `database_read`), and it expires: when deploys start failing with 401, make a new one in Supabase (Account preferences > Access Tokens) and replace it in the environment's settings.

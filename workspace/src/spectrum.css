@@ -359,3 +359,30 @@ select.input{padding-right:34px;background-position:calc(100% - 18px) 50%,calc(1
 .rail-menu .menu-item{width:100%;border:0;background:none;color:var(--ink);cursor:pointer;font:inherit;font-size:14px}
 .rail-menu .menu-item:hover,.rail-menu .menu-item:focus-visible{background:var(--sunk);outline:none}
 .rail-menu .menu-item .i{width:16px;height:16px;flex:none}
+/* First-time guide, task details actions, task form summary */
+.guide{display:flex;flex-direction:column;gap:8px;align-items:flex-start;margin:20px 0 4px;padding:14px 16px;border-radius:12px;background:var(--sel-soft);color:var(--ink);border:1px solid color-mix(in srgb,var(--sel) 30%,transparent)}
+.guide ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;max-width:65ch}
+.ins-top-a{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}
+.form-sum{margin:-4px 0 0}
+
+/* ================= One rounding scale (Spectrum 2) =================
+   pill  : buttons and toggle chips
+   8px   : fields, action buttons, list rows, small controls, thumbnails inside panels
+   7px   : badges and calendar chips
+   12px  : cards, tiles, popovers, toasts, message bubbles
+   16px  : dialogs, sheets and floating bars
+   Nothing changes shape when pressed. */
+:root{ --r-pill:999px; --r-ctl:8px; --r-badge:7px; --r-card:12px; --r-dialog:16px; }
+.btn,.btn.sm,.btn.xl,.btn:active,.btn.sm:active,.btn.xl:active,.btn.xl:active,.search,.ins-chip,.tchip,.tag,.count{border-radius:var(--r-pill)}
+.icon-btn,.icon-btn.sm,.icon-btn:active,.rail-b,.rail-b.rail-add,.seg button,.seg button[aria-pressed="true"],.seg button[aria-selected="true"],.tabs,.tabs button,.pl-r,.pl-client,.tb-b,.sb-b,.dadd,.cell,.mini-check,.mark,.input,.input.sm,.pick,.ins-item,.ins-s summary,.mon-add,.bnav button,.vt-m,.clogo.big{border-radius:var(--r-ctl)}
+.chip,.pl-n,.mon-e,.evp,.ins-ev{border-radius:var(--r-badge)}
+.card,.rows,.stat,.qcard,.focus,.said,.wall .wimg,.ins-prev,.ins-stat,.day,.linkcard,.v-state,.nt,.bubble,.msg.mine .bubble,.fin-note,.deal-sum div,.cost-box,.link-list,.fin-tip,.dropz,.dz-ic,.hist,.hint-pop,.zero-art > *,.bonus div,.amt-in,.fin-lock,.fin-link .fin-lock,.ann,.ann-ic,.guide,.menu,.rail-menu,.per-pop,.toast,.stamp,.fab-item,.fab-item:active,.fixrow{border-radius:var(--r-card)}
+.ann-ic.sm{border-radius:var(--r-ctl)}
+.modal,.modal.glass,.pal,.insp-sheet,.taskbar,.actionbar,.bnav{border-radius:var(--r-dialog)}
+.fab,.fab:hover{border-radius:50%}
+/* Rounded containers clip what sits at their edges, so a coloured row or image never pokes out of a corner */
+.rows,.qcard,.focus,.wall .wimg,.ins-prev,.card,.linkcard,.cost-box,.link-list,.deal-sum div,.menu,.rail-menu{overflow:hidden}
+/* focus rings sit inside clipped containers so they are never cut off */
+.rows :focus-visible,.qcard:focus-visible,.card :focus-visible{outline-offset:-2px}
+/* a focused field shows one ring: its own border turns blue */
+.input:focus,.input:focus-visible{outline:none;border-color:var(--sel);box-shadow:0 0 0 1px var(--sel)}
