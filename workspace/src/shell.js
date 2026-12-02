@@ -316,7 +316,7 @@ function insHead(color, kicker, title){ return '<div class="sp-k">'+(color?'<spa
 function moreMenu(items){ items=items.filter(Boolean); if(!items.length) return ''; return '<details class="sp-more"><summary class="icon-btn sm" aria-label="'+esc(L('More'))+'" title="'+esc(L('More'))+'">'+ICON.dots+'</summary><div class="menu sp-menu" role="menu">'+items.join('')+'</div></details>'; }
 function moreItem(attrs, label, danger){ return '<button class="menu-item'+(danger?' danger':'')+'" role="menuitem" '+attrs+'>'+esc(label)+'</button>'; }
 function sideHtml(){
-  if(S.sel.length!==1) return '';
+  if(S.sel.length!==1 || S.picking) return '';
   var s=S.sel[0], f={task:insTask, project:insProject, client:insClient, event:insEvent, person:insPerson, tx:insTx, deal:insDeal}[s.k];
   return f?f(s.id):'';
 }
@@ -521,7 +521,7 @@ document.addEventListener('click', function(e){
   if(a==='selclear'){ e.stopImmediatePropagation(); S.sel=[]; S.sidePeople=null; render(); return; }
   if(a==='sidepeople'){ e.stopImmediatePropagation(); S.sidePeople=S.sidePeople===b.dataset.id?null:b.dataset.id; render(); return; }
   if(a==='showtask'){ e.stopImmediatePropagation(); S.sel=[]; showTask(b.dataset.id); return; }
-  if(a==='sideinfo'){ e.stopImmediatePropagation(); var sk=b.dataset.k, sid=b.dataset.id; S.sel=(S.sel.length===1&&S.sel[0].k===sk&&S.sel[0].id===sid)?[]:[{k:sk,id:sid}]; render(); return; }
+  if(a==='sideinfo'){ e.stopImmediatePropagation(); var sk=b.dataset.k, sid=b.dataset.id; S.picking=false; S.sel=(S.sel.length===1&&S.sel[0].k===sk&&S.sel[0].id===sid)?[]:[{k:sk,id:sid}]; render(); return; }
   if(a==='selopen'){ e.stopImmediatePropagation(); openSel(); return; }
   if(a==='lpdrawer'){ e.stopImmediatePropagation(); S.lpDrawer=!S.lpDrawer; render(); return; }
   if(a==='tool-select'){ e.stopImmediatePropagation(); var cv=document.getElementById('canvas'); if(cv){ cv.setAttribute('tabindex','-1'); cv.focus({preventScroll:true}); } return; }
@@ -534,10 +534,10 @@ document.addEventListener('click', function(e){
   if(!SEL_KIND[a] || b.dataset.nosel || b.closest('.taskbar,.actionbar,.insp,.insp-sheet,#modal,.lp-drawer') && !b.closest('.lp')) return;
   if(!b.closest('#canvas') && !b.closest('.lp')) return;
   // several at once: Ctrl, Cmd or Shift + click
-  if(e.shiftKey||e.metaKey||e.ctrlKey){ e.stopImmediatePropagation(); e.preventDefault(); selectEl(b, e); return; }
+  if(e.shiftKey||e.metaKey||e.ctrlKey){ e.stopImmediatePropagation(); e.preventDefault(); S.picking=true; selectEl(b, e); return; }
   // a task opens its details, except review cards and wall images, which open the viewer
   if(SEL_KIND[a]==='task' && !b.closest('.qcard,.wimg,.lp')){ e.stopImmediatePropagation(); e.preventDefault(); showTask(b.dataset.id); return; }
-  if(SEL_KIND[a]==='person'){ e.stopImmediatePropagation(); e.preventDefault(); S.sel=(S.sel.length===1&&S.sel[0].id===b.dataset.id)?[]:[{k:'person',id:b.dataset.id}]; render(); return; }
+  if(SEL_KIND[a]==='person'){ e.stopImmediatePropagation(); e.preventDefault(); S.picking=false; S.sel=(S.sel.length===1&&S.sel[0].id===b.dataset.id)?[]:[{k:'person',id:b.dataset.id}]; render(); return; }
   // everything else runs its own open action
   if(S.sel.length) S.sel=[];
 }, true);
@@ -546,7 +546,7 @@ function showTask(id){
   if(!task(id)) return;
   // a second click on the open task closes it
   if(S.sel.length===1 && S.sel[0].k==='task' && S.sel[0].id===id){ S.sel=[]; S.sidePeople=null; render(); return; }
-  S.sel=[{k:'task', id:id}]; S.sidePeople=null; render();
+  S.picking=false; S.sel=[{k:'task', id:id}]; S.sidePeople=null; render();
 }
 
 // ---------- keys: Adobe habits, the same in every workspace ----------
