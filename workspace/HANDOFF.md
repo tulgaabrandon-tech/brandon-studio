@@ -68,7 +68,7 @@ Feedback without Drive: images upload straight to the private Storage bucket `wo
 - Task form shows what, who, when, client and project; reviewer and brief sit under "More options", with a "Reviewed by" line. Cards show "Хянах: name".
 - One review word: state "Хянагдаж байна" (English "In review"), action "Хянах".
 - Shared tasks: one main button "Миний хэсэг дууссан", sending work is a link.
-- First-time guide per role (`guideBlock`, stored per person on the device). Trash also in the account menu.
+- The first-time guide (`guideBlock`) was removed on 2 Dec at the user's request. Trash is also in the account menu.
 - Corner radius scale unified (see CLAUDE.md, tokens at the end of `spectrum.css`).
 
 ## Sidebar instead of a permanent panel (2 Dec)

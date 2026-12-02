@@ -149,7 +149,6 @@ function vHome(){
   var fix=q.filter(changesAsked);
   var lede = !q.length ? '' : fix.length ? L('{name} sent notes back. Fix them first, the rest can wait.',{name:pmOf(fix[0]).name}) : L('{n} jobs, in the order your PM set. Start with the first one.',{n:q.length});
   var h='<header><div class="eyebrow">'+esc(today())+'</div><h1 class="display">'+esc(greeting())+', '+esc(u.name)+'<span class="dot">.</span></h1>'+(lede?'<p class="lede">'+esc(lede)+'</p>':'')+'</header>';
-  h+=guideBlock();
   h+=annBlock();
   if(!q.length && !waiting.length) h+=zeroBlock();
   if(q.length) h+='<div class="jgrid">'+q.map(function(t,i){ return jobCard(t,{col:u.id, own:true, first:i===0}); }).join('')+'</div>';
@@ -245,15 +244,6 @@ function weekBlock(editable){
   }).join('')+'</div>';
 }
 // A short first-time guide for each role, shown once per person on this device
-function guideBlock(){
-  if(window.BO_BRIDGE || S.readonly) return '';
-  try{ if(localStorage.getItem('bo.guide.'+S.me)==='1') return ''; }catch(e){ if(S.guideDone) return ''; }
-  var lines=isExec()?['The agency today: active projects, work in review and what everyone is on.','Production lists every client and project. Click one to open it.']
-    :isPM()?['Review holds the work waiting for you. Click a card to see it full size and mark what to change.','The red + adds tasks, projects and clients. One task can go to several people.','Click a task to see and change its details on the right.','Deleted things wait 30 days in the Trash, in your account menu.']
-    :['The big card is always your next task. Press Start, then send your work when it is ready.','Click any task to see its details, messages and files on the right.','The red + adds a task or a project.','Questions for your PM go in the task\'s messages.'];
-  return '<section class="guide" role="note"><b>'+esc(L('Quick tour'))+'</b><ul>'+lines.map(function(x){ return '<li>'+esc(L(x))+'</li>'; }).join('')+'</ul><button class="btn sm" data-act="guided">'+esc(L('Got it'))+'</button></section>';
-}
-function hinted(){ if(window.BO_BRIDGE) return true; try{ return localStorage.getItem('bo.hint.'+S.me)==='1'; }catch(e){ return !!S.hintDone; } }
 function row(t){
   var p=taskProj(t), due=dueLabel(t.due), vb=S.readonly?null:verb(t);
   var right = vb ? '<button class="btn'+(vb.act==='submit'?' primary':'')+'" data-act="'+vb.act+'" data-id="'+esc(t.id)+'">'+esc(vb.label)+'</button>'
@@ -331,7 +321,6 @@ function vNeeds(){
   var late=S.tasks.filter(function(t){return (t.status==='todo'||t.status==='doing')&&days(t.due)<0&&mineP(t);});
   var st=weekStats();
   var h='<header><div class="eyebrow">'+esc(today())+'</div><h1 class="display">'+esc(greeting())+', '+esc(me().name)+'<span class="dot">.</span></h1><p class="lede">'+esc(fb.length?L('{n} pieces of work are waiting for your eye.',{n:fb.length}):L('Nothing waiting for you. The team is heads down.'))+'</p></header>';
-  h+=guideBlock();
   h+=annBlock();
   h+='<div class="stats"><div class="stat ink"><b>'+st.approved+'</b><span>'+esc(L('approved this week'))+'</span></div><div class="stat"><b>'+st.back+'</b><span>'+esc(L('sent back this week'))+'</span></div><div class="stat"><b'+(st.late?' class="red"':'')+'>'+st.late+'</b><span>'+esc(L('running late'))+'</span></div></div>';
   if(fb.length) h+='<div class="sec"><h3>'+esc(L('Waiting for you'))+'</h3><span class="muted">'+fb.length+'</span></div>'+queueCards(fb);
@@ -481,7 +470,6 @@ function vDash(){
   var act=S.projects.filter(function(p){ return !p.archived && !p.delivered; }), rev=S.tasks.filter(function(t){return t.status==='review';}).length;
   var late=S.tasks.filter(function(t){return t.status!=='done'&&days(t.due)<0;}).length, st=weekStats();
   var h='<header><div class="eyebrow">'+esc(today())+'</div><h1 class="display">'+esc(greeting())+', '+esc(me().name)+'<span class="dot">.</span></h1><p class="lede">'+esc(L('Here is how the agency is doing today.'))+'</p></header>';
-  h+=guideBlock();
   h+=annBlock();
   h+='<div class="fin-stats">'+statTile(L('Active projects'), String(act.length), '')+statTile(L('In review'), String(rev), '')+statTile(L('Running late'), String(late), '', late?'neg':'')+statTile(L('Approved this week'), String(st.approved), '', 'ink')+'</div>';
   var people=S.people.filter(function(p){ return p.role==='designer'||p.role==='video'||p.role==='pm'; });

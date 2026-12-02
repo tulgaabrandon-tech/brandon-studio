@@ -169,8 +169,6 @@ document.addEventListener('click', function(e){
   if(a==='theme'){ S.dark=!S.dark; try{ localStorage.setItem('bo.dark',S.dark?'1':'0'); }catch(x){} render(); return; }
   if(a==='go'){ S.trail=[]; go(b.dataset.v); return; }
   if(a==='back'){ go(S.trail.pop()||home()); return; }
-  if(a==='guided'){ S.guideDone=true; try{ localStorage.setItem('bo.guide.'+S.me,'1'); }catch(x){} render(); return; }
-  if(a==='hinted'){ S.hintDone=true; try{ localStorage.setItem('bo.hint.'+S.me,'1'); }catch(x){} render(); return; }
   if(a==='openproj'){ S.project=id; pushGo('project'); return; }
   if(a==='openclient'){ S.client=id; pushGo('client'); return; }
   if(a==='openreview'){ S.task=id; S.ver=null; pushGo('review'); return; }
