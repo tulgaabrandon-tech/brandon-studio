@@ -33,15 +33,15 @@ Deno.serve(async (req) => {
     const code = start[1];
     const { data } = await sb.from("docs").select("id,data").eq("col", "people").eq("data->>tgCode", code).maybeSingle();
     if (!data) {
-      await reply(m.chat.id, "Энэ холбоос хүчингүй болсон байна. BrandOn Studio дотроос нэрээ дараад \"Telegram холбох\"-ыг дахин дарна уу.");
+      await reply(m.chat.id, "Энэ холбоосын хугацаа дууссан байна. BrandOn Studio-д нэрээ сонгоод \"Telegram холбох\"-ыг дахин дарна уу.");
       return new Response("ok");
     }
     const next = { ...data.data, tgChat: m.chat.id };
     delete next.tgCode;
     await sb.from("docs").update({ data: next, updated_at: new Date().toISOString() }).eq("col", "people").eq("id", data.id);
-    await reply(m.chat.id, `Сайн уу, ${data.data.name}! BrandOn Studio холбогдлоо. Шинэ ажил, засвар, батламж, асуулт, зар бүрийг энд мэдэгдэнэ.`);
+    await reply(m.chat.id, `Сайн байна уу, ${data.data.name}! BrandOn Studio холбогдлоо. Шинэ ажил, засвар, батлагдсан ажил, асуулт, зарыг энд мэдэгдэнэ.`);
     return new Response("ok");
   }
-  await reply(m.chat.id, `Би зөвхөн мэдэгдэл илгээдэг. Студи рүү орох: ${APP || "BrandOn Studio"}`);
+  await reply(m.chat.id, `Би зөвхөн мэдэгдэл илгээдэг. Студид орох: ${APP || "BrandOn Studio"}`);
   return new Response("ok");
 });

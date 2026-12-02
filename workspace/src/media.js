@@ -4,22 +4,22 @@
 // Videos: a YouTube link plays inside the viewer. Notes on a video carry the second they were written at,
 // show as markers on a timeline under the player, and jump the player there when clicked.
 Object.assign(MN, {
-  'Images':'Зураг', 'Drop images here, paste, or choose':'Зургаа энд чирж оруулах, буулгах эсвэл сонгох',
-  'PNG, JPG or WebP. You can add several.':'PNG, JPG, WebP. Хэд хэдийг нэг дор оруулж болно.',
+  'Images':'Зураг', 'Drop images here, paste, or choose':'Зургаа энд чирж оруулах, хуулж тавих эсвэл сонгох',
+  'PNG, JPG or WebP. You can add several.':'PNG, JPG, WebP. Хэд хэдийг зэрэг оруулж болно.',
   'YouTube link':'YouTube холбоос', 'Paste the YouTube link':'YouTube холбоосоо энд тавина уу',
-  'Upload the video to YouTube as Unlisted, then copy its link.':'Видеогоо YouTube-д Unlisted горимоор оруулаад холбоосыг нь хуулна.',
+  'Upload the video to YouTube as Unlisted, then copy its link.':'Видеогоо YouTube-д Unlisted горимоор байршуулаад холбоосыг нь хуулна уу.',
   'YouTube video':'YouTube видео', 'Not a YouTube link':'YouTube холбоос биш',
-  '+ Other link (Drive, Figma)':'+ Өөр холбоос (Drive, Figma)', 'Other links':'Өөр холбоос',
+  '+ Other link (Drive, Figma)':'+ Өөр холбоос (Drive, Figma)', 'Other links':'Өөр холбоосууд',
   'Paste a link':'Холбоосоо тавина уу',
   'Add an image, a YouTube link or another link first.':'Эхлээд зураг, YouTube холбоос эсвэл өөр холбоос нэмнэ үү.',
-  'Uploading {i} of {n}':'Илгээж байна {i}/{n}', 'Could not upload {name}. Try again.':'{name} илгээгдсэнгүй. Дахин оролдоно уу.',
+  'Uploading {i} of {n}':'Илгээж байна: {i}/{n}', 'Could not upload {name}. Try again.':'{name} илгээгдсэнгүй. Дахин оролдоно уу.',
   'Only images here. Send videos as a YouTube link.':'Энд зөвхөн зураг оруулна. Видеог YouTube холбоосоор илгээнэ.',
-  'At {t}':'{t}-д', 'Note without a time':'Цаггүй тэмдэглэл',
-  'Pause where something should change, then write what.':'Засах газар дээр нь зогсоогоод юуг өөрчлөхийг бичнэ үү.',
+  'At {t}':'{t}-д', 'Note without a time':'Хугацаагүй тэмдэглэл',
+  'Pause where something should change, then write what.':'Засах хэсэгт нь зогсоогоод, юуг өөрчлөхийг бичнэ үү.',
   'Tap where something should change on the image, or pause the video and write.':'Зураг дээр засах газрыг дарах, эсвэл видеог зогсоогоод бичнэ үү.',
   'Jump to {t}':'{t} руу очих', 'Open on YouTube':'YouTube-д нээх', 'Loading image':'Зураг ачаалж байна',
-  'This video does not play here. Check that it is Unlisted, not Private.':'Энэ видео энд тоглогдохгүй байна. Private биш Unlisted эсэхийг шалгана уу.',
-  'Back 5s, play or pause, forward 5s (video)':'5 сек буцах, тоглуулах/зогсоох, 5 сек урагшлах (видео)'
+  'This video does not play here. Check that it is Unlisted, not Private.':'Энэ видео энд тоглохгүй байна. Private биш Unlisted эсэхийг шалгана уу.',
+  'Back 5s, play or pause, forward 5s (video)':'5 сек ухраах, тоглуулах/зогсоох, 5 сек гүйлгэх (видео)'
 });
 
 // ---------- YouTube links and time ----------

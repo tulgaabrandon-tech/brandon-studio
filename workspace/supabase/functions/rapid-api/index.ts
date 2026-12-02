@@ -60,18 +60,18 @@ Deno.serve(async (req) => {
 
       // New task, or task given to someone else
       if ((type === "INSERT" || (ot && ot.who !== t.who)) && t.who && t.who !== t.by) {
-        await send(t.who, `Шинэ ажил ирлээ\n${head}\nХугацаа: ${esc(t.due)}\nӨгсөн: ${esc(await who(t.by, type === "INSERT" ? t.as : undefined))}`, r.id);
+        await send(t.who, `Шинэ ажил ирлээ\n${head}\nХугацаа: ${esc(t.due)}\nДаалгасан: ${esc(await who(t.by, type === "INSERT" ? t.as : undefined))}`, r.id);
         await group(`${esc(await nameOf(t.by))} → ${esc(await nameOf(t.who))}: шинэ ажил\n${head}\nХугацаа: ${esc(t.due)}`, r.id);
       }
       // Work sent for review: tell the project's PM
       if (ot && ot.status !== "review" && t.status === "review") {
-        await toPms(`${esc(await nameOf(t.who))} ажлаа хянуулахаар илгээлээ${pm ? "" : " (PM тохируулаагүй)"}\n${head}`);
+        await toPms(`${esc(await nameOf(t.who))} ажлаа хянуулахаар илгээлээ${pm ? "" : " (PM томилоогүй)"}\n${head}`);
       }
       if (ot && ot.status !== "review" && t.status === "review") await group(`${esc(await nameOf(t.who))} хянуулахаар илгээлээ\n${head}`, r.id);
       // PM decided: approved or sent back
       const v = t.versions?.[t.versions.length - 1], ov = ot?.versions?.[ot.versions.length - 1];
       if (ot && v?.decision && (!ov || ov.decision !== v.decision || (ot.versions?.length ?? 0) !== t.versions.length)) {
-        if (v.decision === "changes") await send(t.who, `${esc(await who(v.decidedBy || pm, v.decidedAs))} засвар хүссэн (${v.comments?.length ?? 0} тэмдэглэл)\n${head}`, r.id);
+        if (v.decision === "changes") await send(t.who, `${esc(await who(v.decidedBy || pm, v.decidedAs))} засвар хүслээ (${v.comments?.length ?? 0} тэмдэглэл)\n${head}`, r.id);
         if (v.decision === "approved") await send(t.who, `Батлагдлаа\n${head}`, r.id);
         if (v.decision === "approved") await group(`Батлагдлаа: ${esc(await nameOf(t.who))}\n${head}`, r.id);
       }
@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
       const th = t.thread ?? [], oth = ot?.thread ?? [];
       if (th.length > oth.length) {
         const m = th[th.length - 1];
-        const text = `${esc(await who(m.by, m.as))} асууж байна\n${head}\n\n«${esc(m.text)}»`;
+        const text = `${esc(await who(m.by, m.as))} асуулт илгээлээ\n${head}\n\n«${esc(m.text)}»`;
         if (m.by === t.who) { for (const id of pms) if (id !== m.by) await send(id, text, r.id); }
         else if (t.who && t.who !== m.by) await send(t.who, text, r.id);
       }

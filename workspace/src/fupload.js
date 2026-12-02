@@ -207,10 +207,10 @@ function fupFiles(fileList){
     var n=file.name, low=n.toLowerCase();
     if(/\.xlsx$|\.xlsm$/.test(low)) jobs.push(file.arrayBuffer().then(readXlsx).then(function(sheets){ sheets.forEach(function(sh){ parseSheet(sh,n,out); }); }).catch(function(){ FUP.notes.push(n+': '+F('уншиж чадсангүй','could not read it')); }));
     else if(/\.csv$|\.txt$|\.tsv$/.test(low)) jobs.push(file.text().then(function(t){ parseSheet({name:n, rows:readCsv(t)},n,out); }));
-    else if(/\.xls$/.test(low)) FUP.notes.push(n+': '+F('хуучин .xls формат. Excel-ээр нээгээд .xlsx болгож хадгална уу.','old .xls format. Open it in Excel and save as .xlsx.'));
+    else if(/\.xls$/.test(low)) FUP.notes.push(n+': '+F('хуучин .xls формат байна. Excel-ээр нээгээд .xlsx болгож хадгална уу.','old .xls format. Open it in Excel and save as .xlsx.'));
     else if(/^image\//.test(file.type)) out.receipts.push({file:file, name:n, state:'wait'});
-    else if(/pdf$/.test(low)) FUP.notes.push(n+': '+F('PDF-ийг уншихгүй. Баримтын зургийг эсвэл банкны хуулгын Excel-ийг оруулна уу.','PDFs are not read. Drop a photo of the receipt, or the bank statement as Excel.'));
-    else FUP.notes.push(n+': '+F('танихгүй файл','not a file I know'));
+    else if(/pdf$/.test(low)) FUP.notes.push(n+': '+F('PDF уншихгүй. Баримтын зургийг, эсвэл банкны хуулгыг Excel-ээр оруулна уу.','PDFs are not read. Drop a photo of the receipt, or the bank statement as Excel.'));
+    else FUP.notes.push(n+': '+F('танигдахгүй файл','not a file I know'));
   });
   Promise.all(jobs).then(function(){
     var learned=fLearn(), seen={}, perMonth={}, lastDay={};
@@ -235,7 +235,7 @@ function fupFiles(fileList){
     out.pays.forEach(function(p){ p.dup=!!payrollFor(p.month); p.on=!p.dup; });
     FUP.items=out.items; FUP.deals=out.deals; FUP.pays=out.pays; FUP.receipts=FUP.receipts.concat(out.receipts);
     if(out.skipped) FUP.notes.push(F(out.skipped+' мөрөнд огноо алга тул алгаслаа.',out.skipped+' rows had no readable date and were skipped.'));
-    if(out.ignored.length) FUP.notes.push(F('Таниагүй хуудас: ','Sheets not recognised: ')+out.ignored.slice(0,8).join(', ')+(out.ignored.length>8?'...':''));
+    if(out.ignored.length) FUP.notes.push(F('Танигдаагүй хуудас: ','Sheets not recognised: ')+out.ignored.slice(0,8).join(', ')+(out.ignored.length>8?'...':''));
     FUP.busy=''; render();
     fupAskClaude(); fupReceipts();
   });
@@ -311,11 +311,11 @@ function finUpload(){
   var it=FUP.items, on=it.filter(function(x){ return x.on; }), dup=it.filter(function(x){ return x.dup; }).length, cov=it.filter(function(x){ return x.covered; }).length;
   var dOn=FUP.deals.filter(function(x){ return x.on; }).length, pOn=FUP.pays.filter(function(x){ return x.on; }).length, total=on.length+dOn+pOn;
   if(it.length||FUP.deals.length||FUP.pays.length){
-    h+='<div class="fup-sum card"><div><b>'+esc(F('Шалгаад нэмнэ үү','Check, then add'))+'</b><span class="muted">'+esc(F(it.length+' гүйлгээ'+(dup?', '+dup+' нь өмнө бүртгэгдсэн':'')+(cov?', '+cov+' нь бүртгэлтэй сард орсон тул сонгоогүй':'')+(FUP.deals.length?' · '+FUP.deals.length+' борлуулалт':'')+(FUP.pays.length?' · '+FUP.pays.length+' сарын цалин':''), it.length+' transactions'+(dup?', '+dup+' already filed':'')+(cov?', '+cov+' fall in months already filed, left unticked':'')+(FUP.deals.length?' · '+FUP.deals.length+' sales':'')+(FUP.pays.length?' · '+FUP.pays.length+' payroll months':'')))+'</span></div>'+
+    h+='<div class="fup-sum card"><div><b>'+esc(F('Шалгаад нэмээрэй','Check, then add'))+'</b><span class="muted">'+esc(F(it.length+' гүйлгээ'+(dup?', '+dup+' нь өмнө бүртгэгдсэн':'')+(cov?', '+cov+' нь бүртгэлтэй сард орсон тул сонгоогүй':'')+(FUP.deals.length?' · '+FUP.deals.length+' борлуулалт':'')+(FUP.pays.length?' · '+FUP.pays.length+' сарын цалин':''), it.length+' transactions'+(dup?', '+dup+' already filed':'')+(cov?', '+cov+' fall in months already filed, left unticked':'')+(FUP.deals.length?' · '+FUP.deals.length+' sales':'')+(FUP.pays.length?' · '+FUP.pays.length+' payroll months':'')))+'</span></div>'+
       '<button class="btn ghost" data-act="fupclear">'+esc(L('Cancel'))+'</button><button class="btn primary" data-act="fupgo"'+(total?'':' disabled')+'>'+esc(F(total+' зүйл нэмэх','Add '+total+' items'))+'</button></div>';
   }
   if(FUP.pays.length) h+='<div class="rows fup-list">'+FUP.pays.map(function(p,i){ var tot=p.rows.reduce(function(s,r){ return s+payCalc(r).net; },0);
-    return '<label class="fup-r'+(p.dup?' dup':'')+'"><input type="checkbox" data-fup="pay" data-i="'+i+'"'+(p.on?' checked':'')+'><span class="fup-d">'+esc(p.month)+'</span><span class="rw-m"><b>'+esc(F(+p.month.slice(5)+'-р сарын цалин','Payroll '+p.month))+'</b><span class="muted">'+esc(F(p.rows.length+' хүн','for '+p.rows.length+' people'))+(p.dup?' · '+esc(F('энэ сар аль хэдийн бий, нэмбэл солигдоно','this month already exists, adding replaces it')):'')+'</span></span><span class="tx-amt">'+esc(money(tot))+'</span></label>'; }).join('')+'</div>';
+    return '<label class="fup-r'+(p.dup?' dup':'')+'"><input type="checkbox" data-fup="pay" data-i="'+i+'"'+(p.on?' checked':'')+'><span class="fup-d">'+esc(p.month)+'</span><span class="rw-m"><b>'+esc(F(+p.month.slice(5)+'-р сарын цалин','Payroll '+p.month))+'</b><span class="muted">'+esc(F(p.rows.length+' хүн','for '+p.rows.length+' people'))+(p.dup?' · '+esc(F('энэ сар аль хэдийн бүртгэлтэй, нэмбэл солигдоно','this month already exists, adding replaces it')):'')+'</span></span><span class="tx-amt">'+esc(money(tot))+'</span></label>'; }).join('')+'</div>';
   if(FUP.deals.length) h+='<div class="rows fup-list">'+FUP.deals.map(function(d,i){ return '<label class="fup-r'+(d.dup?' dup':'')+'"><input type="checkbox" data-fup="deal" data-i="'+i+'"'+(d.on?' checked':'')+'><span class="fup-d">'+esc(d.month)+'</span><span class="rw-m"><b>'+esc(d.client)+'</b><span class="muted">'+esc(F('Борлуулалт','Sale'))+' · '+esc(F('орсон ','received '))+esc(money(d.received))+(d.dup?' · '+esc(F('өмнө бүртгэгдсэн','already filed')):'')+'</span></span><span class="tx-amt">'+esc(money(d.amount))+'</span></label>'; }).join('')+'</div>';
   if(it.length){
     var opts=function(t,cur){ var cats=t==='in'?FIN_IN:t==='out'?FIN_OUT:[FIN_MOVE]; return cats.map(function(c){ return '<option value="'+c.k+'"'+(c.k===cur?' selected':'')+'>'+esc(LANG==='mn'?c.mn:c.en)+'</option>'; }).join(''); };
@@ -325,7 +325,7 @@ function finUpload(){
     it.forEach(function(x,i){
       if(x.date.slice(0,7)!==month){ month=x.date.slice(0,7); var dd=fromIso(month+'-01'); rows+='<div class="day-sep">'+esc(LANG==='mn'?dd.getFullYear()+' оны '+(dd.getMonth()+1)+'-р сар':MON_EN[dd.getMonth()]+' '+dd.getFullYear())+'</div>'; }
       rows+='<div class="fup-r'+(x.dup?' dup':x.covered?' cov':'')+'"><input type="checkbox" data-fup="tx" data-i="'+i+'"'+(x.on?' checked':'')+' aria-label="'+esc(F('Нэмэх','Add'))+'"><span class="fup-d">'+esc(x.date.slice(5))+'</span><span class="rw-m"><b title="'+esc(x.note)+'">'+esc(x.note||'(утгагүй)')+'</b><span class="muted">'+(x.dup?esc(F('Өмнө бүртгэгдсэн','Already filed'))+' · ':'')+(x.client?esc(x.client)+' · ':'')+esc(x.file)+'</span></span>'+
-        '<select class="input sm fup-c'+(x.sure?'':' unsure')+'" data-fupcat="'+i+'" aria-label="'+esc(F('Ангилал','Category'))+'">'+opts(x.type,x.cat)+'</select>'+(x.type==='move'?'<span class="fup-j"></span>':'<select class="input sm fup-j" data-fupdeal="'+i+'" aria-label="'+esc(F('Аль ажил','Which job'))+'">'+jobOpts(x.deal)+'</select>')+(x.sure?'':'<span class="chip warn" title="'+esc(F('Таамаглал, шалгана уу','A guess, please check'))+'">?</span>')+
+        '<select class="input sm fup-c'+(x.sure?'':' unsure')+'" data-fupcat="'+i+'" aria-label="'+esc(F('Ангилал','Category'))+'">'+opts(x.type,x.cat)+'</select>'+(x.type==='move'?'<span class="fup-j"></span>':'<select class="input sm fup-j" data-fupdeal="'+i+'" aria-label="'+esc(F('Аль ажил','Which job'))+'">'+jobOpts(x.deal)+'</select>')+(x.sure?'':'<span class="chip warn" title="'+esc(F('Таамаг, шалгана уу','A guess, please check'))+'">?</span>')+
         '<span class="tx-amt '+(x.type==='in'?'pos':'')+'">'+(x.type==='in'?'+':'-')+esc(money(x.amount))+'</span></div>';
     });
     h+='<div class="rows fup-list">'+rows+'</div>';
@@ -334,14 +334,14 @@ function finUpload(){
     h+='<div class="card fin-card" style="margin-top:20px"><div class="fin-card-h"><h3>'+esc(F('Баримтууд','Receipts'))+'</h3></div><div class="mini-rows">'+FUP.receipts.map(function(r,i){
       var cands=FIN.data.fin_tx.filter(function(t){ return t.type==='out' && t.receipt==='todo'; }).slice(-30);
       var m=r.match?FIN.data.fin_tx.filter(function(t){ return t.id===r.match; })[0]:null;
-      var info=r.state==='reading'?F('Уншиж байна...','Reading...'):r.state==='read'?((r.vendor?r.vendor+' · ':'')+(r.amount?money(r.amount):'')+(r.date?' · '+r.date:'')):r.state==='manual'?F('Аль зарлагынх вэ? Сонгоно уу.','Which expense is it? Choose one.'):'';
+      var info=r.state==='reading'?F('Уншиж байна...','Reading...'):r.state==='read'?((r.vendor?r.vendor+' · ':'')+(r.amount?money(r.amount):'')+(r.date?' · '+r.date:'')):r.state==='manual'?F('Аль зарлагынх вэ? Нэгийг сонгоно уу.','Which expense is it? Choose one.'):'';
       return '<div class="mini static fup-rc"><span><b>'+esc(r.name)+'</b><em>'+esc(info)+(m?' → '+esc(m.note||fcatName(m.cat))+' ('+esc(m.date)+')':'')+'</em></span>'+
         (m?'<button class="btn sm primary" data-act="fuprc" data-i="'+i+'" data-t="'+esc(m.id)+'">'+esc(F('Тийм, бүртгэх','Yes, file it'))+'</button>':(r.state==='read'||r.state==='manual')?'<select class="input sm" data-fuprc="'+i+'"><option value="">'+esc(F('Зарлага сонгох','Choose expense'))+'</option>'+cands.map(function(t){ return '<option value="'+esc(t.id)+'">'+esc(t.date+' · '+money(t.amount)+' · '+(t.note||'').slice(0,40))+'</option>'; }).join('')+'</select>':'')+
         '<button class="icon-btn sm" data-act="fuprcx" data-i="'+i+'" aria-label="'+esc(L('Remove'))+'">'+ICON.x+'</button></div>'; }).join('')+'</div></div>';
   }
   if(!it.length && !FUP.deals.length && !FUP.pays.length && !FUP.receipts.length && !FUP.busy){
     var src={}; FIN.data.fin_tx.forEach(function(t){ var k=t.src||'manual'; src[k]=(src[k]||0)+1; });
-    h+='<p class="muted s13" style="margin-top:16px">'+esc(F('Бүртгэлтэй: ','On file: ')+FIN.data.fin_tx.length+F(' гүйлгээ, ',' transactions, ')+FIN.data.fin_deals.length+F(' борлуулалт, ',' sales, ')+FIN.data.fin_payroll.length+F(' сарын цалин. Давхардсан гүйлгээг (огноо, дүн ижил) автоматаар алгасна.',' payroll months. Duplicates (same date and amount) are skipped for you.'))+'</p>';
+    h+='<p class="muted s13" style="margin-top:16px">'+esc(F('Бүртгэлтэй: ','On file: ')+FIN.data.fin_tx.length+F(' гүйлгээ, ',' transactions, ')+FIN.data.fin_deals.length+F(' борлуулалт, ',' sales, ')+FIN.data.fin_payroll.length+F(' сарын цалин. Огноо, дүн нь ижил давхардсан гүйлгээг автоматаар алгасна.',' payroll months. Duplicates (same date and amount) are skipped for you.'))+'</p>';
   }
   return h;
 }
