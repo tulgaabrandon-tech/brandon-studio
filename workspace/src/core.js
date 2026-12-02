@@ -323,7 +323,10 @@ function isExec(){ return me().role==='exec'; }
 // Super admin (Tulgaa): opens anyone's account without their PIN and manages the team. The role itself stays as it is.
 function isAdmin(){ return !!me().admin; }
 function initials(n){ return String(n||'?').split(/[\s-]+/).map(function(w){return w[0]||'';}).join('').slice(0,2).toUpperCase(); }
-function av(p,lg){ var col=esc(p.color||'#8A8F99'); return '<span class="'+(lg?'av-lg':'av')+'" style="background:'+col+';--c:'+col+'" title="'+esc(p.name)+'">'+esc(initials(p.name))+'</span>'; }
+// A person's avatar: their picture when the team has one (public/avatars/<id>.svg), otherwise initials on their colour
+function av(p,lg){ var col=esc(p.color||'#8A8F99');
+  if(p.id && typeof AVATAR_IDS!=='undefined' && AVATAR_IDS.indexOf(p.id)>=0) return '<span class="'+(lg?'av-lg':'av')+' av-pic avp-'+esc(p.id)+'" role="img" aria-label="'+esc(p.name)+'" title="'+esc(p.name)+'"></span>';
+  return '<span class="'+(lg?'av-lg':'av')+'" style="background:'+col+';--c:'+col+'" title="'+esc(p.name)+'">'+esc(initials(p.name))+'</span>'; }
 var TONE={todo:'',doing:'warn',review:'red',done:'ok'};
 function chip(st){ return '<span class="chip '+TONE[st]+'"><span class="dot"></span>'+esc(L(STATUS[st]))+'</span>'; }
 function last(t){ return t.versions&&t.versions.length ? t.versions[t.versions.length-1] : null; }

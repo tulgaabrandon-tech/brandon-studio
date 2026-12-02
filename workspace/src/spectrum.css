@@ -386,3 +386,5 @@ select.input{padding-right:34px;background-position:calc(100% - 18px) 50%,calc(1
 .rows :focus-visible,.qcard:focus-visible,.card :focus-visible{outline-offset:-2px}
 /* a focused field shows one ring: its own border turns blue */
 .input:focus,.input:focus-visible{outline:none;border-color:var(--sel);box-shadow:0 0 0 1px var(--sel)}
+/* Team avatars: the picture fills the circle */
+.av-pic{background-color:var(--sunk)!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;color:transparent}
