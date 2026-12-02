@@ -37,7 +37,7 @@ Object.assign(MN, {
 
 var WORKSPACES=[
   {id:'today', icon:'spark', label:'Today', views:['home','dash','needs','review']},
-  {id:'production', icon:'folder', label:'Production', views:['board','clients','client','projects','project','trash']},
+  {id:'production', icon:'folder', label:'Production', views:['board','trash']},
   {id:'planning', icon:'cal', label:'Planning', views:['agency']},
   {id:'money', icon:'wallet', label:'Money', views:['finance']}
 ];
@@ -55,7 +55,7 @@ function wsList(){
 function wsOf(view){ var w=WORKSPACES.filter(function(x){ return x.views.indexOf(view)>=0; })[0]; return w?w.id:(S.wsCur||'today'); }
 function wsHome(id){
   if(S.wsLast[id]) return S.wsLast[id];
-  return {today:isExec()?'dash':isPM()?'needs':'home', production:(canManage()||isExec())?'board':'clients', planning:'agency', money:'finance'}[id];
+  return {today:isExec()?'dash':isPM()?'needs':'home', production:'board', planning:'agency', money:'finance'}[id];
 }
 function wsGo(id){
   var w=wsList().filter(function(x){ return x.id===id; })[0]; if(!w) return;
@@ -75,45 +75,19 @@ function wsSwitcher(){
     return '<button data-act="ws" data-ws="'+w.id+'"'+(w.id===cur?' aria-current="page"':'')+' title="'+esc(L(w.label))+' ('+(i+1)+')">'+esc(L(w.label))+(n?'<span class="count">'+n+'</span>':'')+'</button>';
   }).join('')+'</nav>';
 }
-
-// ---------- layout: per person, per workspace, on this device ----------
-var LAYOUT_DEF={today:{left:false,insp:true,side:'left',w:'regular'}, review:{left:true,insp:true,side:'left',w:'regular'}, production:{left:true,insp:true,side:'left',w:'regular'}, planning:{left:false,insp:true,side:'left',w:'regular'}, money:{left:false,insp:true,side:'left',w:'regular'}};
-function lay(ws){
-  ws=ws||wsOf(S.view);
-  if(!S.layout[ws]){ var saved=null; try{ saved=JSON.parse(localStorage.getItem('bo.layout.'+S.me+'.'+ws)||'null'); }catch(e){} S.layout[ws]=Object.assign({}, LAYOUT_DEF[ws]||LAYOUT_DEF.today, saved||{}); }
-  return S.layout[ws];
-}
-function saveLay(ws){ try{ localStorage.setItem('bo.layout.'+S.me+'.'+ws, JSON.stringify(S.layout[ws])); }catch(e){} }
-function hasLeft(ws){ return ws==='production'||ws==='planning'; }
-
 // ---------- the frame around a workspace's canvas ----------
 function frameHtml(content, entering){
-  var ws=wsOf(S.view), l=lay(ws), small=isSmall(), showLeft=hasLeft(ws)&&l.left&&!S.hidePanels, side=sideHtml();
-  var cls='frame ws-'+ws+(S.hidePanels?' bare':'')+(l.side==='right'?' left-right':'');
-  var h='<div class="'+cls+'">';
-  if(hasLeft(ws)) h+= showLeft&&!small ? '<aside class="panel lp" aria-label="'+esc(L(leftName(ws)))+'">'+panelHead(leftName(ws),'left')+'<div class="panel-b">'+leftHtml(ws)+'</div></aside>' : (!small&&!S.hidePanels?stripHtml(leftName(ws),'left'):'');
-  h+='<div class="canvas" id="canvas">'+(small&&hasLeft(ws)?'<button class="btn ghost sm lp-open" data-act="lpdrawer">'+ICON.folder+esc(L(leftName(ws)))+'</button>':'')+'<main class="page'+(entering?' enter':'')+(S.view==='finance'||S.view==='board'?' wide':'')+'">'+content+'</main></div>';
+  var ws=wsOf(S.view), small=isSmall(), side=sideHtml();
+  var h='<div class="frame ws-'+ws+'">';
+  h+='<div class="canvas" id="canvas"><main class="page'+(entering?' enter':'')+(S.view==='finance'||S.view==='board'?' wide':'')+'">'+content+'</main></div>';
   h+='</div>';
   // details: a dialog in the middle of the screen, only while something is open
   if(side) h+='<div class="dlg-ov" data-act="selclear"></div><div class="side dlg" id="insp" role="dialog" aria-modal="true" aria-label="'+esc(L('Details'))+'"><button class="icon-btn sm side-x" data-act="selclear" aria-label="'+esc(L('Close'))+'" title="'+esc(L('Close'))+' (Esc)">'+ICON.x+'</button><div class="side-b">'+side+'</div></div>';
-  if(small){
-    if(S.lpDrawer && hasLeft(ws)) h+='<div class="sheet-ov" data-act="lpdrawer"></div><aside class="lp-drawer glass">'+'<div class="panel-h"><b>'+esc(L(leftName(ws)))+'</b><button class="icon-btn sm" data-act="lpdrawer" aria-label="'+esc(L('Close'))+'">'+ICON.x+'</button></div><div class="panel-b">'+leftHtml(ws)+'</div></aside>';
-    h+=bottomNav();
-  }
+  if(small) h+=bottomNav();
   h+=selBars();
   return h;
 }
 function isSmall(){ return window.innerWidth<900; }
-function leftName(ws){ return ws==='planning'?'Team':'Production'; }
-function panelHead(name, which){
-  var l=lay();
-  return '<div class="panel-h"><b>'+esc(L(name))+'</b><span class="panel-tools">'+
-    (which==='left'?'<button class="icon-btn sm" data-act="pside" title="'+esc(L('Move to the other side'))+'" aria-label="'+esc(L('Move to the other side'))+'">'+ICON.swap+'</button>':'<button class="icon-btn sm pw-btn" data-act="pwidth" title="'+esc(L('Panel width'))+'" aria-label="'+esc(L('Panel width'))+': '+esc(L(l.w==='narrow'?'Narrow':l.w==='wide'?'Wide':'Regular'))+'"><span class="pw pw-'+l.w+'"></span></button>')+
-    '<button class="icon-btn sm" data-act="ptoggle" data-p="'+which+'" title="'+esc(L('Hide panel'))+'" aria-label="'+esc(L('Hide panel'))+'">'+ICON.x+'</button></span></div>';
-}
-function stripHtml(name, which){
-  return '<button class="strip strip-'+which+'" data-act="ptoggle" data-p="'+which+'" title="'+esc(L('Show panel'))+': '+esc(L(name))+'" aria-label="'+esc(L('Show panel'))+': '+esc(L(name))+'"><span>'+esc(L(name))+'</span></button>';
-}
 // Everything this person can add, in one list: the rail's + menu and the phone's round + both use it
 function newItems(ws){
   if(S.readonly) return [];
@@ -127,15 +101,6 @@ function newItems(ws){
   return out;
 }
 function newMenuHtml(items){ return '<div class="menu rail-menu" role="menu" aria-label="'+esc(L('New'))+'">'+items.map(function(x){ return '<button class="menu-item" role="menuitem" data-act="'+x.act+'">'+x.icon+'<span>'+esc(x.label)+'</span>'+(x.key?'<kbd>'+x.key+'</kbd>':'')+'</button>'; }).join('')+'</div>'; }
-function railHtml(ws){
-  var tools=[];
-  tools.push(['palette',ICON.search,L('Search or jump to'),IS_MAC?'⌘K':'Ctrl K',false]);
-  var items=newItems(ws);
-  var addB=items.length?'<div class="rail-new-w"><button class="rail-b rail-add" data-act="railnew" title="'+esc(L('New'))+'" aria-label="'+esc(L('New'))+'" aria-haspopup="menu" aria-expanded="'+(!!S.newMenu)+'">'+ICON.plus+'</button>'+(S.newMenu?newMenuHtml(items):'')+'</div>':'';
-  var r='<nav class="rail" aria-label="Tools">'+addB+tools.map(function(t){ return '<button class="rail-b'+(t[4]?' on':'')+'" data-act="'+t[0]+'" title="'+esc(t[2])+(t[3]?' ('+t[3]+')':'')+'" aria-label="'+esc(t[2])+'"'+(t[4]?' aria-pressed="true"':'')+'>'+t[1]+'</button>'; }).join('');
-  r+='<span class="rail-sp"></span><button class="rail-b" data-act="keys" title="'+esc(L('Shortcuts'))+' (?)" aria-label="'+esc(L('Shortcuts'))+'">'+ICON.key+'</button></nav>';
-  return r;
-}
 function newKind(ws){
   if(S.readonly) return null;
   if(ws==='planning') return isPM()?{label:L('Add to planner'), run:function(){ openModal({kind:'event'}); }}:null;
@@ -148,87 +113,10 @@ function bottomNav(){
   var cur=wsOf(S.view);
   return '<nav class="bnav glass" aria-label="'+esc(L('Workspaces'))+'">'+list.map(function(w){ var n=wsCount(w.id); return '<button data-act="ws" data-ws="'+w.id+'"'+(w.id===cur?' aria-current="page"':'')+'>'+(ICON[w.icon]||ICON.spark)+'<span>'+esc(L(w.label))+'</span>'+(n?'<i class="bn-n">'+n+'</i>':'')+'</button>'; }).join('')+'</nav>';
 }
-function statusHtml(ws){
-  var sync=S.mode==='demo'?L('Demo'):S.slow?L('Offline'):Object.keys(chains).length&&S.saving?L('Saving...'):L('Synced');
-  var ctx='';
-  if(ws==='money' && FIN.unlocked) ctx=perLabel();
-  else if(ws==='planning'){ var dd=weekDays(S.wk*7); ctx=S.calView==='month'?'':md(dd[0])+' - '+md(dd[6]); }
-  else if(S.view==='project') ctx=project(S.project).client;
-  else if(S.view==='client') ctx=client(S.client).name;
-  return '<footer class="statusbar"><span class="sb-i">'+esc(S.sel.length?L('{n} selected',{n:S.sel.length}):L('Nothing selected'))+'</span><span class="sb-i"><i class="sb-dot'+(S.slow?' off':'')+'"></i>'+esc(sync)+'</span>'+(ctx?'<span class="sb-i">'+esc(ctx)+'</span>':'')+
-    '<span class="sb-sp"></span><button class="sb-b" data-act="history">'+esc(L('History'))+(S.hist.length?' <b>'+S.hist.length+'</b>':'')+'</button><button class="sb-b" data-act="resetlay">'+esc(L('Reset workspace'))+'</button><button class="sb-b" data-act="keys">? '+esc(L('Shortcuts'))+'</button></footer>';
-}
-
 // ---------- the Production tree ----------
 // open folders are remembered per person on this device; opening a client or project unfolds the way to it
-function treeLoad(){ if(S.tree && S.treeFor===S.me) return; S.treeFor=S.me; try{ S.tree=JSON.parse(localStorage.getItem('bo.tree.'+S.me)||'null')||{clients:true}; }catch(e){ S.tree={clients:true}; } }
-function treeSave(){ try{ localStorage.setItem('bo.tree.'+S.me, JSON.stringify(S.tree)); }catch(e){} }
-function treeReveal(){
-  treeLoad(); var key=S.view+'|'+(S.client||'')+'|'+(S.project||'');
-  if(S.treeAt===key) return; S.treeAt=key;
-  if(S.view==='clients'){ S.tree.clients=true; }
-  if(S.view==='client' && S.client){ S.tree.clients=true; S.tree['c:'+S.client]=true; }
-  if(S.view==='project' && S.project){ var p=project(S.project); S.tree.clients=true; if(p.clientId) S.tree['c:'+p.clientId]=true; S.tree['p:'+p.id]=true; }
-  treeSave();
-}
-function clientIcon(c){ return (c.logo||c.logoUrl)?clientMark(c):'<span class="pl-ini">'+esc(initials(c.name))+'</span>'; }
 // level, fold key ('' = nothing inside), action ('go:view' or a data-act), id, icon, label, sub label, current, count, quiet
-function treeRow(lv, fk, act, id, icon, label, sub, cur, n, quiet){
-  var open=fk && S.tree && S.tree[fk], go=act.indexOf('go:')===0;
-  var a=go?'data-act="go" data-v="'+act.slice(3)+'"':'data-act="'+act+'" data-id="'+esc(id)+'"';
-  return '<div class="tr'+(cur?' cur':'')+(quiet?' quiet':'')+'" style="--lv:'+lv+'" role="treeitem"'+(fk?' aria-expanded="'+!!open+'"':'')+'>'+
-    (fk?'<button class="tr-x" data-act="tree" data-k="'+esc(fk)+'" aria-label="'+esc(L(open?'Collapse':'Expand'))+'"><span class="tr-chev'+(open?' open':'')+'"></span></button>':'<span class="tr-x"></span>')+
-    '<button class="tr-r" '+a+' data-nosel="1" data-tk="'+esc(fk)+'"><span class="tr-i">'+icon+'</span><span class="tr-l">'+esc(label)+(sub?'<span class="muted"> · '+esc(sub)+'</span>':'')+'</span>'+(n!==''&&n!=null?'<span class="tr-n">'+esc(String(n))+'</span>':'')+'</button></div>';
-}
 // ---------- left panels ----------
-function leftHtml(ws){
-  if(ws==='review'){
-    var mineP=function(t){ return reviewerId(t)===S.me; };
-    var q=S.tasks.filter(function(t){ return t.status==='review'; }).sort(function(a,b){ return (mineP(b)-mineP(a)) || String((last(a)||{}).date||'').localeCompare(String((last(b)||{}).date||'')); });
-    if(!q.length) return '<p class="muted s13 pad">'+esc(L('Nothing waiting for you. The team is heads down.'))+'</p>';
-    return '<div class="plist">'+q.map(function(t){ var p=taskProj(t), v=last(t), n=v?-days(v.date):0;
-      return '<button class="pl-r" data-act="openreview" data-id="'+esc(t.id)+'"><span class="pdot" style="background:'+esc(p.color)+'"></span><span class="pl-m"><b>'+esc(t.title)+'</b><span class="muted">'+esc(p.client+' · '+whoLabel(t))+'</span></span><span class="chip '+(n>=3?'warn':'')+'">'+esc(n?n+L('d'):L('new'))+'</span></button>'; }).join('')+'</div>';
-  }
-  if(ws==='planning'){
-    var dd=weekDays(S.wk*7), a=iso(dd[0]), b=iso(dd[6]), ev=allEvents();
-    return '<div class="plist">'+S.people.map(function(p){ var n=active(p.id), e=ev.filter(function(x){ return evIn(x,a,b) && (x.who==='all'||(x.who||[]).indexOf(p.id)>=0); }).length;
-      return '<button class="pl-r" data-act="selperson" data-id="'+esc(p.id)+'">'+av(p)+'<span class="pl-m"><b>'+esc(p.name)+'</b><span class="muted">'+esc(L(ROLES[p.role]||p.role))+'</span></span><span class="pl-n" title="'+esc(L('Active tasks'))+'">'+n+'</span><span class="pl-n quiet" title="'+esc(L('Events this week'))+'">'+e+'</span></button>'; }).join('')+'</div>';
-  }
-  // production: clients, each with its projects and its tasks without a project
-  var q2=nrm(S.browseQ), live=S.projects.filter(function(p){ return !p.archived && (!q2 || nrm(p.client+' '+p.name).indexOf(q2)>=0); });
-  var cls=S.clients.filter(function(c){ return !c.archived && (!q2 || nrm(c.name).indexOf(q2)>=0 || live.some(function(p){ return p.clientId===c.id; })); }).sort(function(x,y){ return String(x.name).localeCompare(String(y.name)); });
-  var h='<div class="pl-search"><input class="input sm" id="browseq" placeholder="'+esc(L('Search clients and projects'))+'" value="'+esc(S.browseQ)+'" aria-label="'+esc(L('Search clients and projects'))+'"></div>';
-  // An explorer tree: Team opens the board; Clients > client > project > job. Clicking a name opens it on the right and unfolds it; the arrow only folds.
-  if(q2){
-    var hitC=cls.filter(function(c){ return nrm(c.name).indexOf(q2)>=0; });
-    h+='<div class="tree">'+hitC.map(function(c){ return treeRow(1,'','openclient',c.id,clientIcon(c),c.name,'',S.view==='client'&&S.client===c.id); }).join('')+
-      live.map(function(p){ return treeRow(1,'','openproj',p.id,'<span class="pdot" style="background:'+esc(p.color)+'"></span>',p.name||p.client,p.client,S.view==='project'&&S.project===p.id); }).join('')+'</div>';
-    if(!hitC.length && !live.length) h+='<p class="muted s13 pad">'+esc(L('Nothing found'))+'</p>';
-    return h;
-  }
-  treeReveal();
-  var T=S.tree||{}, all=S.clients.filter(function(c){ return !c.archived; }).sort(function(x,y){ return String(x.name).localeCompare(String(y.name)); });
-  h+='<div class="tree" role="tree">';
-  if(canManage()||isExec()) h+=treeRow(0,'','go:board','',ICON.users,L('Team'),'',S.view==='board',crew().length);
-  h+=treeRow(0,'clients','go:clients','',ICON.folder,L('Clients'),'',S.view==='clients',all.length);
-  if(T.clients) all.forEach(function(c){
-    var ps=S.projects.filter(function(p){ return !p.archived && p.clientId===c.id; }).sort(function(a,b){ return (projStatus(a.id)==='done')-(projStatus(b.id)==='done') || String(a.name).localeCompare(String(b.name)); });
-    var loose=looseTasks(c.id).filter(function(t){ return t.status!=='done'; });
-    var act=ps.filter(function(p){ return projStatus(p.id)!=='done'; }).length;
-    h+=treeRow(1,(ps.length||loose.length)?'c:'+c.id:'','openclient',c.id,clientIcon(c),c.name,'',S.view==='client'&&S.client===c.id,act||'',!act&&!loose.length);
-    if(T['c:'+c.id]){
-      ps.forEach(function(p){
-        var ts=S.tasks.filter(function(t){ return t.project===p.id; }), dn=ts.filter(function(t){ return t.status==='done'; }).length, fin=projStatus(p.id)==='done';
-        h+=treeRow(2,ts.length?'p:'+p.id:'','openproj',p.id,'<span class="pdot" style="background:'+esc(p.color)+'"></span>',p.name||p.client,'',S.view==='project'&&S.project===p.id,dn+'/'+ts.length,fin);
-        if(T['p:'+p.id]) ts.slice().sort(function(a,b){ return (a.status==='done')-(b.status==='done'); }).forEach(function(t){ h+=treeRow(3,'','showtask',t.id,'<span class="tr-st t-'+jobState(t).k+'"></span>',t.title,'',isSel('task',t.id),'',t.status==='done'); });
-      });
-      loose.forEach(function(t){ h+=treeRow(2,'','showtask',t.id,'<span class="tr-st t-'+jobState(t).k+'"></span>',t.title,'',isSel('task',t.id)); });
-    }
-  });
-  h+='</div>';
-  return h;
-}
-
 // ---------- selection ----------
 // Existing rows already say what they are (data-act + data-id); the frame reads that, so every list joins the same model
 var SEL_KIND={info:'task', openreview:'task', evauto:'task', openproj:'project', openclient:'client', editevent:'event', selperson:'person', ftxedit:'tx', fdeal:'deal'};
@@ -255,8 +143,8 @@ function openSel(){
   if(S.sel.length!==1) return;
   var s=S.sel[0], el=document.querySelector('#canvas [data-id="'+cssEsc(s.id)+'"][data-act]')||document.querySelector('[data-id="'+cssEsc(s.id)+'"][data-act]');
   if(s.k==='task'){ var t=task(s.id); if(!t) return; if(t.versions.length){ S.task=t.id; S.ver=null; pushGo('review'); } else openTask(t); return; }
-  if(s.k==='project'){ S.project=s.id; pushGo('project'); return; }
-  if(s.k==='client'){ S.client=s.id; pushGo('client'); return; }
+  if(s.k==='project'){ openProject(s.id); return; }
+  if(s.k==='client'){ openClient(s.id); return; }
   if(s.k==='person'){ openModal(taskDefaults({who:s.id})); return; }
   if(el){ S.bypass=true; el.click(); S.bypass=false; }
 }
@@ -402,7 +290,8 @@ function insProject(id){
   var h='<div class="sp-k"><span class="pdot" style="background:'+esc(p.color)+'"></span><span>'+esc(L('Project'))+' · '+esc(p.client)+'</span></div>';
   h+=sideTitleInput(k+'name', p.name||p.client, ed);
   h+='<div class="sp-state">'+chip(projStatus(p.id))+'<span class="muted">'+esc(L('{a}/{b} done',{a:dn,b:ts.length}))+'</span></div>'+wavy(ts.length?dn/ts.length:0, '');
-  h+='<div class="sp-acts">'+(onPage?'':'<button class="btn primary sm" data-act="openproj" data-id="'+esc(p.id)+'" data-nosel="1">'+esc(L('Open'))+'</button>')+(S.readonly?'':'<button class="btn sm" data-act="newtask" data-proj="'+esc(p.id)+'">'+ICON.plus+esc(L('New task'))+'</button>')+
+  var allDone=ts.length&&dn===ts.length;
+  h+='<div class="sp-acts">'+(!p.delivered&&allDone&&isPM()&&!S.readonly?'<button class="btn primary sm" data-act="deliver" data-id="'+esc(p.id)+'">'+esc(L('Deliver to client'))+'</button>':'')+(S.readonly?'':'<button class="btn sm" data-act="newtask" data-proj="'+esc(p.id)+'">'+ICON.plus+esc(L('New task'))+'</button>')+
     moreMenu([ed?moreItem('data-act="editproj" data-id="'+esc(p.id)+'"', L('Edit all fields')):'', safeUrl(p.drive)?'<a class="menu-item" role="menuitem" href="'+esc(safeUrl(p.drive))+'" target="_blank" rel="noopener">'+esc(L('Open Drive folder'))+'</a>':''])+'</div>';
   h+='<div class="sp-props">'+
     insRow(L('Client'), '<select class="sp-in" data-ins="'+k+'clientId"'+dis+'>'+clientOpts(p.clientId, !client(p.clientId).id)+'</select>')+
@@ -413,7 +302,10 @@ function insProject(id){
   '</div>';
   h+=insSec(L('Brief'), '<textarea class="sp-in sp-area" rows="3" data-ins="'+k+'brief"'+dis+'>'+esc(p.brief||'')+'</textarea>');
   var team={}; ts.forEach(function(t){ if(t.status!=='done') members(t).forEach(function(w){ team[w]=(team[w]||0)+1; }); });
+  if(p.delivered) h+='<p class="sp-ok">'+ICON.check+esc(L('Delivered to the client on {d}',{d:short(p.delivered.at)}))+(safeUrl(p.delivered.link)?' · <a href="'+esc(safeUrl(p.delivered.link))+'" target="_blank" rel="noopener">'+esc(L('Link'))+'</a>':'')+'</p>';
+  h+=insSec(L('Brief files'), filesBlock('projects', p, canCreate(), ed));
   if(Object.keys(team).length) h+=insSec(L('Team'), '<div class="sp-team">'+Object.keys(team).map(function(w){ return '<span class="sp-who-i">'+av(person(w))+esc(person(w).name)+' <b>'+team[w]+'</b></span>'; }).join('')+'</div>');
+  h+=logBlock(logFor('project',p.id));
   return h;
 }
 function insClient(id){
@@ -423,7 +315,7 @@ function insClient(id){
   var h='<div class="sp-k">'+clientMark(c)+'<span>'+esc(L('Client'))+'</span></div>';
   h+=sideTitleInput(k+'name', c.name, ed);
   h+='<div class="sp-state">'+chip(clientStatus(c.id))+'<span class="muted">'+esc(L('{a}/{b} done',{a:dn,b:ts.length}))+'</span></div>';
-  h+='<div class="sp-acts">'+(onPage?'':'<button class="btn primary sm" data-act="openclient" data-id="'+esc(c.id)+'" data-nosel="1">'+esc(L('Open'))+'</button>')+(S.readonly?'':'<button class="btn sm" data-act="newtask" data-client="'+esc(c.id)+'">'+ICON.plus+esc(L('New task'))+'</button>')+
+  h+='<div class="sp-acts">'+(S.readonly?'':'<button class="btn sm" data-act="newtask" data-client="'+esc(c.id)+'">'+ICON.plus+esc(L('New task'))+'</button>')+
     moreMenu([ed?moreItem('data-act="editclient" data-id="'+esc(c.id)+'"', L('Edit all fields')):''])+'</div>';
   h+='<div class="sp-props">'+
     insRow('PM', '<select class="sp-in" data-ins="'+k+'pm"'+dis+'>'+(person(c.pm).id?'':'<option value="" selected>'+esc(L('Choose a PM'))+'</option>')+pms.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===c.pm?' selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+'</select>')+
@@ -432,6 +324,10 @@ function insClient(id){
   '</div>';
   h+=insSec(L('Notes'), '<textarea class="sp-in sp-area" rows="3" data-ins="'+k+'notes"'+dis+' placeholder="'+esc(L('What to know about this client'))+'">'+esc(c.notes||'')+'</textarea>');
   h+=insSec(L('Projects')+' · '+ps.length, ps.length?ps.map(function(p){ return '<button class="sp-item" data-act="openproj" data-id="'+esc(p.id)+'" data-nosel="1"><span class="pdot" style="background:'+esc(p.color)+'"></span><b>'+esc(p.name||p.client)+'</b><span class="muted">'+esc(L(STATUS[projStatus(p.id)]))+'</span></button>'; }).join(''):'<p class="muted">'+esc(L('No projects yet.'))+'</p>');
+  if(ed) h+='<label class="btn ghost sm sp-logo">'+ICON.image+'<span>'+esc(L(c.logo||c.logoUrl?'Change logo':'Add logo'))+'</span><input type="file" accept="image/*" class="sr" data-logo="'+esc(c.id)+'"></label>';
+  h+=insSec(L('Client files'), filesBlock('clients', c, canCreate(), canManage()));
+  if(hasFinance()) h+=FIN.unlocked?clientMoney(c):'<button class="btn ghost sm" data-act="go" data-v="finance">'+ICON.lock+esc(L('Finance'))+'</button>';
+  h+=logBlock(logFor('client',c.id));
   return h;
 }
 function insEvent(id){
@@ -534,11 +430,7 @@ document.addEventListener('click', function(e){
   if(S.bypass || !S.me || S.view==='review') return;
   var b=e.target.closest('[data-act]'); if(!b) return;
   var a=b.dataset.act;
-  if(a==='ws'){ e.stopImmediatePropagation(); S.lpDrawer=false; wsGo(b.dataset.ws); return; }
-  if(a==='ptoggle'){ e.stopImmediatePropagation(); var ws=wsOf(S.view), l=lay(ws); if(b.dataset.p==='left') l.left=!l.left; else l.insp=!l.insp; saveLay(ws); render(); return; }
-  if(a==='pside'){ e.stopImmediatePropagation(); var ws2=wsOf(S.view), l2=lay(ws2); l2.side=l2.side==='right'?'left':'right'; saveLay(ws2); render(); return; }
-  if(a==='pwidth'){ e.stopImmediatePropagation(); var ws3=wsOf(S.view), l3=lay(ws3); l3.w=l3.w==='narrow'?'regular':l3.w==='regular'?'wide':'narrow'; saveLay(ws3); render(); return; }
-  if(a==='resetlay'){ e.stopImmediatePropagation(); var ws4=wsOf(S.view); S.layout[ws4]=Object.assign({}, LAYOUT_DEF[ws4]); S.hidePanels=false; saveLay(ws4); render(); _toast(L('Layout reset')); return; }
+  if(a==='ws'){ e.stopImmediatePropagation(); wsGo(b.dataset.ws); return; }
   if(a==='history'){ e.stopImmediatePropagation(); openModal({kind:'history'}); return; }
   if(a==='histundo'){ e.stopImmediatePropagation(); var hx=S.hist[+b.dataset.i]; if(hx&&hx.undo&&!hx.done){ hx.undo(); hx.done=true; render(); _toast(L('Undone')); } return; }
   if(a==='selclear'){ e.stopImmediatePropagation(); S.sel=[]; S.sidePeople=null; render(); return; }
@@ -546,7 +438,6 @@ document.addEventListener('click', function(e){
   if(a==='showtask'){ e.stopImmediatePropagation(); S.sel=[]; showTask(b.dataset.id); return; }
   if(a==='sideinfo'){ e.stopImmediatePropagation(); var sk=b.dataset.k, sid=b.dataset.id; S.picking=false; S.sel=(S.sel.length===1&&S.sel[0].k===sk&&S.sel[0].id===sid)?[]:[{k:sk,id:sid}]; render(); return; }
   if(a==='selopen'){ e.stopImmediatePropagation(); openSel(); return; }
-  if(a==='lpdrawer'){ e.stopImmediatePropagation(); S.lpDrawer=!S.lpDrawer; render(); return; }
   if(a==='tool-select'){ e.stopImmediatePropagation(); var cv=document.getElementById('canvas'); if(cv){ cv.setAttribute('tabindex','-1'); cv.focus({preventScroll:true}); } return; }
   if(a==='railnew'){ e.stopImmediatePropagation(); S.newMenu=!S.newMenu; render(); if(S.newMenu) setTimeout(function(){ var f=document.querySelector('.rail-menu .menu-item'); if(f) f.focus(); },20); return; }
   if(a==='tool-new'){ e.stopImmediatePropagation(); var nk=newKind(wsOf(S.view)); if(nk) nk.run(); return; }
@@ -579,14 +470,11 @@ document.addEventListener('keydown', function(e){
   if(mod && (k==='z'||k==='Z') && !typingNow && !S.modal){ e.preventDefault(); e.stopImmediatePropagation(); if(!e.shiftKey) undoLast(); return; }
   if(S.modal || S.view==='review') return;
   if(k==='Escape' && S.sel.length){ e.stopImmediatePropagation(); S.sel=[]; render(); return; }
-  if(k==='Escape' && S.lpDrawer){ e.stopImmediatePropagation(); S.lpDrawer=false; render(); return; }
   if(typingNow) return;
   if(mod && (k==='a'||k==='A')){ var kind=S.sel.length?S.sel[0].k:(wsOf(S.view)==='money'?'tx':'task'), els=selectables(kind); if(els.length){ e.preventDefault(); e.stopImmediatePropagation(); S.sel=els.map(function(x){ return {k:kind,id:x.dataset.id}; }); render(); } return; }
   if(mod || e.altKey) return;
   var list=wsList();
   if(/^[1-9]$/.test(k) && +k<=list.length){ e.preventDefault(); e.stopImmediatePropagation(); wsGo(list[+k-1].id); return; }
-  if(k==='Tab' && (document.activeElement===document.body || !document.activeElement || document.activeElement.id==='canvas')){ e.preventDefault(); e.stopImmediatePropagation(); S.hidePanels=!S.hidePanels; render(); if(S.hidePanels) _toast(L('Panels hidden. Press Tab to bring them back.')); return; }
-  if(k==='v'||k==='V'){ e.stopImmediatePropagation(); var cv=document.getElementById('canvas'); if(cv){ cv.setAttribute('tabindex','-1'); cv.focus({preventScroll:true}); } return; }
   if((k==='n'||k==='N')){ var nk=newKind(wsOf(S.view)); e.stopImmediatePropagation(); if(nk) nk.run(); return; }
   if((k==='e'||k==='E') && S.sel.length===1){ var f=document.querySelector('#insp input:not([disabled]), #insp select:not([disabled]), #insp textarea:not([disabled])'); if(f){ e.preventDefault(); e.stopImmediatePropagation(); f.focus(); } return; }
   var ae=document.activeElement, onSel=ae && ae.dataset && SEL_KIND[ae.dataset.act] && !ae.dataset.nosel && S.sel.length===1 && ae.dataset.id===S.sel[0].id;
@@ -601,5 +489,5 @@ document.addEventListener('keydown', function(e){
 
 // Changing workspace or view clears the selection and remembers where each workspace was
 var _go=go;
-go=function(v){ var from=S.view; if(from && from!=='review' && from!=='settings' && wsOf(v)!==wsOf(from)){ S.wsLast[wsOf(from)]=from; } if(wsOf(v)!==wsOf(from)) S.sel=[]; else if(v!==from) S.sel=[]; S.lpDrawer=false; _go(v); var cv=document.getElementById('canvas'); if(cv) cv.scrollTop=0; };
+go=function(v){ var from=S.view; if(from && from!=='review' && from!=='settings' && wsOf(v)!==wsOf(from)){ S.wsLast[wsOf(from)]=from; } if(wsOf(v)!==wsOf(from)) S.sel=[]; else if(v!==from) S.sel=[]; _go(v); var cv=document.getElementById('canvas'); if(cv) cv.scrollTop=0; };
 if(window.__store) window.__bo={S:S, task:task, FIN:FIN}; // test hook, only with the local test mock

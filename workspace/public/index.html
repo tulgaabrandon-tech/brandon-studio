@@ -1589,66 +1589,6 @@ body.bdragging .bcol-l{outline:none}
 .jc-avs .av:first-child,.jc-avs .av-pic:first-child{margin-left:0}
 .jc-avs i{font-style:normal;font-size:11px;font-weight:700;color:var(--muted);margin-left:4px}
 
-/* ===== Production browser: clients only, the current one unfolds ===== */
-.pl-h{padding:14px 12px 4px;font-size:12px;font-weight:700;color:var(--muted)}
-.pl-cl{min-height:32px}
-.pl-cl .pl-m b{font-weight:600}
-.pl-cl.open .pl-m b{font-weight:700}
-.pl-ini{flex:none;width:20px;height:20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#fff;background:var(--c)}
-.pl-cl .clogo,.pl-cl img{width:20px;height:20px;border-radius:6px;flex:none;object-fit:contain}
-.pl-sub{margin:0 0 6px 18px;padding-left:10px;border-left:1px solid var(--line);display:flex;flex-direction:column}
-.pl-sub .pl-r{min-height:30px}
-.pl-sub > p{margin:4px 0 6px}
-.pl-proj .pl-m b{font-weight:500}
-.pl-proj.cur .pl-m b{font-weight:700}
-.pl-quiet{margin-top:6px}
-.pl-quiet > summary{list-style:none;cursor:pointer;padding:8px 12px;font-size:12px;font-weight:700;color:var(--muted);border-radius:var(--r-ctl)}
-.pl-quiet > summary::-webkit-details-marker{display:none}
-.pl-quiet > summary::before{content:"›";display:inline-block;margin-right:6px;transition:transform .15s}
-.pl-quiet[open] > summary::before{transform:rotate(90deg)}
-.pl-quiet > summary:hover{background:var(--s-gray-100,var(--sunk))}
-
-/* ===== Production explorer tree ===== */
-.tree{display:flex;flex-direction:column;padding:6px 6px 16px}
-.tr{display:flex;align-items:center;min-height:30px;padding-left:calc(var(--lv) * 16px);border-radius:var(--r-ctl)}
-.tr:hover{background:var(--s-gray-100,var(--sunk))}
-.tr.cur{background:color-mix(in srgb,var(--info) 12%,transparent)}
-.tr.cur .tr-l{color:var(--info);font-weight:700}
-.tr-x{flex:none;width:20px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;padding:0;color:var(--muted);cursor:pointer;border-radius:6px}
-span.tr-x{cursor:default}
-.tr-chev{width:0;height:0;border-left:5px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform .12s ease}
-.tr-chev.open{transform:rotate(90deg)}
-.tr-r{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:28px;padding:0 8px 0 2px;border:0;background:none;color:var(--text);font:inherit;font-size:13px;text-align:left;cursor:pointer}
-.tr-i{flex:none;width:18px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
-.tr-i .i{width:16px!important;height:16px!important}
-.tr-i .pl-ini{width:18px;height:18px;border-radius:5px;font-size:8px;background:var(--s-gray-300,#c8c8c8);color:var(--text)}
-.tr-i .clogo,.tr-i img{width:18px;height:18px;border-radius:5px;object-fit:contain}
-.tr-l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tr[style*="--lv:0"] .tr-l{font-weight:700;font-size:14px}
-.tr[style*="--lv:1"] .tr-l{font-weight:600}
-.tr-n{flex:none;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.tr.quiet .tr-l,.tr.quiet .tr-i{opacity:.55}
-.tr-st{width:7px;height:7px;border-radius:50%;background:var(--muted)}
-.tr-st.t-work{background:var(--info)} .tr-st.t-notes{background:var(--red)} .tr-st.t-rev{background:var(--warn)} .tr-st.t-done{background:var(--ok)}
-.tr-x:focus-visible,.tr-r:focus-visible{outline:2px solid var(--info);outline-offset:-2px;border-radius:6px}
-@media (prefers-reduced-motion: reduce){ .tr-chev{transition:none} }
-
-/* ===== Projects as folders (Explorer large icons) ===== */
-.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;margin-top:8px}
-.fld{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px 12px;border:1px solid transparent;border-radius:var(--r-card);background:none;color:inherit;font:inherit;text-align:center;cursor:pointer;min-width:0}
-.fld:hover{background:var(--surface);border-color:var(--line)}
-.fld:focus-visible{outline:2px solid var(--info);outline-offset:-2px}
-.fld-ic{position:relative;width:72px;height:58px;display:block;margin-bottom:4px}
-.fld-ic svg{width:100%;height:100%;display:block}
-.fld-ic .b{fill:color-mix(in srgb,var(--c) 55%,#fff)}
-.fld-ic .f{fill:var(--c)}
-body.dark .fld-ic .b{fill:color-mix(in srgb,var(--c) 60%,#000)}
-.fld-ic i{position:absolute;left:0;right:0;bottom:9px;font-style:normal;font-size:11px;font-weight:700;color:#fff;text-align:center;text-shadow:0 1px 1px rgba(0,0,0,.25)}
-.fld-t{font-size:14px;font-weight:600;line-height:1.25;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
-.fld-m{font-size:12px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fld-avs{position:absolute;top:10px;right:10px;padding:0}
-.fld.quiet .fld-ic,.fld.quiet .fld-t{opacity:.55}
-
 /* ===== Compact job card grids (project, client, Today lists) ===== */
 .jgrid.sm{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:8px}
 details.done .jgrid.sm{margin-top:12px}
@@ -1658,35 +1598,29 @@ details.done .jgrid.sm{margin-top:12px}
 .q-st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.7}
 .q-st.t-doing{color:var(--info)} .q-st.t-review{color:var(--warn)} .q-st.t-done{color:var(--ok)}
 .ph-sum{margin:6px 0 0;font-size:14px;color:var(--muted)}
-.fld-avs{position:absolute;top:auto;left:auto;right:-12px;bottom:-6px;padding:0}
-.fld-avs i.more{position:static;color:var(--muted);text-shadow:none}
 .jc-who .av,.jc-who .av-pic{width:18px!important;height:18px!important;font-size:8px!important;flex:none}
 .jc-who{color:var(--text)}
 
-/* ===== Projects: folder-shaped compact cards ===== */
-.fgrid2{padding-top:10px;row-gap:22px}
-.fcard{position:relative;display:flex;flex-direction:column;text-align:left;width:100%;padding:0;border:1px solid var(--line);border-radius:0 var(--r-card) var(--r-card) var(--r-card);background:var(--surface);color:inherit;font:inherit;cursor:pointer;transition:box-shadow .15s,border-color .15s}
-.fcard:hover{border-color:var(--s-gray-300,var(--line));box-shadow:0 2px 8px rgba(0,0,0,.06)}
-.fcard:focus-visible{outline:2px solid var(--info);outline-offset:2px}
-/* the folder tab sits on the top edge, in the project colour */
-.fc-tab{position:absolute;left:-1px;top:-10px;width:42%;max-width:120px;height:10px;background:var(--c);border-radius:8px 8px 0 0}
-.fc-tab::after{content:"";position:absolute;right:-8px;bottom:0;width:10px;height:10px;background:var(--c);clip-path:polygon(0 0,0 100%,100% 100%)}
-.fcard .jc-b{padding:12px 14px 12px}
-.fcard .jc-k{justify-content:space-between}
-.fc-n{flex:none;font-variant-numeric:tabular-nums;color:var(--muted)}
-.fc-bar{display:block;height:3px;margin:0 14px 12px;border-radius:var(--r-pill);background:var(--s-gray-200,var(--line));overflow:hidden}
-.fc-bar i{display:block;height:100%;background:var(--ok)}
-.fcard.quiet .jc-t,.fcard.quiet .fc-tab{opacity:.6}
-
-/* ===== Folder cards: one faint blue, the tab is part of the card ===== */
-.fcard{--fbg:color-mix(in srgb,var(--info) 7%,var(--surface));--fbd:color-mix(in srgb,var(--info) 28%,var(--line));background:var(--fbg);border-color:var(--fbd)}
-.fcard:hover{border-color:color-mix(in srgb,var(--info) 45%,var(--line))}
-.fc-tab{left:-1px;top:-11px;width:38%;max-width:110px;height:12px;background:var(--fbg);border:1px solid var(--fbd);border-bottom:0;border-radius:8px 8px 0 0;z-index:1}
-.fcard:hover .fc-tab{border-color:color-mix(in srgb,var(--info) 45%,var(--line))}
-.fc-tab::after{display:none}
-.fcard.quiet .fc-tab{opacity:1}
-.fcard.quiet{--fbg:color-mix(in srgb,var(--info) 3%,var(--surface))}
-.fcard .fc-bar{background:color-mix(in srgb,var(--info) 14%,var(--line))}
+/* ===== One-screen Production ===== */
+.b-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.b-cl{width:auto;min-width:180px}
+.b-q{flex:1;min-width:160px;max-width:320px}
+.b-client{display:flex;align-items:center;gap:10px;margin-top:14px;padding:8px 8px 8px 12px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface)}
+.b-client .clogo,.b-client img{width:24px;height:24px;border-radius:6px;object-fit:contain}
+.b-sp{flex:1}
+.board.byp{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(240px,280px);overflow-x:auto;padding-bottom:10px}
+.pcol-h{display:flex;align-items:flex-start;gap:6px}
+.pcol-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;border:0;background:none;padding:2px 4px;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:var(--r-ctl)}
+button.pcol-t:hover{background:var(--surface)}
+.pcol-t b{font-size:15px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcol .bcol-l{margin-top:6px}
+.b-link{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;margin-top:16px;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.b-link:hover{border-color:var(--s-gray-300,var(--line))}
+.b-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:8px}
+.b-links .b-link{margin-top:0}
+.sp-ok{display:flex;align-items:center;gap:6px;margin:0;color:var(--ok);font-weight:600}
+.sp-logo{align-self:flex-start}
+@media (max-width:900px){ .board.byp{grid-auto-columns:minmax(260px,84%);scroll-snap-type:x mandatory} .board.byp .bcol{scroll-snap-align:start} .b-q{max-width:none} }
 
 .av-pic.avp-jerry{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5ODAgOTgwIiBmaWxsPSJub25lIiBzaGFwZS1yZW5kZXJpbmc9ImF1dG8iIGFyaWEtaGlkZGVuPSJ0cnVlIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+PCEtLSBHZW5lcmF0ZWQgYnkgRGljZUJlYXIgKGh0dHBzOi8vd3d3LmRpY2ViZWFyLmNvbSkgLS0+PG1ldGFkYXRhIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyIgeG1sbnM6eHNpPSJodHRwOi8vd3d3LnczLm9yZy8yMDAxL1hNTFNjaGVtYS1pbnN0YW5jZSIgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIiB4bWxuczpkY3Rlcm1zPSJodHRwOi8vcHVybC5vcmcvZGMvdGVybXMvIj48cmRmOlJERj48cmRmOkRlc2NyaXB0aW9uPjxkYzp0aXRsZT5Mb3JlbGVpPC9kYzp0aXRsZT48ZGM6Y3JlYXRvcj5MaXNhIFdpc2Nob2Zza3k8L2RjOmNyZWF0b3I+PGRjOnNvdXJjZSB4c2k6dHlwZT0iZGN0ZXJtczpVUkkiPmh0dHBzOi8vd3d3LmZpZ21hLmNvbS9jb21tdW5pdHkvZmlsZS8xMTk4NzQ5NjkzMjgwNDY5NjM5PC9kYzpzb3VyY2U+PGRjdGVybXM6bGljZW5zZSB4c2k6dHlwZT0iZGN0ZXJtczpVUkkiPmh0dHBzOi8vY3JlYXRpdmVjb21tb25zLm9yZy9wdWJsaWNkb21haW4vemVyby8xLjAvPC9kY3Rlcm1zOmxpY2Vuc2U+PGRjOnJpZ2h0cz5SZW1peCBvZiDigJxMb3JlbGVp4oCdIChodHRwczovL3d3dy5maWdtYS5jb20vY29tbXVuaXR5L2ZpbGUvMTE5ODc0OTY5MzI4MDQ2OTYzOSkgYnkg4oCcTGlzYSBXaXNjaG9mc2t54oCdLCBsaWNlbnNlZCB1bmRlciDigJxDQzAgMS4w4oCdIChodHRwczovL2NyZWF0aXZlY29tbW9ucy5vcmcvcHVibGljZG9tYWluL3plcm8vMS4wLyk8L2RjOnJpZ2h0cz48L3JkZjpEZXNjcmlwdGlvbj48L3JkZjpSREY+PC9tZXRhZGF0YT48ZGVmcz48ZyBpZD0iZXllcy12YXJpYW50MDktNmE4NzMwMDkiPjxwYXRoIGQ9Ik0zMTUgMHExMSAwIDE4IDEwIDcgMTEgNyAyNCAwIDctMiAxMmMtMyA0LTEwIDQtMTIgMHEtMy01LTMtMTIgMC0xMy0xMC0xOCAxNCAyNCA3IDUwLTMgMTMtMTMgMjItOCA2LTE3IDQtOS0zLTEzLTExLTctMTItNi0yNmwtNiAxNS00IDlxLTUtNC00LTEwIDAtMTQgNi0yNiA5LTIyIDI4LTM1IDExLTggMjQtOE0xMDAgNXEyMSAwIDQwIDE0IDIyIDE2IDI3IDQyIDIgNiAwIDEzLTEgMy0zIDJsLTctMTEtMTAtMTZxMSAyMi0xMSAzOS0xMSAxMy0yNiAxNC0xOCAwLTI3LTE1LTEyLTIwLTYtNDEgMy0xMyAxMy0yNGwtMTMgNnEtMTAgNi0xOCAxNmwtNSA2cS02IDUtMTIgMC01LTUtMS0xMiA4LTEzIDIyLTIyUTc5IDUgMTAwIDUiIGZpbGw9IiMwMDAwMDAiLz48cGF0aCBkPSJNMzAzIDM1cTIgMTAtMyAxOWwtNCAxMHEtMiAzLTYgMWwtMy03cS01LTEwLTUtMTkgMi00IDYtNCAzIDEgNSA1IDEtNSA0LTcgNC0zIDYgMm0tMTgzIDJxNSAwIDYgNiAwIDExLTMgMjItMSA2LTYgMTEtNCAxLTUtMmwtMTAtMTYtNC03cS0xLTcgMy0xMiAzLTMgNy0xIDQgMyA1IDYgMS02IDctNyIgZmlsbD0iI2ZmZmZmZiIvPjwvZz48ZyBpZD0iZXllYnJvd3MtdmFyaWFudDA3LTZhODczMDA5Ij48cGF0aCBkPSJNMTE4IDI4cTI3IDIgNDYgMTggNiAzIDggOCAxIDQtMyA1LTExLTItMjItOC0xMi00LTI0LTVsLTIyIDFxLTIyIDYtNDMgMTZMMzcgNzNsLTEtMXExLTcgNi0xMyAxMS0xMyAyNy0yMCAyNC0xMiA0OS0xMW0xOTQgNXE5IDMgMTUgOSA2IDggNCAxNS0xMi0yLTIzLTYtOS0zLTIwLTItMTAtMS0yMSA0bC0xMyA5cS0yIDItMy0xIDAtNSAyLTggOS0xMiAyMy0xOCAxOC03IDM2LTIiIGZpbGw9IiMwMDAwMDAiLz48L2c+PGcgaWQ9Im5vc2UtdmFyaWFudDA0LTZhODczMDA5Ij48cGF0aCBkPSJNMzkgNjdhMzcgMzcgMCAwIDEgMTkgMjlxLTEgMTUtMTMgMjItOSA1LTE4IDctNCAyLTggMC0yLTMgMS02bDIxLTEycTUtMyA1LTljMC0xMC01LTE3LTctMjZ6IiBmaWxsPSIjMDAwMDAwIi8+PC9nPjxnIGlkPSJtb3V0aC1oYXBweTA3LTZhODczMDA5Ij48cGF0aCBkPSJNOTcgMThjMTcgNSAzMSAxNiA0OCAyMXExMCAzIDIxIDJjMTAtMyAyMC05IDMyLTEwcTEzLTMgMjIgNiA3IDggNyAxOS0xIDE0LTEwIDIzYTg0IDg0IDAgMCAxLTUyIDI2cS0xNCAxLTI2LTEtMjEtMi00MC0xMy0xMC02LTE4LTE1bDE0IDdxMjQgMTMgNTEgMTUgMTMgMSAyNS0yIDE0LTMgMjctMTEgOS02IDE1LTE1IDctMTAgMy0yMi0zLTgtMTEtOC0xMSAwLTIwIDUgMyAyIDUgNiA5IDE0IDcgMzAtOS0xMS0xNC0yMy0zLTYtMS0xMi0xNSA4LTMyIDV2MTFsLTUgMjVxLTQtNi0zLTE0IDAtMTIgMi0yMy0xNi02LTMxLTE1TDkyIDcxcS0yLTggMS0xNiA1LTEyIDE0LTIzLTEwLTUtMjEtNy0xMSAwLTE5IDctOCAxMS0zIDIzbDggMTNxLTYtMS0xMS02LTEwLTEwLTctMjUgNi0xNSAyMC0yMCAxMi0zIDIzIDEiIGZpbGw9IiMwMDAwMDAiLz48L2c+PGcgaWQ9ImhlYWQtdmFyaWFudDAyLTZhODczMDA5Ij48cGF0aCBkPSJNMjkwIDRjNTctMSAxMTUgMTkgMTU5IDU2cTM5IDM0IDU5IDgxYzE0IDM0IDIwIDczIDE0IDEwOXEwIDgtNCAxMmwtMi0yIDEtMzNBMjE1IDIxNSAwIDAgMCAzNDUgMjEgMjM1IDIzNSAwIDAgMCA3NSAxNzRxLTE4IDU3LTYgMTE1bDE3LTFxNCAwIDYgMyAxIDMtMiA0bC0xMSAzcS0yMiA1LTM3IDE5YTYzIDYzIDAgMCAwLTIyIDQ1cTAgMTggOCAzNSAxMiAyMCAzMiAzMSAzMCAxNiA2MyA2aDZxMyAxIDQgNmwxNSAyOXExMCAxNSAyMSAyNyAyMyAyMyA1MSAzNiA0MyAyMSA5MCAyNyA2IDEgMTAgNCAxIDMtMiA0bC0xMSAxYTIzMSAyMzEgMCAwIDEtMTQ3LTYycTggMjYgOCA1NCAwIDE3LTcgMzMtNiAxNS0xOCAyN2ExOTYgMTk2IDAgMCAxLTYxIDQzbDMtMyAxNy0xNHExOS0xNyAzNS0zOGE5MyA5MyAwIDAgMCAxNi02NWwtMy0zOS0yLTEwcS03LTgtMTItMTctOS0xNS0xNC0zMS0xMSAzLTIyIDNjLTI4IDEtNTYtMTItNzQtMzRhODEgODEgMCAwIDEtMTgtNTFxMC0xOCA4LTM0IDE0LTI1IDM5LTM2LTExLTQ2LTItOTMgMTItNjEgNTEtMTA4QzE0OSAzOCAyMTkgNiAyOTAgNCIgZmlsbD0iIzAwMDAwMCIvPjxwYXRoIGQ9Ik0zNDUgMjFhMjE0IDIxNCAwIDAgMSAxNzIgMjA2bC0xIDMzdjE1cS0zIDItMyA1LTMgMjggMSA1NSA3IDQzIDIgODgtNCA0My0zMCA3OS0yNiAzMS02MyA0My0yMSA4LTQ0IDEybC0zMyA5cTMgMiA3IDIgMTggMSAzNi0yLTcgMTEtMTAgMjYtMSAxNSAxMCAyNiAxMCAxMCAyNCAxNCA4IDMgMTcgMyAxMSAxMyAxNCAzMCAzIDE4LTggMzQtMTUgMjAtMzcgMzAtMjcgMTMtNTggMThhMzUyIDM1MiAwIDAgMS0xOTEtMjRjLTE4LTktMzgtMjMtNDgtNDFxLTctMTEtNy0yNSAyOC0xNCA0OC0zNyAxMi0xMiAxOC0yNyA3LTE2IDctMzMgMC0yOC04LTU0bDE5IDE2YTIzNSAyMzUgMCAwIDAgMTI4IDQ2bDExLTFxMi0xIDItNC00LTQtMTAtNC00Ny02LTkwLTI3LTI4LTEzLTUxLTM2LTExLTEyLTIxLTI3bC0xNS0yOXEtMS01LTQtNmgtNmE4MiA4MiAwIDAgMS05NS0zN3EtOC0xNy04LTM1IDItMjggMjItNDUgMTYtMTQgMzctMTlsMTEtM3EzLTEgMi00LTItMy02LTNsLTE3IDFxLTEyLTU4IDYtMTE1IDIxLTU5IDY5LTEwMWEyMzYgMjM2IDAgMCAxIDIwMS01MiIgZmlsbD0iI2ZmZmZmZiIvPjxwYXRoIGQ9Im01MTYgMjc1IDMgMyAxIDEzIDMgNDVxNSAzMCA1IDYwIDAgMjMtNSA0Ny05IDQzLTQwIDc2LTE1IDE1LTMzIDI1LTI2IDE2LTU1IDIxYy0xIDgtNSAxNi00IDI1cTAgOCA1IDE0IDEzIDEzIDI4IDIwbDE4IDktMTIgMnEtOSAwLTE3LTMtMTQtNC0yNC0xNC0xMS0xMS0xMC0yNiAzLTE1IDEwLTI2bC0zNiAycS00IDAtNy0ybDMzLTlxMjMtNSA0NC0xMiAzOC0xMiA2My00MyAyNi0zNiAzMC03OSA1LTQ1LTItODgtNC0yOC0xLTU1IDAtMyAzLTVNNjYgMzM0cTggMCAxNSA3IDMgNSAxIDEwbC0xMSAyMnEtMSA0IDMgOWwyMyAxMC0xIDJIODVxLTktMi0xNy02LTktNi03LTE3bDExLTIzYy02LTQtMTMtMi0xOS04cTUtNiAxMy02IiBmaWxsPSIjMDAwMDAwIi8+PHVzZSB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNTkgMjMyKSIgaHJlZj0iI2V5ZXMtdmFyaWFudDA5LTZhODczMDA5IiBkYXRhLWRpY2ViZWFyLWNvbXBvbmVudD0iZXllcyIvPjx1c2UgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTY0IDEyNikiIGhyZWY9IiNleWVicm93cy12YXJpYW50MDctNmE4NzMwMDkiIGRhdGEtZGljZWJlYXItY29tcG9uZW50PSJleWVicm93cyIvPjx1c2UgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzU5IDI3NCkiIGhyZWY9IiNub3NlLXZhcmlhbnQwNC02YTg3MzAwOSIgZGF0YS1kaWNlYmVhci1jb21wb25lbnQ9Im5vc2UiLz48dXNlIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIyMyA0MDIpIiBocmVmPSIjbW91dGgtaGFwcHkwNy02YTg3MzAwOSIgZGF0YS1kaWNlYmVhci1jb21wb25lbnQ9Im1vdXRoIi8+PC9nPjxnIGlkPSJoYWlyLXZhcmlhbnQwNS02YTg3MzAwOSI+PHBhdGggZD0iTTU0NiAzMnEyMy0xIDQyIDEwIDE4IDExIDIzIDMxdC0zIDQwcS01IDE3LTE0IDMybDI1LTRxMzEtMyA1OSAxMWMyMSAxMiA0MSAyOSA1MSA1MnE5IDIyIDAgNDMtMTAgMjMtMjkgMzYgNSAxOCAxIDM4Yy0zIDE0LTggMzAtMTkgNDBhOTMgOTMgMCAwIDEtNTIgMjNxLTExIDItMjMgMS0xNi0yLTI4LTE0LTExLTktMTctMjItNS05LTctMjAtMTgtNC0zNC0xNWE1NCA1NCAwIDAgMS00MCAyMHEtMTkgMC0zNi0xMC0yMy0xMi00MC0zMWwtOSAxNnEtMjUgMzgtNjYgNjAtMjkgMTQtNjEgMTIgOCAxNyA2IDM3LTEgMTUtMTQgMjYtOSA3LTIxIDktMyAxMi0xMCAyMi0xMyAxNy0zNCAxNy0xOCAxLTMyLTktMjAtMTQtMjYtMzctNC0xNCAwLTI5LTI0IDAtNDAtMTYtOS05LTEyLTIyLTYtMjMgMi00NSAxNS00MiA1MS02OCAxNC05IDI5LTEzLTktMTItOC0yNyAzLTIxIDIwLTM1IDIxLTIwIDQ5LTI0IDIxLTQgNDMgMyAwLTkgMi0xNiA4LTIwIDIxLTM3IDIyLTI1IDUyLTQybDE2LTZxMTctMiAzMSA3IDkgOCAxNSAxOGExOTQgMTk0IDAgMCAxIDEzNy02Mk0yNTcgNTU0cTIzIDEwIDI3IDM2IDEgMTItNiAyMyAxMCAwIDE2IDYgOSA4IDEwIDIwIDAgMTItNyAyMCAzIDQgMCA4Yy00IDYtMTMgNy0xOSA1cS0xNC02LTIwLTIwLTE1IDUtMzIgM2wtMTQtM3EtMTAtNi0xNi0xNy02LTE1LTQtMzIgNC0yMiAyMC0zOGMxMi0xMCAzMC0xNiA0NS0xMSIgZmlsbD0iIzAwMDAwMCIvPjx1c2UgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTMxIDE2OCkiIGhyZWY9IiNoZWFkLXZhcmlhbnQwMi02YTg3MzAwOSIgZGF0YS1kaWNlYmVhci1jb21wb25lbnQ9ImhlYWQiLz48cGF0aCBkPSJNNTQ2IDMycTI0LTEgNDQgMTEgMTYgMTEgMjEgMzF0LTMgNDBxLTUgMTYtMTQgMzEgMTgtNCAzNi01IDE4IDEgMzQgNiAxOSA2IDM0IDIwIDIwIDE1IDMwIDM3IDkgMTkgMyAzOC02IDIxLTIyIDM0LTE4IDE2LTM5IDI0LTM4IDEzLTc3IDEwLTIgOC05IDE1LTExIDktMjUgNS0yMS0yLTM4LTE1YTU0IDU0IDAgMCAxLTQwIDIwcS0xOSAwLTM2LTEwLTIzLTEyLTQwLTMxbC05IDE2cS0yNiAzOC02NiA2MC0yOSAxNC02MSAxMiA4IDE3IDYgMzctMSAxNS0xNCAyNi0xMCA3LTIxIDktMyAxNi0xNSAyOC0xMyAxMS0zMCAxMS0xNCAxLTI3LTctMjMtMTMtMzAtMzktNS0xNCAwLTI5LTI0IDAtNDAtMTYtMTAtMTAtMTMtMjQtNS0yMiAzLTQzIDE1LTQyIDUxLTY4IDE0LTkgMjktMTMtNy0xMS04LTIxLTEtMTUgNy0yNiA5LTE0IDIzLTIzYTEwMiAxMDIgMCAwIDEgODItMTNsMS0xNHE2LTE1IDE0LTI3YTE2MiAxNjIgMCAwIDEgNjQtNTZxMTYtOCAzMi0yIDE4IDYgMjYgMjMgMTgtMTkgNDAtMzNhMTk5IDE5OSAwIDAgMSA5Ny0yOSIgZmlsbD0iIzAwMDAwMCIvPjwvZz48Y2xpcFBhdGggaWQ9ImNsaXAtNmE4NzMwMDkiPjxyZWN0IHdpZHRoPSI5ODAiIGhlaWdodD0iOTgwIiByeD0iMTk2IiByeT0iMTk2Ii8+PC9jbGlwUGF0aD48L2RlZnM+PGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAtNmE4NzMwMDkpIj48cmVjdCB3aWR0aD0iOTgwIiBoZWlnaHQ9Ijk4MCIgZmlsbD0iIzM0YzhmZSIvPjx1c2UgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzYgMykiIGhyZWY9IiNoYWlyLXZhcmlhbnQwNS02YTg3MzAwOSIgZGF0YS1kaWNlYmVhci1jb21wb25lbnQ9ImhhaXIiLz48L2c+PC9zdmc+")!important}
 .av-pic.avp-khongoroo{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5ODAgOTgwIiBmaWxsPSJub25lIiBzaGFwZS1yZW5kZXJpbmc9ImF1dG8iIGFyaWEtaGlkZGVuPSJ0cnVlIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+PCEtLSBHZW5lcmF0ZWQgYnkgRGljZUJlYXIgKGh0dHBzOi8vd3d3LmRpY2ViZWFyLmNvbSkgLS0+PG1ldGFkYXRhIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyIgeG1sbnM6eHNpPSJodHRwOi8vd3d3LnczLm9yZy8yMDAxL1hNTFNjaGVtYS1pbnN0YW5jZSIgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIiB4bWxuczpkY3Rlcm1zPSJodHRwOi8vcHVybC5vcmcvZGMvdGVybXMvIj48cmRmOlJERj48cmRmOkRlc2NyaXB0aW9uPjxkYzp0aXRsZT5Mb3JlbGVpPC9kYzp0aXRsZT48ZGM6Y3JlYXRvcj5MaXNhIFdpc2Nob2Zza3k8L2RjOmNyZWF0b3I+PGRjOnNvdXJjZSB4c2k6dHlwZT0iZGN0ZXJtczpVUkkiPmh0dHBzOi8vd3d3LmZpZ21hLmNvbS9jb21tdW5pdHkvZmlsZS8xMTk4NzQ5NjkzMjgwNDY5NjM5PC9kYzpzb3VyY2U+PGRjdGVybXM6bGljZW5zZSB4c2k6dHlwZT0iZGN0ZXJtczpVUkkiPmh0dHBzOi8vY3JlYXRpdmVjb21tb25zLm9yZy9wdWJsaWNkb21haW4vemVyby8xLjAvPC9kY3Rlcm1zOmxpY2Vuc2U+PGRjOnJpZ2h0cz5SZW1peCBvZiDigJxMb3JlbGVp4oCdIChodHRwczovL3d3dy5maWdtYS5jb20vY29tbXVuaXR5L2ZpbGUvMTE5ODc0OTY5MzI4MDQ2OTYzOSkgYnkg4oCcTGlzYSBXaXNjaG9mc2t54oCdLCBsaWNlbnNlZCB1bmRlciDigJxDQzAgMS4w4oCdIChodHRwczovL2NyZWF0aXZlY29tbW9ucy5vcmcvcHVibGljZG9tYWluL3plcm8vMS4wLyk8L2RjOnJpZ2h0cz48L3JkZjpEZXNjcmlwdGlvbj48L3JkZjpSREY+PC9tZXRhZGF0YT48ZGVmcz48ZyBpZD0iZXllcy12YXJpYW50MDUtOTY3YTE3NmIiPjxwYXRoIGQ9Ik0zMjkgMjJxOSA0IDEzIDEzIDIgOS0yIDE4LTggMTItMjAgMTgtMTggMTAtMzcgOC0xMC0xLTE3LTYtNy02LTUtMTN2LTJxLTEtMTAgNS0xOCAxNS0xNSAzNS0xOSAxNC00IDI4IDFNMTM0IDMycTExIDQgMjEgMTJsNSA1IDYgNWM1IDggNSAxOS0yIDI1cS05IDctMTkgOS0yNSA2LTUxLTEtMTctMy0zMS0xMi05LTUtMTQtMTUtMy03IDItMTQgNi05IDE2LTEzYzIxLTggNDYtMTAgNjctMSIgZmlsbD0iIzAwMDAwMCIvPjxwYXRoIGQ9Ik0zMTQgMjdxOCAwIDE1IDQgNSAzIDUgOSAwIDktNyAxNS0xMiAxMi0yOSAxNCA1LTEyIDAtMjUtMy03LTktMTEgMTItNiAyNS02bS0yMTAgOXEyMCAwIDM5IDkgOSA0IDE0IDExdjEycS00IDYtMTEgOC0yNyA4LTUzIDAgNS03IDUtMTYgMi0xMy05LTIzeiIgZmlsbD0iI2ZmZmZmZiIvPjwvZz48ZyBpZD0iZXllYnJvd3MtdmFyaWFudDA3LTk2N2ExNzZiIj48cGF0aCBkPSJNMTE4IDI4cTI3IDIgNDYgMTggNiAzIDggOCAxIDQtMyA1LTExLTItMjItOC0xMi00LTI0LTVsLTIyIDFxLTIyIDYtNDMgMTZMMzcgNzNsLTEtMXExLTcgNi0xMyAxMS0xMyAyNy0yMCAyNC0xMiA0OS0xMW0xOTQgNXE5IDMgMTUgOSA2IDggNCAxNS0xMi0yLTIzLTYtOS0zLTIwLTItMTAtMS0yMSA0bC0xMyA5cS0yIDItMy0xIDAtNSAyLTggOS0xMiAyMy0xOCAxOC03IDM2LTIiIGZpbGw9IiMwMDAwMDAiLz48L2c+PGcgaWQ9Im5vc2UtdmFyaWFudDA0LTk2N2ExNzZiIj48cGF0aCBkPSJNMzkgNjdhMzcgMzcgMCAwIDEgMTkgMjlxLTEgMTUtMTMgMjItOSA1LTE4IDctNCAyLTggMC0yLTMgMS02bDIxLTEycTUtMyA1LTljMC0xMC01LTE3LTctMjZ6IiBmaWxsPSIjMDAwMDAwIi8+PC9nPjxnIGlkPSJtb3V0aC1oYXBweTA5LTk2N2ExNzZiIj48cGF0aCBkPSJtNDMgMTUtMTMtNWgtMXEtMy0xLTcgMWwyIDQgNSAzIDIgMWEyNTcgMjU3IDAgMCAwIDc0IDIzcTAgMTEgNiAyMSA5IDExIDIyIDE2IDE2IDUgMzEtMiAxNi02IDIyLTIyIDItNiAyLTEzbDE4LTcgMi0yLTE5LTEtMTAgMWEzMjQgMzI0IDAgMCAxLTg2LTRMNTQgMThsLTItMXptNzAgMjhxMyAxNiAxNyAyNGMxMyA4IDMzIDQgNDEtOXE0LTYgNS0xNGwtMjYgMXYxcTIgNSAwIDgtNCA0LTcgMS00LTQtMS05bC0yNi0yeiIgZmlsbD0iIzAwMDAwMCIgZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiLz48L2c+PGcgaWQ9ImhlYWQtdmFyaWFudDAyLTk2N2ExNzZiIj48cGF0aCBkPSJNMjkwIDRjNTctMSAxMTUgMTkgMTU5IDU2cTM5IDM0IDU5IDgxYzE0IDM0IDIwIDczIDE0IDEwOXEwIDgtNCAxMmwtMi0yIDEtMzNBMjE1IDIxNSAwIDAgMCAzNDUgMjEgMjM1IDIzNSAwIDAgMCA3NSAxNzRxLTE4IDU3LTYgMTE1bDE3LTFxNCAwIDYgMyAxIDMtMiA0bC0xMSAzcS0yMiA1LTM3IDE5YTYzIDYzIDAgMCAwLTIyIDQ1cTAgMTggOCAzNSAxMiAyMCAzMiAzMSAzMCAxNiA2MyA2aDZxMyAxIDQgNmwxNSAyOXExMCAxNSAyMSAyNyAyMyAyMyA1MSAzNiA0MyAyMSA5MCAyNyA2IDEgMTAgNCAxIDMtMiA0bC0xMSAxYTIzMSAyMzEgMCAwIDEtMTQ3LTYycTggMjYgOCA1NCAwIDE3LTcgMzMtNiAxNS0xOCAyN2ExOTYgMTk2IDAgMCAxLTYxIDQzbDMtMyAxNy0xNHExOS0xNyAzNS0zOGE5MyA5MyAwIDAgMCAxNi02NWwtMy0zOS0yLTEwcS03LTgtMTItMTctOS0xNS0xNC0zMS0xMSAzLTIyIDNjLTI4IDEtNTYtMTItNzQtMzRhODEgODEgMCAwIDEtMTgtNTFxMC0xOCA4LTM0IDE0LTI1IDM5LTM2LTExLTQ2LTItOTMgMTItNjEgNTEtMTA4QzE0OSAzOCAyMTkgNiAyOTAgNCIgZmlsbD0iIzAwMDAwMCIvPjxwYXRoIGQ9Ik0zNDUgMjFhMjE0IDIxNCAwIDAgMSAxNzIgMjA2bC0xIDMzdjE1cS0zIDItMyA1LTMgMjggMSA1NSA3IDQzIDIgODgtNCA0My0zMCA3OS0yNiAzMS02MyA0My0yMSA4LTQ0IDEybC0zMyA5cTMgMiA3IDIgMTggMSAzNi0yLTcgMTEtMTAgMjYtMSAxNSAxMCAyNiAxMCAxMCAyNCAxNCA4IDMgMTcgMyAxMSAxMyAxNCAzMCAzIDE4LTggMzQtMTUgMjAtMzcgMzAtMjcgMTMtNTggMThhMzUyIDM1MiAwIDAgMS0xOTEtMjRjLTE4LTktMzgtMjMtNDgtNDFxLTctMTEtNy0yNSAyOC0xNCA0OC0zNyAxMi0xMiAxOC0yNyA3LTE2IDctMzMgMC0yOC04LTU0bDE5IDE2YTIzNSAyMzUgMCAwIDAgMTI4IDQ2bDExLTFxMi0xIDItNC00LTQtMTAtNC00Ny02LTkwLTI3LTI4LTEzLTUxLTM2LTExLTEyLTIxLTI3bC0xNS0yOXEtMS01LTQtNmgtNmE4MiA4MiAwIDAgMS05NS0zN3EtOC0xNy04LTM1IDItMjggMjItNDUgMTYtMTQgMzctMTlsMTEtM3EzLTEgMi00LTItMy02LTNsLTE3IDFxLTEyLTU4IDYtMTE1IDIxLTU5IDY5LTEwMWEyMzYgMjM2IDAgMCAxIDIwMS01MiIgZmlsbD0iI2ZmZmZmZiIvPjxwYXRoIGQ9Im01MTYgMjc1IDMgMyAxIDEzIDMgNDVxNSAzMCA1IDYwIDAgMjMtNSA0Ny05IDQzLTQwIDc2LTE1IDE1LTMzIDI1LTI2IDE2LTU1IDIxYy0xIDgtNSAxNi00IDI1cTAgOCA1IDE0IDEzIDEzIDI4IDIwbDE4IDktMTIgMnEtOSAwLTE3LTMtMTQtNC0yNC0xNC0xMS0xMS0xMC0yNiAzLTE1IDEwLTI2bC0zNiAycS00IDAtNy0ybDMzLTlxMjMtNSA0NC0xMiAzOC0xMiA2My00MyAyNi0zNiAzMC03OSA1LTQ1LTItODgtNC0yOC0xLTU1IDAtMyAzLTVNNjYgMzM0cTggMCAxNSA3IDMgNSAxIDEwbC0xMSAyMnEtMSA0IDMgOWwyMyAxMC0xIDJIODVxLTktMi0xNy02LTktNi03LTE3bDExLTIzYy02LTQtMTMtMi0xOS04cTUtNiAxMy02IiBmaWxsPSIjMDAwMDAwIi8+PHVzZSB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNTkgMjMyKSIgaHJlZj0iI2V5ZXMtdmFyaWFudDA1LTk2N2ExNzZiIiBkYXRhLWRpY2ViZWFyLWNvbXBvbmVudD0iZXllcyIvPjx1c2UgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTY0IDEyNikiIGhyZWY9IiNleWVicm93cy12YXJpYW50MDctOTY3YTE3NmIiIGRhdGEtZGljZWJlYXItY29tcG9uZW50PSJleWVicm93cyIvPjx1c2UgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzU5IDI3NCkiIGhyZWY9IiNub3NlLXZhcmlhbnQwNC05NjdhMTc2YiIgZGF0YS1kaWNlYmVhci1jb21wb25lbnQ9Im5vc2UiLz48dXNlIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIyMyA0MDIpIiBocmVmPSIjbW91dGgtaGFwcHkwOS05NjdhMTc2YiIgZGF0YS1kaWNlYmVhci1jb21wb25lbnQ9Im1vdXRoIi8+PC9nPjxnIGlkPSJoYWlyLXZhcmlhbnQzMC05NjdhMTc2YiI+PHBhdGggZD0iTTYwMCAxMDhxNCA4IDQgMTYgMCAyOC0xNiA1MmwxMi0zcTIyLTQgNDMgMiAxOCA0IDI5IDE4IDQgNCAzIDEwaC0ybC0xNS0xMHEtMTgtOC0zOS04bC0yNyA0IDUgM3EyMSA5IDM3IDI0IDIyIDIxIDMwIDQ5IDUgMjAtMyA0MGw1IDEzcTYgMTggOCAzOCA1IDMyIDEgNjVsLTEgMTBxMTEtMSAyMSAzIDE1IDggMTkgMjMgNCA5IDMgMTlsLTIgMi0yLTNxLTYtMTMtMTYtMjItOC02LTE4LTcgMTkgMjEgMTkgNTAgMCAxNS02IDI5LTIgNC02IDVsLTItNXEwLTEzLTItMjUtNi0xNy0yMC0yNy0zLTEtNCAxLTYgMTAtMTQgMThsLTE1IDE4LTIgM3E0IDEyIDUgMjRhMjAxIDIwMSAwIDAgMS00IDcycS05IDIyLTI2IDM5IDcgMTQgOSAzMCAyIDE3LTEgMzQtMyAxMy0xNiAyMiA3IDEwIDEwIDIzIDQgOSAxIDE5LTEgNC01IDUtMiAwLTMtMy0xLTExLTYtMjJ2MjBxLTEgMjAtMTMgMzctNSA2LTEzIDExLTMgMC03LTMtOC03LTEzLTE1LTEyLTE1LTE0LTMxdi0xNHEtMTMtMi0yMS0xMi0xMC0xMC0xMS0yNC0zLTMyIDE2LTU4IDUtNyAxMi0xMWwtMTAtOWE5NyA5NyAwIDAgMS0yNS01MHEtMi0yNyA4LTUyIDktMjQgMjMtNDVsOC0xMHEtNy0xMi05LTI1bC0zLTE4cS0yLTE1LTEtMjktMS0yMCA1LTM5LTQgMi05IDEtMi0xLTEtM2wxMC0yMCAzLTIwcTAtNDItMTMtODBsLTEgMTZxLTEgMjgtMTQgNTMtOCAxNC0yMCAyNC0xNiAxNS0zOCAyMC02IDEtOS0ybDI4LTIxcTEwLTkgMTgtMjEgOC0xMyAxMy0yOCA0LTE2IDQtMzItNCAxOC0xMyAzNC0xOCAzNC00OCA1OS0xNCAxMS0yOSAxNy0xMCA1LTIxIDYtMyAwLTUtM2w1LTE3cTYtMjUgNi00OS04IDE1LTE5IDMwLTEyIDE1LTI4IDI4LTI2IDIxLTU4IDMzLTUgMjItNSA0NCA5IDYgMTcgMTYgMjEgMjggMjcgNjUgMiAyMi02IDQzbC0xNiAzN3EyNiA2IDMzIDMyIDQgMjAtMiA0Mi0xMCAyNi0zMyA0MmM5IDcgMTIgMjEgMTUgMzNxNCAxOCAxIDM4LTIgMTEtOCAyMC0yIDQtNiA0LTktMS0xNy02LTE5LTEwLTMwLTI5IDMgMTMgMTMgMjMgNiA5IDE0IDE1IDIgMi0xIDMtNiAyLTEyIDAtMTMtMy0yMS0xNC05LTEyLTEyLTI2LTctMjkgNS01NS0xMiAxLTI1LTEtMTMtMy0yMS0xNmE3NSA3NSAwIDAgMS03LTU3bC02IDlxLTkgMjEtNCA0NCAzIDMtMSA1bC00LTRxLTEwLTE1LTktMzEgMS0yNCAxNi00MGwzLTNxLTE3LTItMzEtMTJhNzAgNzAgMCAwIDEtMjItMzhxLTYtMjktMi01OSAzLTQzIDI5LTc4di0xcS0xMS0xMi0xNy0yNy0xMC0yOS01LTU4IDgtNDcgMzYtODRsMTYtMjJxMjMtMjggNTUtNDkgMzktMjQgODQtMzdhMzc2IDM3NiAwIDAgMSAxOTgtMWg0cTE3LTUgMzEtMTcgMTQtMTQgMjUtMzFsMTAtMTRxNC00IDctMSIgZmlsbD0iIzAwMDAwMCIvPjx1c2UgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTMxIDE2OCkiIGhyZWY9IiNoZWFkLXZhcmlhbnQwMi05NjdhMTc2YiIgZGF0YS1kaWNlYmVhci1jb21wb25lbnQ9ImhlYWQiLz48cGF0aCBkPSJNNTk4IDEwN3E1IDYgNiAxNSAwIDI5LTE2IDU0bDE5LTVxMjMtMiA0NiA3YzkgNCAxOSAxMSAyMiAyMXExIDQtMiA1LTEwLTktMjMtMTQtMjktOS01OC0xbDE3IDhxMjggMTYgNDQgNDQgMTMgMTkgMTMgNDItMiAyNC0xNyA0M2ExNTAgMTUwIDAgMCAxLTYwIDQ4cS0zIDItNiAxbDEwLTExcTgtNyAxMi0xNiA2LTE2IDQtMzItNS0zNC0yNS02MGwtNy05IDQgMjNxMiAzMS0xMCA2MC0xMCAyMy0zMCAzOS0xMCA5LTI0IDExYy0xIDAtNSAwLTQtMmw3LTE1cTctMTYgNi0zNCAwLTM3LTEzLTcybC0xIDE2cS0xIDI4LTE0IDUzLTggMTQtMjAgMjQtMTcgMTUtMzggMjAtNSAxLTktMmwxNi0xMnExOC0xMSAyOS0yOSAxMC0xNSAxNS0zNGwzLTI3cS0zIDE4LTEzIDM0LTE2IDMyLTQ1IDU2LTE0IDEyLTMyIDIwLTEwIDUtMjEgNi0zIDAtNC0zbDEtOHE5LTI4IDktNTgtMTIgMjQtMzEgNDQtMzIgMzEtNzQgNDdsLTMgMTdxLTUgMzQgMSA2OSA2IDM0IDI5IDU5bDIgNHEtNSAwLTktNGE5NiA5NiAwIDAgMS0zMy00OWwyIDQwLTEgOXEwIDMtMyAybC01LTVxLTE3LTEwLTMxLTI0LTIwLTIwLTI3LTQ3bC0yLTVxLTI1LTIyLTQwLTUyLTE4LTM3LTEzLTc5IDUtNDEgMzAtNzQgMzUtNDUgODQtNzBhMzUxIDM1MSAwIDAgMSAyNTYtMjVxNCAyIDcgMSAxNi01IDI5LTE3IDE5LTE4IDMyLTQwIDQtNiA5LTdNMjYyIDcxNGwxIDJoOWwxMyAxcTE0IDUgMjEgMTcgNiAxMSA4IDI1IDQgMTcgMSAzNi0xIDExLTggMjFsLTUgNC0xMS0yYTc0IDc0IDAgMCAxLTM3LTMzcTIgMTAgOSAxOWwxNiAxNyAzIDRxLTQgMy0xMCAyLTE3LTMtMjctMThhODEgODEgMCAwIDEtNS03N2w5LTE0cTEtMiAzLTEgNS00IDEwLTNtMzI2IDE1cTkgNiAxMyAxNiA2IDE0IDUgMjgtMSA0LTQgNy00IDMtNS0xLTEtMTItNi0yMnYxOXEtMSAyMC0xNCAzNy00IDctMTEgMTBsLTMgMXEtNi0yLTExLThsLTEzLTE5cS02LTEwLTgtMjEtMi0xMiAyLTI0bDExLTMgMTItNCAyMC05eiIgZmlsbD0iIzAwMDAwMCIvPjwvZz48Y2xpcFBhdGggaWQ9ImNsaXAtOTY3YTE3NmIiPjxyZWN0IHdpZHRoPSI5ODAiIGhlaWdodD0iOTgwIiByeD0iMTk2IiByeT0iMTk2Ii8+PC9jbGlwUGF0aD48L2RlZnM+PGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAtOTY3YTE3NmIpIj48cmVjdCB3aWR0aD0iOTgwIiBoZWlnaHQ9Ijk4MCIgZmlsbD0iI2ZmODVkOCIvPjx1c2UgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzYgMykiIGhyZWY9IiNoYWlyLXZhcmlhbnQzMC05NjdhMTc2YiIgZGF0YS1kaWNlYmVhci1jb21wb25lbnQ9ImhhaXIiLz48L2c+PC9zdmc+")!important}
@@ -1712,6 +1646,20 @@ function startDemo(){ S.mode='setup'; render(); }
 // ================= Language: Mongolian by default, English on request =================
 var LANG = (function(){ try { return localStorage.getItem('bo.lang') || 'mn'; } catch(e){ return 'mn'; } })();
 var MN = {
+  'moved {title} to another project':'{title} ажлыг өөр төсөлд шилжүүлсэн',
+  'By person':'Хүнээр',
+  'By project':'Төслөөр',
+  'Group by':'Бүлэглэх',
+  'Search jobs':'Ажил хайх',
+  'Show all clients':'Бүх харилцагчийг харах',
+  'No open jobs here.':'Энд нээлттэй ажил алга.',
+  'Not in a project':'Төсөлд ороогүй',
+  'Nothing open':'Нээлттэй ажил алга',
+  'Moved to {name}':'{name} руу шилжүүллээ',
+  'Moved out of the project':'Төслөөс гаргалаа',
+  '{n} jobs have nobody on them':'{n} ажилд хүн оноогоогүй',
+  'Give them to someone on the board':'Самбар дээр хэн нэгэнд оноогоорой',
+  "Each person's jobs in priority order":'Хүн бүрийн ажил, дарааллаараа',
   'Expand':'Дэлгэх',
   'Collapse':'Хураах',
   'Results':'Илэрц',
@@ -3540,8 +3488,8 @@ function render(){
   if(!S.me){ document.body.classList.remove('framed'); morph(root, S.people.length ? vPick() : vSetup()); renderModal(); renderPalette(); return; }
   if(isAdmin() && S.admin!==S.me) setAdmin(S.me);
   if(!S.view) S.view=home();
-  var allowed=isExec()?['dash','board','clients','client','projects','project','review','finance']:isPM()?null:['home','review','finance','clients','client','projects','project'];
-  if(allowed && isAdmin()) allowed=allowed.concat(['settings','board','trash']);
+  var allowed=isExec()?['dash','board','review','finance']:isPM()?null:['home','board','review','finance'];
+  if(allowed && isAdmin()) allowed=allowed.concat(['settings','trash']);
   if(allowed && allowed.indexOf(S.view)<0) S.view=home();
   if(S.view==='finance' && !hasFinance()) S.view=home();
   if(S.ready && isPM() && !S.recurDone){ S.recurDone=true; setTimeout(runRecurring,400); }
@@ -3559,7 +3507,8 @@ function render(){
   h+='<div class="bar-r"><button class="search" data-act="palette" aria-label="'+esc(L('Search'))+'">'+ICON.search+'<span>'+esc(L('Search or jump to'))+'</span><kbd>'+(IS_MAC?'⌘':'Ctrl')+' K</kbd></button>'+
     '<button class="icon-btn" data-act="switch" title="'+esc(L('Switch person'))+'" aria-label="'+esc(L('Switch person'))+'">'+ICON.swap+'</button>'+
     '<div class="menu-w"><button class="userbtn" data-act="menu" aria-haspopup="true" aria-expanded="'+S.menu+'">'+av(u)+'<span class="hide-s">'+esc(u.name)+'</span>'+ICON.down+'</button>'+(S.menu?vMenu():'')+'</div></div></div></header>';
-  var V={board:vBoard, home:vHome, needs:vNeeds, clients:vClients, client:vClient, trash:vTrash, projects:vProjects, project:vProject, agency:vAgency, settings:vSettings, finance:vFinance, dash:vDash};
+  var V={board:vBoard, home:vHome, needs:vNeeds, trash:vTrash, agency:vAgency, settings:vSettings, finance:vFinance, dash:vDash};
+  if(!V[S.view]) S.view=home(); // old page addresses (client, project pages) land on the start page
   if(S.view!=='settings') S.wsCur=wsOf(S.view);
   // drop selections that no longer exist (deleted elsewhere, or finance locked)
   S.sel=S.sel.filter(function(s){ return s.k==='task'?!!task(s.id):s.k==='project'?!!project(s.id).id:s.k==='client'?!!client(s.id).id:s.k==='event'?S.events.some(function(x){return x.id===s.id;}):s.k==='person'?!!person(s.id).id:FIN.unlocked; });
@@ -3655,24 +3604,64 @@ function jobCard(t, o){
   '</article>';
 }
 // ================= Production: one column per executor, cards in priority order =================
-S.boardMore={}; S.boardRev={};
+S.boardMore={}; S.boardRev={}; S.bGroup='person'; S.bClient=''; S.bQ='';
+// Open a project or client: the board filtered to that client, grouped by project, with its details in the dialog
+function openProject(id){ var p=project(id); if(!p.id) return; S.bGroup='project'; S.bClient=p.clientId||''; S.bQ=''; var go2=S.view!=='board'; if(go2) go('board'); S.picking=false; S.sel=[{k:'project',id:id}]; if(!go2) render(); }
+function openClient(id){ if(!client(id).id) return; S.bClient=id; S.bQ=''; var go2=S.view!=='board'; if(go2) go('board'); S.picking=false; S.sel=[{k:'client',id:id}]; if(!go2) render(); }
+function bMatch(t){
+  if(S.bClient && taskClientId(t)!==S.bClient) return false;
+  if(S.bQ){ var p=taskProj(t); if(nrm(t.title+' '+p.client+' '+(p.name||'')+' '+whoLabel(t)).indexOf(nrm(S.bQ))<0) return false; }
+  return true;
+}
 function vBoard(){
-  var can=canManage(), people=crew();
-  var nob=S.tasks.filter(function(t){ return (t.status==='todo'||t.status==='doing') && !members(t).length; }).sort(function(a,b){ return rank(a)-rank(b); });
-  var h='<header><div class="eyebrow">'+esc(L('Production'))+'</div><h1 class="display">'+esc(L('Who is on what'))+'<span class="dot">.</span></h1><p class="lede">'+esc(can?L('Drag a card to set the order: the top one gets done first. Drag it to another person to hand it over.'):L("Each person's jobs, in the order the PMs set."))+'</p></header>';
-  if(nob.length) h+='<section class="nob" data-drop-col="" aria-label="'+esc(L('Nobody yet'))+'"><div class="nob-h"><b>'+esc(L('Nobody yet'))+'</b><span class="muted s13">'+esc(can?L('Drag onto a person to give it to them'):'')+'</span></div><div class="nob-l">'+nob.map(function(t){ return jobCard(t,{col:'', drag:can, mini:true}); }).join('')+'</div></section>';
-  h+='<div class="board" style="--n:'+people.length+'">'+people.map(function(p){ return boardCol(p,can); }).join('')+'</div>';
+  var can=canManage(), byP=S.bGroup==='project', c=client(S.bClient);
+  var open=function(t){ return t.status==='todo'||t.status==='doing'; };
+  var h='<header class="b-head"><div class="eyebrow">'+esc(L('Production'))+'</div><h1 class="display">'+esc(byP?L('Projects'):L('Who is on what'))+'<span class="dot">.</span></h1></header>';
+  // one bar: grouping, client, search
+  var cls=S.clients.filter(function(x){ return !x.archived; }).sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); });
+  h+='<div class="b-bar"><div class="seg" role="group" aria-label="'+esc(L('Group by'))+'"><button data-act="bgroup" data-g="person" aria-pressed="'+(!byP)+'">'+esc(L('By person'))+'</button><button data-act="bgroup" data-g="project" aria-pressed="'+byP+'">'+esc(L('By project'))+'</button></div>'+
+    '<label class="sr" for="bclient">'+esc(L('Client'))+'</label><select class="input sm b-cl" id="bclient"><option value="">'+esc(L('All clients'))+'</option>'+cls.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===S.bClient?' selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+'</select>'+
+    '<label class="sr" for="bq">'+esc(L('Search'))+'</label><input class="input sm b-q" id="bq" type="search" placeholder="'+esc(L('Search jobs'))+'" value="'+esc(S.bQ)+'"></div>';
+  // the chosen client: its details live in the dialog
+  if(c.id) h+='<div class="b-client">'+clientMark(c)+'<b>'+esc(c.name)+'</b>'+(person(c.pm).id?'<span class="muted">PM '+esc(person(c.pm).name)+'</span>':'<span class="red">'+esc(L('No PM'))+'</span>')+'<span class="b-sp"></span><button class="btn ghost sm" data-act="sideinfo" data-k="client" data-id="'+esc(c.id)+'">'+ICON.info+esc(L('Details'))+'</button>'+(canCreate()?'<button class="btn ghost sm" data-act="newproj" data-client="'+esc(c.id)+'">'+ICON.folder+esc(L('New project'))+'</button>':'')+'<button class="icon-btn sm" data-act="bclear" aria-label="'+esc(L('Show all clients'))+'" title="'+esc(L('Show all clients'))+'">'+ICON.x+'</button></div>';
+  if(!byP){
+    var nob=S.tasks.filter(function(t){ return open(t) && !members(t).length && bMatch(t); }).sort(function(a,b){ return rank(a)-rank(b); });
+    if(nob.length) h+='<section class="nob" aria-label="'+esc(L('Nobody yet'))+'"><div class="nob-h"><b>'+esc(L('Nobody yet'))+'</b><span class="muted s13">'+esc(can?L('Drag onto a person to give it to them'):'')+'</span></div><div class="nob-l">'+nob.map(function(t){ return jobCard(t,{col:'', drag:can, mini:true}); }).join('')+'</div></section>';
+    var people=crew();
+    h+='<div class="board" style="--n:'+people.length+'">'+people.map(function(p){ return boardCol(p,can); }).join('')+'</div>';
+  } else {
+    // one column per project with open work (or every live project of the chosen client), then jobs without a project
+    var ps=S.projects.filter(function(p){ if(p.archived) return false; if(S.bClient && p.clientId!==S.bClient) return false; var ts=S.tasks.filter(function(t){ return t.project===p.id && bMatch(t); }); return ts.some(open) || (S.bClient && !S.bQ && projStatus(p.id)!=='done'); })
+      .sort(function(a,b){ return String(a.deadline||'9').localeCompare(String(b.deadline||'9')) || String(a.client).localeCompare(String(b.client)); });
+    var loose=S.tasks.filter(function(t){ return !t.project && open(t) && bMatch(t); });
+    var cols=ps.map(function(p){ return projCol(p,can); }).join('')+(loose.length?projCol(null,can,loose):'');
+    h+=cols?'<div class="board byp">'+cols+'</div>':'<p class="empty" style="margin-top:28px">'+esc(L('No open jobs here.'))+'</p>';
+  }
+  // finished work stays out of the way
+  var fin=S.tasks.filter(function(t){ return t.status==='done' && bMatch(t); }).sort(function(a,b){ return String((last(b)||{}).date||'').localeCompare(String((last(a)||{}).date||'')); });
+  if(fin.length) h+='<details class="done"><summary>'+esc(L('Completed {n}',{n:fin.length}))+'</summary><div class="jgrid sm">'+fin.slice(0,24).map(function(t){ return jobCard(t,{mini:true}); }).join('')+'</div></details>';
   return h;
 }
 function boardCol(p, can){
-  var q=queueOf(p.id), cap=6, more=S.boardMore[p.id], show=more?q:q.slice(0,cap);
-  var rev=S.tasks.filter(function(t){ return isMember(t,p.id) && (t.status==='review' || ((t.status==='todo'||t.status==='doing') && partDone(t,p.id))); });
-  var on=q.filter(function(t){ return t.status==='doing' && !changesAsked(t); });
+  var q=queueOf(p.id).filter(bMatch), cap=6, more=S.boardMore[p.id], show=more?q:q.slice(0,cap);
+  var rev=S.tasks.filter(function(t){ return isMember(t,p.id) && bMatch(t) && (t.status==='review' || ((t.status==='todo'||t.status==='doing') && partDone(t,p.id))); });
+  var on=queueOf(p.id).filter(function(t){ return t.status==='doing' && !changesAsked(t); });
   var h='<section class="bcol" aria-label="'+esc(p.name)+'"><div class="bcol-h"><button class="bcol-p" data-act="selperson" data-id="'+esc(p.id)+'">'+av(p)+'<span><b>'+esc(p.name)+'</b><span class="muted s13">'+esc(L(ROLES[p.role]||p.role))+'</span></span></button><span class="chip" title="'+esc(L('Active tasks'))+'">'+q.length+'</span></div>';
   h+='<p class="bcol-now'+(on.length?' on':'')+'">'+(on.length?'<span class="pulse"></span>'+esc(L('Working on: {title}',{title:on.map(function(t){ return t.title; }).join(', ')})):esc(L('Not working on anything right now')))+'</p>';
-  h+='<div class="bcol-l" data-drop-col="'+esc(p.id)+'">'+(show.length?show.map(function(t,i){ return '<div class="bslot"><span class="bnum" aria-label="'+esc(L('Place {n}',{n:i+1}))+'">'+(i+1)+'</span>'+jobCard(t,{col:p.id, drag:can, mini:true})+'</div>'; }).join(''):'<p class="bcol-e">'+esc(L('Nothing in the queue'))+'</p>')+'</div>';
+  h+='<div class="bcol-l" data-drop-col="'+esc(p.id)+'">'+(show.length?show.map(function(t,i){ return '<div class="bslot"><span class="bnum" aria-label="'+esc(L('Place {n}',{n:i+1}))+'">'+(i+1)+'</span>'+jobCard(t,{col:p.id, drag:can, mini:true}); }).join('</div>')+'</div>':'<p class="bcol-e">'+esc(L('Nothing in the queue'))+'</p>')+'</div>';
   if(q.length>cap) h+='<button class="lnk bcol-more" data-act="bmore" data-p="'+esc(p.id)+'">'+esc(more?L('Show less'):L('Show {n} more',{n:q.length-cap}))+'</button>';
   if(rev.length) h+='<button class="bcol-rev" data-act="brev" data-p="'+esc(p.id)+'" aria-expanded="'+(!!S.boardRev[p.id])+'"><span class="dot warn"></span>'+esc(L('{n} in review',{n:rev.length}))+'</button>'+(S.boardRev[p.id]?'<div class="bcol-l rev">'+rev.map(function(t){ return jobCard(t,{col:p.id, mini:true}); }).join('')+'</div>':'');
+  return h+'</section>';
+}
+// A project column: header opens the project in the dialog; jobs most urgent first; drop a job here to move it into this project
+function projCol(p, can, looseList){
+  var key=p?'p:'+p.id:'p:', ts=p?S.tasks.filter(function(t){ return t.project===p.id && bMatch(t); }):looseList;
+  var openT=ts.filter(function(t){ return t.status!=='done'; }).sort(function(a,b){ return jobOrder(a)-jobOrder(b) || String(a.due||'').localeCompare(String(b.due||'')); });
+  var all=p?S.tasks.filter(function(t){ return t.project===p.id; }):ts, dn=all.filter(function(t){ return t.status==='done'; }).length, due=p&&p.deadline&&!p.delivered?dueLabel(p.deadline):null;
+  var h='<section class="bcol pcol" aria-label="'+esc(p?p.name:L('Tasks without a project'))+'">';
+  h+=p?'<div class="pcol-h"><button class="pcol-t" data-act="sideinfo" data-k="project" data-id="'+esc(p.id)+'"><span class="muted s13">'+esc(p.client)+'</span><b>'+esc(p.name||p.client)+'</b><span class="muted s13">'+esc(dn+'/'+all.length)+(person(p.pm).id?' · PM '+esc(person(p.pm).name):'')+(due?' · <span class="'+(due.tone==='red'?'red':'')+'">'+esc(due.t)+'</span>':'')+'</span></button>'+(S.readonly?'':'<button class="icon-btn sm" data-act="newtask" data-proj="'+esc(p.id)+'" aria-label="'+esc(L('Add task'))+'" title="'+esc(L('Add task'))+'">'+ICON.plus+'</button>')+'</div>'
+     :'<div class="pcol-h"><span class="pcol-t"><span class="muted s13">'+esc(L('Not in a project'))+'</span><b>'+esc(L('Tasks without a project'))+'</b><span class="muted s13">'+openT.length+'</span></span></div>';
+  h+='<div class="bcol-l" data-drop-col="'+esc(key)+'">'+(openT.length?openT.map(function(t){ return jobCard(t,{col:key, drag:can, mini:true, ctx:p?'who':''}); }).join(''):'<p class="bcol-e">'+esc(L('Nothing open'))+'</p>')+'</div>';
   return h+'</section>';
 }
 function annBlock(){
@@ -3795,44 +3784,15 @@ function vNeeds(){
   h+='<div class="stats"><div class="stat ink"><b>'+st.approved+'</b><span>'+esc(L('approved this week'))+'</span></div><div class="stat"><b>'+st.back+'</b><span>'+esc(L('sent back this week'))+'</span></div><div class="stat"><b'+(st.late?' class="red"':'')+'>'+st.late+'</b><span>'+esc(L('running late'))+'</span></div></div>';
   if(fb.length) h+='<div class="sec"><h3>'+esc(L('Waiting for you'))+'</h3><span class="muted">'+fb.length+'</span></div>'+queueCards(fb);
   var nob=S.tasks.filter(function(t){ return t.status!=='done' && !members(t).length && reviewerId(t)===S.me; });
-  if(nob.length) h+='<div class="sec"><h3>'+esc(L('Nobody on these yet'))+'</h3><span class="muted">'+esc(L('Give each one to someone.'))+'</span></div><div class="jgrid sm">'+nob.map(function(t){ return jobCard(t,{mini:true}); }).join('')+'</div>';
+  if(nob.length) h+='<button class="card b-link" data-act="go" data-v="board">'+ICON.users+'<span class="rw-m"><b>'+esc(L('{n} jobs have nobody on them',{n:nob.length}))+'</b><span class="muted">'+esc(L('Give them to someone on the board'))+'</span></span>'+ICON.arrow+'</button>';
   if(fbu.length) h+='<div class="sec"><h3>'+esc(L('Needs a PM'))+'</h3><span class="muted">'+esc(L('No PM is set for these. Any PM can review them.'))+'</span></div>'+queueCards(fbu);
   if(fbo.length) h+='<details class="done"><summary>'+esc(L('Waiting for other PMs {n}',{n:fbo.length}))+'</summary>'+queueCards(fbo)+'</details>';
   if(late.length) h+='<div class="sec"><h3>'+esc(L('Running late'))+'</h3></div><div class="jgrid sm">'+late.map(function(t){ return jobCard(t,{mini:true}); }).join('')+'</div>';
-  var myp=S.projects.filter(function(p){return p.pm===S.me&&!p.archived;}), op=S.projects.filter(function(p){return p.pm!==S.me&&!p.archived;});
-  if(myp.length) h+='<div class="sec"><h3>'+esc(L('Your projects'))+'</h3><span class="muted">'+myp.length+'</span></div>'+projRows(myp);
-  if(op.length) h+='<details class="done"><summary>'+esc(L('Other projects {n}',{n:op.length}))+'</summary>'+projRows(op)+'</details>';
   h+=agendaBlock();
   return h;
 }
 function queueCards(list){ return '<div class="queue">'+list.map(function(t){ var p=taskProj(t), v=last(t); return '<button class="qcard" data-act="openreview" data-id="'+esc(t.id)+'"><div class="qimg">'+coverHtml(t)+'<span class="tag">v'+t.versions.length+'</span></div><div class="qb"><span class="tp"><span class="pdot" style="background:'+esc(p.color)+'"></span>'+esc(p.client)+'</span><b class="t">'+esc(t.title)+'</b><span class="qmeta">'+av(person(t.who))+esc(whoLabel(t))+' · '+esc(waitLabel(v))+'</span></div></button>'; }).join('')+'</div>'; }
 // Projects as folder-shaped compact cards: a tab in the project colour, then the same three rows as a job card
-function projRows(list, inClient){
-  return '<div class="jgrid sm fgrid2">'+list.map(function(p){
-    var ts=S.tasks.filter(function(t){return t.project===p.id;}), st=projStatus(p.id), dn=ts.filter(function(t){return t.status==='done';}).length;
-    var team=[]; ts.forEach(function(t){ if(t.status!=='done') members(t).forEach(function(w){ if(team.indexOf(w)<0) team.push(w); }); });
-    var due=p.deadline&&!p.delivered?dueLabel(p.deadline):null, k=st==='done'?'done':st==='review'?'rev':st==='doing'?'work':'todo';
-    return '<button class="fcard'+(st==='done'?' quiet':'')+'" data-act="openproj" data-id="'+esc(p.id)+'" style="--c:'+esc(p.color||'#8A8F99')+'">'+
-      '<span class="fc-tab" aria-hidden="true"></span>'+
-      '<span class="jc-b"><span class="jc-k"><span>'+esc((inClient?'':p.client+' · ')+(person(p.pm).id?'PM '+person(p.pm).name:L('No PM')))+'</span><span class="fc-n">'+esc(dn+'/'+ts.length)+'</span></span>'+
-      '<b class="jc-t">'+esc(p.name||p.client)+'</b>'+
-      '<span class="jc-m"><span class="jc-st t-'+k+'"><span class="dot"></span>'+esc(st==='done'?L('Completed'):L(STATUS[st]))+'</span>'+(due?'<span class="jc-due'+(due.tone==='red'?' red':'')+'">'+esc(due.t)+'</span>':'')+
-      (team.length?'<span class="jc-avs">'+team.slice(0,3).map(function(id){ return av(person(id)); }).join('')+(team.length>3?'<i>+'+(team.length-3)+'</i>':'')+'</span>':'')+'</span></span>'+
-      '<span class="fc-bar" aria-hidden="true"><i style="width:'+(ts.length?Math.round(dn/ts.length*100):0)+'%"></i></span>'+
-    '</button>';
-  }).join('')+'</div>';
-}
-function vProjects(){
-  var h='<header class="ph-head"><div><div class="eyebrow">'+esc(L('{n} projects',{n:S.projects.filter(function(p){ return !p.archived; }).length}))+'</div><h1 class="display">'+esc(L('Projects'))+'</h1><p class="lede">'+esc(L('Each project shows where it stands. It updates by itself as work moves.'))+'</p></div>'+(canCreate()?'<button class="btn" data-act="newproj">'+ICON.plus+esc(L('New project'))+'</button>':'')+'</header>';
-  var allP=S.projects, live=allP.filter(function(p){return !p.archived;}), arch=allP.filter(function(p){return p.archived;});
-  ['review','doing','todo','done'].forEach(function(s){
-    var list=live.filter(function(p){return projStatus(p.id)===s;});
-    if(list.length) h+='<div class="sec"><h3>'+esc(L(STATUS[s]))+'</h3><span class="muted">'+list.length+'</span></div>'+projRows(list);
-  });
-  if(arch.length) h+='<details class="done"><summary>'+esc(L('Archive {n}',{n:arch.length}))+'</summary>'+projRows(arch)+'</details>';
-  if(!allP.length) h+='<div class="empty" style="margin-top:28px">'+esc(L('Add a project first.'))+'</div>';
-  return h;
-}
 // ================= Clients: the top level. Each client holds its projects, and tasks that sit under no project =================
 function clientStatus(cid){
   var ts=clientTasks(cid);
@@ -3841,48 +3801,11 @@ function clientStatus(cid){
   if(ts.some(function(t){return t.status==='review';})) return 'review';
   return 'doing';
 }
-function clientRows(list){
-  return '<div class="rows">'+list.map(function(c){
-    var ps=clientProjects(c.id).filter(function(p){ return !p.archived; }), ts=clientTasks(c.id), open=ts.filter(function(t){ return t.status!=='done'; }).length, lo=looseTasks(c.id).length, st=clientStatus(c.id);
-    var team=[]; ts.forEach(function(t){ if(t.status!=='done') members(t).forEach(function(w){ if(team.indexOf(w)<0) team.push(w); }); });
-    return '<button class="rw rw-btn" data-act="openclient" data-id="'+esc(c.id)+'">'+clientMark(c)+'<span class="rw-m"><b>'+esc(c.name)+'</b><span class="muted">'+esc(L('{n} projects',{n:ps.length}))+' · '+esc(L('{n} open tasks',{n:open}))+(lo?' · '+esc(L('{n} without a project',{n:lo})):'')+(c.pm&&person(c.pm).id?' · PM '+esc(person(c.pm).name):' · <span class="red">'+esc(L('No PM'))+'</span>')+'</span></span><span class="avs hide-s">'+team.map(function(id){return av(person(id));}).join('')+'</span>'+chip(st)+'</button>';
-  }).join('')+'</div>';
-}
-function vClients(){
-  var live=S.clients.filter(function(c){ return !c.archived; }).sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); }), arch=S.clients.filter(function(c){ return c.archived; });
-  var h='<header class="ph-head"><div><div class="eyebrow">'+esc(L('{n} clients',{n:live.length}))+'</div><h1 class="display">'+esc(L('Clients'))+'</h1><p class="lede">'+esc(L('Every project and task belongs to a client. Open one to see all its work.'))+'</p></div>'+(canCreateClient()?'<div class="ph-tools"><button class="btn" data-act="newclient">'+ICON.plus+esc(L('New client'))+'</button><button class="btn ghost" data-act="go" data-v="projects">'+ICON.folder+esc(L('All projects'))+'</button>'+(canManage()?'<button class="btn ghost" data-act="go" data-v="trash">'+ICON.x+esc(L('Trash'))+(S.trash.length?' <span class="chip">'+S.trash.length+'</span>':'')+'</button>':'')+'</div>':'<div class="ph-tools"><button class="btn ghost" data-act="go" data-v="projects">'+ICON.folder+esc(L('All projects'))+'</button>'+(canManage()?'<button class="btn ghost" data-act="go" data-v="trash">'+ICON.x+esc(L('Trash'))+(S.trash.length?' <span class="chip">'+S.trash.length+'</span>':'')+'</button>':'')+'</div>')+'</header>';
-  var act=live.filter(function(c){ return clientStatus(c.id)!=='done'; }), quiet=live.filter(function(c){ return clientStatus(c.id)==='done'; });
-  if(act.length) h+='<div class="sec"><h3>'+esc(L('Active'))+'</h3><span class="muted">'+act.length+'</span></div>'+clientRows(act);
-  if(quiet.length) h+='<div class="sec"><h3>'+esc(L('Completed'))+'</h3><span class="muted">'+quiet.length+'</span></div>'+clientRows(quiet);
-  if(arch.length) h+='<details class="done"><summary>'+esc(L('Archive {n}',{n:arch.length}))+'</summary>'+clientRows(arch)+'</details>';
-  if(!S.clients.length) h+='<div class="empty" style="margin-top:28px">'+esc(L('No clients yet. Add the first one.'))+'</div>';
-  return h;
-}
 function jobOrder(t){ return changesAsked(t)?0:t.status==='review'?1:t.status==='doing'?2:t.status==='todo'?3:9; }
 function taskRowsByStatus(ts){
   var open=ts.filter(function(t){ return t.status!=='done'; }).sort(function(a,b){ return jobOrder(a)-jobOrder(b) || String(a.due||'').localeCompare(String(b.due||'')); }), fin=ts.filter(function(t){ return t.status==='done'; });
   var h=open.length?'<div class="jgrid sm">'+open.map(function(t){ return jobCard(t,{mini:true, ctx:'who'}); }).join('')+'</div>':'';
   if(fin.length) h+='<details class="done"><summary>'+esc(L('Completed {n}',{n:fin.length}))+'</summary><div class="jgrid sm">'+fin.map(function(t){ return jobCard(t,{mini:true, ctx:'who'}); }).join('')+'</div></details>';
-  return h;
-}
-function vClient(){
-  var c=client(S.client); if(!c.id){ S.view='clients'; return vClients(); }
-  var ps=clientProjects(c.id), live=ps.filter(function(p){ return !p.archived; }), arch=ps.filter(function(p){ return p.archived; });
-  var ts=clientTasks(c.id), lo=looseTasks(c.id), dn=ts.filter(function(t){ return t.status==='done'; }).length, drive=safeUrl(c.drive), ed=isPM()&&!S.readonly;
-  var h='<button class="btn ghost sm back" data-act="back">'+ICON.back+esc(L('Back'))+'</button><header class="ph-head"><div><div class="tp">'+clientMark(c)+esc(L('Client'))+'<span class="q-st t-'+clientStatus(c.id)+'">'+esc(L(STATUS[clientStatus(c.id)]))+'</span>'+(person(c.pm).id?'<span class="muted">PM '+esc(person(c.pm).name)+'</span>':'<span class="chip red">'+esc(L('No PM'))+'</span>')+'</div><div class="ch-name">'+(c.logo||c.logoUrl?clientMark(c,true):'')+'<h1 class="display">'+esc(c.name)+'</h1></div>'+wavy(ts.length?dn/ts.length:0, L('{a}/{b} done',{a:dn,b:ts.length}))+'</div><div class="ph-tools">'+
-    (drive?'<a class="btn ghost" href="'+esc(drive)+'" target="_blank" rel="noopener">'+ICON.folder+esc(L('Open Drive folder'))+'</a>':'')+
-    '<button class="btn ghost" data-act="sideinfo" data-k="client" data-id="'+esc(c.id)+'" aria-pressed="'+(S.sel.length===1&&S.sel[0].id===c.id)+'">'+ICON.info+esc(L('Details'))+'</button>'+
-    (ed?'<button class="btn ghost" data-act="editclient" data-id="'+esc(c.id)+'">'+esc(L('Edit'))+'</button><label class="btn ghost">'+ICON.image+'<span>'+esc(L(c.logo||c.logoUrl?'Change logo':'Add logo'))+'</span><input type="file" accept="image/*" class="sr" data-logo="'+esc(c.id)+'"></label>':'')+(canCreate()?'<button class="btn ghost" data-act="newproj" data-client="'+esc(c.id)+'">'+ICON.folder+esc(L('New project'))+'</button>':'')+
-    (hasFinance()&&!FIN.unlocked?'<button class="btn ghost" data-act="go" data-v="finance" title="'+esc(L('Open finance to see contracts, payments and what is owed.'))+'">'+ICON.lock+esc(L('Finance'))+'</button>':'')+(S.readonly?'':'<button class="btn primary" data-act="newtask" data-client="'+esc(c.id)+'">'+ICON.plus+esc(L('Add task'))+'</button>')+'</div></header>';
-  h+='<p class="ph-sum">'+esc(L('{n} projects',{n:live.length}))+' · '+esc(L('{n} open tasks',{n:ts.filter(function(t){ return t.status!=='done'; }).length}))+' · '+esc(L('{n} in review',{n:ts.filter(function(t){ return t.status==='review'; }).length}))+'</p>';
-  if(c.contact||c.notes) h+='<div class="pinfo">'+(c.notes?'<div class="pbrief"><div class="eyebrow">'+esc(L('Notes'))+'</div><p>'+esc(c.notes)+'</p></div>':'')+'<div class="pmeta">'+(c.contact?'<div><div class="eyebrow">'+esc(L('Client contact'))+'</div><b>'+esc(c.contact)+'</b></div>':'')+'</div></div>';
-  if((c.files||[]).length || canCreate()) h+='<div class="sec"><h3>'+esc(L('Client files'))+'</h3><span class="muted">'+(c.files||[]).length+'</span></div>'+filesBlock('clients', c, canCreate(), canManage());
-  h+='<div class="sec"><h3>'+esc(L('Projects'))+'</h3><span class="muted">'+live.length+'</span></div>'+(live.length?projRows(live,true):'<p class="muted s13">'+esc(L('No projects yet.'))+'</p>');
-  if(arch.length) h+='<details class="done"><summary>'+esc(L('Archive {n}',{n:arch.length}))+'</summary>'+projRows(arch,true)+'</details>';
-  h+=clientMoney(c);
-  h+='<div class="sec"><h3>'+esc(L('Tasks without a project'))+'</h3><span class="muted">'+lo.length+'</span></div>';
-  h+=logBlock(logFor('client',c.id));
-  h+=lo.length?taskRowsByStatus(lo):'<p class="muted s13">'+esc(L('Small one-off tasks for this client go here. Add one with Add task and leave the project empty.'))+'</p>';
   return h;
 }
 // Money for this client, from Finance. Only people with finance access, and only once finance is open.
@@ -3898,7 +3821,7 @@ function clientMoney(c){
 // ================= Change log =================
 var LOG_TXT={'client.add':'added the client','client.rename':'renamed the client to {name}','client.archive':'archived the client','client.restore':'restored the client','client.delete':'moved the client {name} to the trash',
   'project.add':'created the project {name}','project.archive':'archived the project {name}','project.restore':'restored the project {name}','project.deliver':'delivered {name}','project.delete':'moved the project {name} to the trash',
-  'task.add':'added the task {title}','task.addMany':'added {n} tasks','task.assign':'put {names} on {title}','task.delete':'moved the task {title} to the trash','task.approved':'approved {title}','task.changes':'sent {title} back with notes','trash.restore':'restored {name} from the trash','file.add':'added the file {name}','client.logo':'changed the logo'};
+  'task.add':'added the task {title}','task.move':'moved {title} to another project','task.addMany':'added {n} tasks','task.assign':'put {names} on {title}','task.delete':'moved the task {title} to the trash','task.approved':'approved {title}','task.changes':'sent {title} back with notes','trash.restore':'restored {name} from the trash','file.add':'added the file {name}','client.logo':'changed the logo'};
 function logLine(e){ return person(e.by).name+(e.as&&e.as!==e.by?' ('+person(e.as).name+')':'')+' '+L(LOG_TXT[e.act]||e.act,{name:e.name||'',title:e.title||'',names:e.names||'',n:e.n||''}); }
 function logBlock(list){
   if(!list.length) return '';
@@ -3916,25 +3839,6 @@ function vTrash(){
     return '<div class="rw"><span class="chip">'+esc(L(kind[e.col]||e.col))+'</span><span class="rw-m"><b>'+esc(nm)+'</b><span class="muted">'+esc(person(e.by).name)+' · '+esc(md(new Date(e.at)))+' · '+esc(L('{n} days left',{n:left}))+'</span></span>'+(S.readonly?'':'<button class="btn sm" data-act="restore" data-id="'+esc(e.id)+'">'+esc(L('Restore'))+'</button>')+'</div>'; }).join('')+'</div>';
   return h;
 }
-function vProject(){
-  var p=project(S.project); if(!p.id){ S.view=home(); return vNeeds(); }
-  var ts=S.tasks.filter(function(t){return t.project===p.id;}), drive=safeUrl(p.drive), dn=ts.filter(function(t){return t.status==='done';}).length;
-  var h='<button class="btn ghost sm back" data-act="back">'+ICON.back+esc(L('Back'))+'</button><header class="ph-head"><div><div class="tp"><span class="pdot" style="background:'+esc(p.color)+'"></span>'+(client(p.clientId).id?'<button class="lnk" data-act="openclient" data-id="'+esc(p.clientId)+'" data-nosel="1">'+esc(p.client)+'</button>':esc(p.client))+'<span class="q-st t-'+projStatus(p.id)+'">'+esc(L(STATUS[projStatus(p.id)]))+'</span>'+'<span class="muted">PM '+esc(person(p.pm).name)+'</span>'+'</div><h1 class="display">'+esc(p.name||p.client)+'</h1>'+wavy(ts.length?dn/ts.length:0, L('{a}/{b} done',{a:dn,b:ts.length}))+'</div><div class="ph-tools">'+
-    (drive?'<a class="btn ghost" href="'+esc(drive)+'" target="_blank" rel="noopener">'+ICON.folder+esc(L('Open Drive folder'))+'</a>':'')+
-    '<button class="btn ghost" data-act="sideinfo" data-k="project" data-id="'+esc(p.id)+'" aria-pressed="'+(S.sel.length===1&&S.sel[0].id===p.id)+'">'+ICON.info+esc(L('Details'))+'</button>'+
-    (canEditProj(p)?'<button class="btn ghost" data-act="editproj" data-id="'+esc(p.id)+'">'+esc(L('Edit'))+'</button>':'')+
-    (S.readonly?'':'<button class="btn primary" data-act="newtask" data-proj="'+esc(p.id)+'">'+ICON.plus+esc(L('Add task'))+'</button>')+'</div></header>';
-  var allDone=ts.length&&dn===ts.length;
-  if(p.delivered) h+='<div class="deliv card"><span class="ann-ic" style="background:var(--ok)">'+ICON.check+'</span><div style="flex:1"><b>'+esc(L('Delivered to the client on {d}',{d:short(p.delivered.at)}))+'</b><div class="muted s13">'+esc(person(p.delivered.by).name)+'</div></div>'+(safeUrl(p.delivered.link)?'<a class="btn" href="'+esc(safeUrl(p.delivered.link))+'" target="_blank" rel="noopener">'+ICON.folder+esc(L('Final files'))+'</a>':'')+(isPM()&&!S.readonly?'<button class="btn ghost sm" data-act="undeliver" data-id="'+esc(p.id)+'">'+esc(L('Undo'))+'</button>':'')+'</div>';
-  else if(allDone && isPM() && !S.readonly) h+='<div class="deliv card"><span class="ann-ic">'+ICON.spark+'</span><div style="flex:1"><b>'+esc(L('Everything is approved.'))+'</b><div class="muted s13">'+esc(L('Send it to the client, then mark it delivered here.'))+'</div></div><button class="btn primary" data-act="deliver" data-id="'+esc(p.id)+'">'+esc(L('Deliver to client'))+'</button></div>';
-  if(p.brief||p.contact||p.deadline) h+='<div class="pinfo">'+(p.brief?'<div class="pbrief"><div class="eyebrow">'+esc(L('Brief'))+'</div><p>'+esc(p.brief)+'</p></div>':'')+'<div class="pmeta">'+(p.deadline?'<div><div class="eyebrow">'+esc(L('Final deadline'))+'</div><b>'+esc(md(fromIso(p.deadline)))+'</b> <span class="chip '+dueLabel(p.deadline).tone+'">'+esc(dueLabel(p.deadline).t)+'</span></div>':'')+(p.contact?'<div><div class="eyebrow">'+esc(L('Client contact'))+'</div><b>'+esc(p.contact)+'</b></div>':'')+(p.recur?'<div><div class="eyebrow">'+esc(L('Repeat'))+'</div><b>'+esc(L(p.recur.every==='month'?'Every month':'Every week'))+'</b></div>':'')+'</div></div>';
-  if((p.files||[]).length || canCreate()) h+='<div class="sec"><h3>'+esc(L('Brief files'))+'</h3><span class="muted">'+(p.files||[]).length+'</span></div>'+filesBlock('projects', p, canCreate(), canEditProj(p));
-  if(ts.length) h+='<div class="sec"><h3>'+esc(L('Tasks'))+'</h3><span class="muted">'+esc(L('{a}/{b} done',{a:dn,b:ts.length}))+'</span></div>'+taskRowsByStatus(ts);
-  if(!ts.length) h+='<div class="empty" style="margin-top:28px">'+esc(L('No tasks yet. Add the first one.'))+'</div>';
-  h+=logBlock(logFor('project',p.id));
-  return h;
-}
-
 function wavy(frac, label){
   // Spectrum meter: a straight 4px track with the filled part in the accent
   var pc=Math.round(Math.max(0,Math.min(1,frac))*100);
@@ -3948,14 +3852,7 @@ function vDash(){
   var h='<header><div class="eyebrow">'+esc(today())+'</div><h1 class="display">'+esc(greeting())+', '+esc(me().name)+'<span class="dot">.</span></h1><p class="lede">'+esc(L('Here is how the agency is doing today.'))+'</p></header>';
   h+=annBlock();
   h+='<div class="fin-stats">'+statTile(L('Active projects'), String(act.length), '')+statTile(L('In review'), String(rev), '')+statTile(L('Running late'), String(late), '', late?'neg':'')+statTile(L('Approved this week'), String(st.approved), '', 'ink')+'</div>';
-  var people=S.people.filter(function(p){ return p.role==='designer'||p.role==='video'||p.role==='pm'; });
-  var maxA=Math.max(1,Math.max.apply(null,people.map(function(p){ return p.role==='pm'?S.tasks.filter(function(t){return t.status==='review'&&reviewerId(t)===p.id;}).length:active(p.id); })));
-  h+='<div class="sec"><h3>'+esc(L('Team'))+'</h3><span class="muted">'+esc(L('What everyone is on'))+'</span></div><div class="rows">'+people.map(function(p){
-    var n=p.role==='pm'?S.tasks.filter(function(t){return t.status==='review'&&reviewerId(t)===p.id;}).length:active(p.id);
-    var cur=S.tasks.filter(function(t){ return isMember(t,p.id)&&!partDone(t,p.id)&&(t.status==='doing'||t.status==='todo'); }).sort(function(a,b){return rank(a)-rank(b);})[0];
-    return '<div class="rw">'+av(p)+'<span class="rw-m"><b>'+esc(p.name)+'</b><span class="muted">'+esc(p.role==='pm'?L('{n} to review',{n:n}):cur?cur.title+' · '+taskProj(cur).client:L('Nothing to do right now. New tasks show up here.'))+'</span></span><div class="load-bar hide-s"><i style="width:'+Math.round(n/maxA*100)+'%"></i></div><span class="chip">'+esc(p.role==='pm'?n:L('{n} active',{n:n}))+'</span></div>';
-  }).join('')+'</div>';
-  if(act.length) h+='<div class="sec"><h3>'+esc(L('Projects'))+'</h3><span class="muted">'+act.length+'</span></div>'+projRows(act);
+  h+='<div class="b-links"><button class="card b-link" data-act="bopen" data-g="person">'+ICON.users+'<span class="rw-m"><b>'+esc(L('Who is on what'))+'</b><span class="muted">'+esc(L('Each person\'s jobs in priority order'))+'</span></span>'+ICON.arrow+'</button><button class="card b-link" data-act="bopen" data-g="project">'+ICON.folder+'<span class="rw-m"><b>'+esc(L('Projects'))+'</b><span class="muted">'+esc(L('{n} projects',{n:act.length}))+'</span></span>'+ICON.arrow+'</button></div>';
   if(hasFinance()) h+='<div class="sec"><h3>'+esc(L('Finance'))+'</h3></div><button class="card fin-link" data-act="go" data-v="finance"><span class="fin-lock">'+ICON.lock+'</span><span class="rw-m"><b>'+esc(L('Open finance'))+'</b><span class="muted">'+esc(L('Money in and out, sales against the plan, payroll'))+'</span></span>'+ICON.arrow+'</button>';
   h+=agendaBlock();
   h+=wallBlock();
@@ -3970,7 +3867,7 @@ function vAgency(){
   var act=monthV?'mo':'wk', off=monthV?(S.mo||0):S.wk;
   h+='<div class="plan-h"><h3>'+esc(L('Planner'))+'</h3>'+
     '<div class="seg" role="group" aria-label="'+esc(L('View'))+'"><button data-act="calview" data-v="week" aria-pressed="'+(!monthV)+'">'+esc(L('Week'))+'</button><button data-act="calview" data-v="month" aria-pressed="'+monthV+'">'+esc(L('Month'))+'</button></div>'+
-    '<div class="plan-nav"><button class="icon-btn" data-act="'+act+'" data-d="-1" aria-label="'+esc(L(monthV?'Previous month':'Previous week'))+'">'+ICON.back+'</button><span>'+esc(navLabel)+'</span><button class="icon-btn" data-act="'+act+'" data-d="1" aria-label="'+esc(L(monthV?'Next month':'Next week'))+'" style="transform:scaleX(-1)">'+ICON.back+'</button>'+(off?'<button class="btn ghost sm" data-act="'+act+'" data-d="0">'+esc(L(monthV?'This month':'This week'))+'</button>':'')+'</div>'+(S.readonly?'':'<button class="btn" data-act="newevent">'+ICON.plus+esc(L('Add to planner'))+'</button>')+'</div>';
+    '<div class="plan-nav"><button class="icon-btn" data-act="'+act+'" data-d="-1" aria-label="'+esc(L(monthV?'Previous month':'Previous week'))+'">'+ICON.back+'</button><span>'+esc(navLabel)+'</span><button class="icon-btn" data-act="'+act+'" data-d="1" aria-label="'+esc(L(monthV?'Next month':'Next week'))+'" style="transform:scaleX(-1)">'+ICON.back+'</button>'+(off?'<button class="btn ghost sm" data-act="'+act+'" data-d="0">'+esc(L(monthV?'This month':'This week'))+'</button>':'')+'</div>'+(S.readonly?'':'')+'</div>';
   h+='<div class="legend">'+Object.keys(KINDS).map(function(k){ return '<span><i style="background:'+KINDS[k].color+'"></i>'+esc(L(KINDS[k].label))+'</span>'; }).join('')+'<span>'+esc(L('Shoots come in from tasks by themselves'))+'</span></div>';
   h+=monthV?monthBlock(mref):weekBlock(true);
   var anns=S.ann.slice().sort(function(a,b){ return b.date.localeCompare(a.date); });
@@ -4026,7 +3923,7 @@ function palItems(){
     {g:'Actions', icon:ICON.globe, label:LANG==='mn'?'English':'Монгол', run:'lang', arg:LANG==='mn'?'en':'mn'},
     {g:'Actions', icon:ICON.swap, label:L('Switch person'), run:'switch'}
   ].filter(Boolean);
-  if(isPM()) [['needs','Review'],['clients','Clients'],['projects','Projects'],['agency','Agency']].forEach(function(x){ acts.push({g:'Go to', icon:ICON.arrow, label:L(x[1]), run:'go', arg:x[0]}); });
+  if(isPM()) [['needs','Today'],['board','Production'],['agency','Planning']].forEach(function(x){ acts.push({g:'Go to', icon:ICON.arrow, label:L(x[1]), run:'go', arg:x[0]}); });
   if(hasFinance()) acts.push({g:'Go to', icon:ICON.lock, label:L('Finance'), run:'go', arg:'finance'});
   acts.forEach(function(a){ if(m(a.label)) out.push(a); });
   var tasks=S.tasks.filter(function(t){ return (isPM()||isMember(t,S.me)) && (m(t.title)||m(taskProj(t).client)); }).slice(0,8);
@@ -4374,7 +4271,7 @@ Object.assign(MN, {
 
 var WORKSPACES=[
   {id:'today', icon:'spark', label:'Today', views:['home','dash','needs','review']},
-  {id:'production', icon:'folder', label:'Production', views:['board','clients','client','projects','project','trash']},
+  {id:'production', icon:'folder', label:'Production', views:['board','trash']},
   {id:'planning', icon:'cal', label:'Planning', views:['agency']},
   {id:'money', icon:'wallet', label:'Money', views:['finance']}
 ];
@@ -4392,7 +4289,7 @@ function wsList(){
 function wsOf(view){ var w=WORKSPACES.filter(function(x){ return x.views.indexOf(view)>=0; })[0]; return w?w.id:(S.wsCur||'today'); }
 function wsHome(id){
   if(S.wsLast[id]) return S.wsLast[id];
-  return {today:isExec()?'dash':isPM()?'needs':'home', production:(canManage()||isExec())?'board':'clients', planning:'agency', money:'finance'}[id];
+  return {today:isExec()?'dash':isPM()?'needs':'home', production:'board', planning:'agency', money:'finance'}[id];
 }
 function wsGo(id){
   var w=wsList().filter(function(x){ return x.id===id; })[0]; if(!w) return;
@@ -4412,45 +4309,19 @@ function wsSwitcher(){
     return '<button data-act="ws" data-ws="'+w.id+'"'+(w.id===cur?' aria-current="page"':'')+' title="'+esc(L(w.label))+' ('+(i+1)+')">'+esc(L(w.label))+(n?'<span class="count">'+n+'</span>':'')+'</button>';
   }).join('')+'</nav>';
 }
-
-// ---------- layout: per person, per workspace, on this device ----------
-var LAYOUT_DEF={today:{left:false,insp:true,side:'left',w:'regular'}, review:{left:true,insp:true,side:'left',w:'regular'}, production:{left:true,insp:true,side:'left',w:'regular'}, planning:{left:false,insp:true,side:'left',w:'regular'}, money:{left:false,insp:true,side:'left',w:'regular'}};
-function lay(ws){
-  ws=ws||wsOf(S.view);
-  if(!S.layout[ws]){ var saved=null; try{ saved=JSON.parse(localStorage.getItem('bo.layout.'+S.me+'.'+ws)||'null'); }catch(e){} S.layout[ws]=Object.assign({}, LAYOUT_DEF[ws]||LAYOUT_DEF.today, saved||{}); }
-  return S.layout[ws];
-}
-function saveLay(ws){ try{ localStorage.setItem('bo.layout.'+S.me+'.'+ws, JSON.stringify(S.layout[ws])); }catch(e){} }
-function hasLeft(ws){ return ws==='production'||ws==='planning'; }
-
 // ---------- the frame around a workspace's canvas ----------
 function frameHtml(content, entering){
-  var ws=wsOf(S.view), l=lay(ws), small=isSmall(), showLeft=hasLeft(ws)&&l.left&&!S.hidePanels, side=sideHtml();
-  var cls='frame ws-'+ws+(S.hidePanels?' bare':'')+(l.side==='right'?' left-right':'');
-  var h='<div class="'+cls+'">';
-  if(hasLeft(ws)) h+= showLeft&&!small ? '<aside class="panel lp" aria-label="'+esc(L(leftName(ws)))+'">'+panelHead(leftName(ws),'left')+'<div class="panel-b">'+leftHtml(ws)+'</div></aside>' : (!small&&!S.hidePanels?stripHtml(leftName(ws),'left'):'');
-  h+='<div class="canvas" id="canvas">'+(small&&hasLeft(ws)?'<button class="btn ghost sm lp-open" data-act="lpdrawer">'+ICON.folder+esc(L(leftName(ws)))+'</button>':'')+'<main class="page'+(entering?' enter':'')+(S.view==='finance'||S.view==='board'?' wide':'')+'">'+content+'</main></div>';
+  var ws=wsOf(S.view), small=isSmall(), side=sideHtml();
+  var h='<div class="frame ws-'+ws+'">';
+  h+='<div class="canvas" id="canvas"><main class="page'+(entering?' enter':'')+(S.view==='finance'||S.view==='board'?' wide':'')+'">'+content+'</main></div>';
   h+='</div>';
   // details: a dialog in the middle of the screen, only while something is open
   if(side) h+='<div class="dlg-ov" data-act="selclear"></div><div class="side dlg" id="insp" role="dialog" aria-modal="true" aria-label="'+esc(L('Details'))+'"><button class="icon-btn sm side-x" data-act="selclear" aria-label="'+esc(L('Close'))+'" title="'+esc(L('Close'))+' (Esc)">'+ICON.x+'</button><div class="side-b">'+side+'</div></div>';
-  if(small){
-    if(S.lpDrawer && hasLeft(ws)) h+='<div class="sheet-ov" data-act="lpdrawer"></div><aside class="lp-drawer glass">'+'<div class="panel-h"><b>'+esc(L(leftName(ws)))+'</b><button class="icon-btn sm" data-act="lpdrawer" aria-label="'+esc(L('Close'))+'">'+ICON.x+'</button></div><div class="panel-b">'+leftHtml(ws)+'</div></aside>';
-    h+=bottomNav();
-  }
+  if(small) h+=bottomNav();
   h+=selBars();
   return h;
 }
 function isSmall(){ return window.innerWidth<900; }
-function leftName(ws){ return ws==='planning'?'Team':'Production'; }
-function panelHead(name, which){
-  var l=lay();
-  return '<div class="panel-h"><b>'+esc(L(name))+'</b><span class="panel-tools">'+
-    (which==='left'?'<button class="icon-btn sm" data-act="pside" title="'+esc(L('Move to the other side'))+'" aria-label="'+esc(L('Move to the other side'))+'">'+ICON.swap+'</button>':'<button class="icon-btn sm pw-btn" data-act="pwidth" title="'+esc(L('Panel width'))+'" aria-label="'+esc(L('Panel width'))+': '+esc(L(l.w==='narrow'?'Narrow':l.w==='wide'?'Wide':'Regular'))+'"><span class="pw pw-'+l.w+'"></span></button>')+
-    '<button class="icon-btn sm" data-act="ptoggle" data-p="'+which+'" title="'+esc(L('Hide panel'))+'" aria-label="'+esc(L('Hide panel'))+'">'+ICON.x+'</button></span></div>';
-}
-function stripHtml(name, which){
-  return '<button class="strip strip-'+which+'" data-act="ptoggle" data-p="'+which+'" title="'+esc(L('Show panel'))+': '+esc(L(name))+'" aria-label="'+esc(L('Show panel'))+': '+esc(L(name))+'"><span>'+esc(L(name))+'</span></button>';
-}
 // Everything this person can add, in one list: the rail's + menu and the phone's round + both use it
 function newItems(ws){
   if(S.readonly) return [];
@@ -4464,15 +4335,6 @@ function newItems(ws){
   return out;
 }
 function newMenuHtml(items){ return '<div class="menu rail-menu" role="menu" aria-label="'+esc(L('New'))+'">'+items.map(function(x){ return '<button class="menu-item" role="menuitem" data-act="'+x.act+'">'+x.icon+'<span>'+esc(x.label)+'</span>'+(x.key?'<kbd>'+x.key+'</kbd>':'')+'</button>'; }).join('')+'</div>'; }
-function railHtml(ws){
-  var tools=[];
-  tools.push(['palette',ICON.search,L('Search or jump to'),IS_MAC?'⌘K':'Ctrl K',false]);
-  var items=newItems(ws);
-  var addB=items.length?'<div class="rail-new-w"><button class="rail-b rail-add" data-act="railnew" title="'+esc(L('New'))+'" aria-label="'+esc(L('New'))+'" aria-haspopup="menu" aria-expanded="'+(!!S.newMenu)+'">'+ICON.plus+'</button>'+(S.newMenu?newMenuHtml(items):'')+'</div>':'';
-  var r='<nav class="rail" aria-label="Tools">'+addB+tools.map(function(t){ return '<button class="rail-b'+(t[4]?' on':'')+'" data-act="'+t[0]+'" title="'+esc(t[2])+(t[3]?' ('+t[3]+')':'')+'" aria-label="'+esc(t[2])+'"'+(t[4]?' aria-pressed="true"':'')+'>'+t[1]+'</button>'; }).join('');
-  r+='<span class="rail-sp"></span><button class="rail-b" data-act="keys" title="'+esc(L('Shortcuts'))+' (?)" aria-label="'+esc(L('Shortcuts'))+'">'+ICON.key+'</button></nav>';
-  return r;
-}
 function newKind(ws){
   if(S.readonly) return null;
   if(ws==='planning') return isPM()?{label:L('Add to planner'), run:function(){ openModal({kind:'event'}); }}:null;
@@ -4485,87 +4347,10 @@ function bottomNav(){
   var cur=wsOf(S.view);
   return '<nav class="bnav glass" aria-label="'+esc(L('Workspaces'))+'">'+list.map(function(w){ var n=wsCount(w.id); return '<button data-act="ws" data-ws="'+w.id+'"'+(w.id===cur?' aria-current="page"':'')+'>'+(ICON[w.icon]||ICON.spark)+'<span>'+esc(L(w.label))+'</span>'+(n?'<i class="bn-n">'+n+'</i>':'')+'</button>'; }).join('')+'</nav>';
 }
-function statusHtml(ws){
-  var sync=S.mode==='demo'?L('Demo'):S.slow?L('Offline'):Object.keys(chains).length&&S.saving?L('Saving...'):L('Synced');
-  var ctx='';
-  if(ws==='money' && FIN.unlocked) ctx=perLabel();
-  else if(ws==='planning'){ var dd=weekDays(S.wk*7); ctx=S.calView==='month'?'':md(dd[0])+' - '+md(dd[6]); }
-  else if(S.view==='project') ctx=project(S.project).client;
-  else if(S.view==='client') ctx=client(S.client).name;
-  return '<footer class="statusbar"><span class="sb-i">'+esc(S.sel.length?L('{n} selected',{n:S.sel.length}):L('Nothing selected'))+'</span><span class="sb-i"><i class="sb-dot'+(S.slow?' off':'')+'"></i>'+esc(sync)+'</span>'+(ctx?'<span class="sb-i">'+esc(ctx)+'</span>':'')+
-    '<span class="sb-sp"></span><button class="sb-b" data-act="history">'+esc(L('History'))+(S.hist.length?' <b>'+S.hist.length+'</b>':'')+'</button><button class="sb-b" data-act="resetlay">'+esc(L('Reset workspace'))+'</button><button class="sb-b" data-act="keys">? '+esc(L('Shortcuts'))+'</button></footer>';
-}
-
 // ---------- the Production tree ----------
 // open folders are remembered per person on this device; opening a client or project unfolds the way to it
-function treeLoad(){ if(S.tree && S.treeFor===S.me) return; S.treeFor=S.me; try{ S.tree=JSON.parse(localStorage.getItem('bo.tree.'+S.me)||'null')||{clients:true}; }catch(e){ S.tree={clients:true}; } }
-function treeSave(){ try{ localStorage.setItem('bo.tree.'+S.me, JSON.stringify(S.tree)); }catch(e){} }
-function treeReveal(){
-  treeLoad(); var key=S.view+'|'+(S.client||'')+'|'+(S.project||'');
-  if(S.treeAt===key) return; S.treeAt=key;
-  if(S.view==='clients'){ S.tree.clients=true; }
-  if(S.view==='client' && S.client){ S.tree.clients=true; S.tree['c:'+S.client]=true; }
-  if(S.view==='project' && S.project){ var p=project(S.project); S.tree.clients=true; if(p.clientId) S.tree['c:'+p.clientId]=true; S.tree['p:'+p.id]=true; }
-  treeSave();
-}
-function clientIcon(c){ return (c.logo||c.logoUrl)?clientMark(c):'<span class="pl-ini">'+esc(initials(c.name))+'</span>'; }
 // level, fold key ('' = nothing inside), action ('go:view' or a data-act), id, icon, label, sub label, current, count, quiet
-function treeRow(lv, fk, act, id, icon, label, sub, cur, n, quiet){
-  var open=fk && S.tree && S.tree[fk], go=act.indexOf('go:')===0;
-  var a=go?'data-act="go" data-v="'+act.slice(3)+'"':'data-act="'+act+'" data-id="'+esc(id)+'"';
-  return '<div class="tr'+(cur?' cur':'')+(quiet?' quiet':'')+'" style="--lv:'+lv+'" role="treeitem"'+(fk?' aria-expanded="'+!!open+'"':'')+'>'+
-    (fk?'<button class="tr-x" data-act="tree" data-k="'+esc(fk)+'" aria-label="'+esc(L(open?'Collapse':'Expand'))+'"><span class="tr-chev'+(open?' open':'')+'"></span></button>':'<span class="tr-x"></span>')+
-    '<button class="tr-r" '+a+' data-nosel="1" data-tk="'+esc(fk)+'"><span class="tr-i">'+icon+'</span><span class="tr-l">'+esc(label)+(sub?'<span class="muted"> · '+esc(sub)+'</span>':'')+'</span>'+(n!==''&&n!=null?'<span class="tr-n">'+esc(String(n))+'</span>':'')+'</button></div>';
-}
 // ---------- left panels ----------
-function leftHtml(ws){
-  if(ws==='review'){
-    var mineP=function(t){ return reviewerId(t)===S.me; };
-    var q=S.tasks.filter(function(t){ return t.status==='review'; }).sort(function(a,b){ return (mineP(b)-mineP(a)) || String((last(a)||{}).date||'').localeCompare(String((last(b)||{}).date||'')); });
-    if(!q.length) return '<p class="muted s13 pad">'+esc(L('Nothing waiting for you. The team is heads down.'))+'</p>';
-    return '<div class="plist">'+q.map(function(t){ var p=taskProj(t), v=last(t), n=v?-days(v.date):0;
-      return '<button class="pl-r" data-act="openreview" data-id="'+esc(t.id)+'"><span class="pdot" style="background:'+esc(p.color)+'"></span><span class="pl-m"><b>'+esc(t.title)+'</b><span class="muted">'+esc(p.client+' · '+whoLabel(t))+'</span></span><span class="chip '+(n>=3?'warn':'')+'">'+esc(n?n+L('d'):L('new'))+'</span></button>'; }).join('')+'</div>';
-  }
-  if(ws==='planning'){
-    var dd=weekDays(S.wk*7), a=iso(dd[0]), b=iso(dd[6]), ev=allEvents();
-    return '<div class="plist">'+S.people.map(function(p){ var n=active(p.id), e=ev.filter(function(x){ return evIn(x,a,b) && (x.who==='all'||(x.who||[]).indexOf(p.id)>=0); }).length;
-      return '<button class="pl-r" data-act="selperson" data-id="'+esc(p.id)+'">'+av(p)+'<span class="pl-m"><b>'+esc(p.name)+'</b><span class="muted">'+esc(L(ROLES[p.role]||p.role))+'</span></span><span class="pl-n" title="'+esc(L('Active tasks'))+'">'+n+'</span><span class="pl-n quiet" title="'+esc(L('Events this week'))+'">'+e+'</span></button>'; }).join('')+'</div>';
-  }
-  // production: clients, each with its projects and its tasks without a project
-  var q2=nrm(S.browseQ), live=S.projects.filter(function(p){ return !p.archived && (!q2 || nrm(p.client+' '+p.name).indexOf(q2)>=0); });
-  var cls=S.clients.filter(function(c){ return !c.archived && (!q2 || nrm(c.name).indexOf(q2)>=0 || live.some(function(p){ return p.clientId===c.id; })); }).sort(function(x,y){ return String(x.name).localeCompare(String(y.name)); });
-  var h='<div class="pl-search"><input class="input sm" id="browseq" placeholder="'+esc(L('Search clients and projects'))+'" value="'+esc(S.browseQ)+'" aria-label="'+esc(L('Search clients and projects'))+'"></div>';
-  // An explorer tree: Team opens the board; Clients > client > project > job. Clicking a name opens it on the right and unfolds it; the arrow only folds.
-  if(q2){
-    var hitC=cls.filter(function(c){ return nrm(c.name).indexOf(q2)>=0; });
-    h+='<div class="tree">'+hitC.map(function(c){ return treeRow(1,'','openclient',c.id,clientIcon(c),c.name,'',S.view==='client'&&S.client===c.id); }).join('')+
-      live.map(function(p){ return treeRow(1,'','openproj',p.id,'<span class="pdot" style="background:'+esc(p.color)+'"></span>',p.name||p.client,p.client,S.view==='project'&&S.project===p.id); }).join('')+'</div>';
-    if(!hitC.length && !live.length) h+='<p class="muted s13 pad">'+esc(L('Nothing found'))+'</p>';
-    return h;
-  }
-  treeReveal();
-  var T=S.tree||{}, all=S.clients.filter(function(c){ return !c.archived; }).sort(function(x,y){ return String(x.name).localeCompare(String(y.name)); });
-  h+='<div class="tree" role="tree">';
-  if(canManage()||isExec()) h+=treeRow(0,'','go:board','',ICON.users,L('Team'),'',S.view==='board',crew().length);
-  h+=treeRow(0,'clients','go:clients','',ICON.folder,L('Clients'),'',S.view==='clients',all.length);
-  if(T.clients) all.forEach(function(c){
-    var ps=S.projects.filter(function(p){ return !p.archived && p.clientId===c.id; }).sort(function(a,b){ return (projStatus(a.id)==='done')-(projStatus(b.id)==='done') || String(a.name).localeCompare(String(b.name)); });
-    var loose=looseTasks(c.id).filter(function(t){ return t.status!=='done'; });
-    var act=ps.filter(function(p){ return projStatus(p.id)!=='done'; }).length;
-    h+=treeRow(1,(ps.length||loose.length)?'c:'+c.id:'','openclient',c.id,clientIcon(c),c.name,'',S.view==='client'&&S.client===c.id,act||'',!act&&!loose.length);
-    if(T['c:'+c.id]){
-      ps.forEach(function(p){
-        var ts=S.tasks.filter(function(t){ return t.project===p.id; }), dn=ts.filter(function(t){ return t.status==='done'; }).length, fin=projStatus(p.id)==='done';
-        h+=treeRow(2,ts.length?'p:'+p.id:'','openproj',p.id,'<span class="pdot" style="background:'+esc(p.color)+'"></span>',p.name||p.client,'',S.view==='project'&&S.project===p.id,dn+'/'+ts.length,fin);
-        if(T['p:'+p.id]) ts.slice().sort(function(a,b){ return (a.status==='done')-(b.status==='done'); }).forEach(function(t){ h+=treeRow(3,'','showtask',t.id,'<span class="tr-st t-'+jobState(t).k+'"></span>',t.title,'',isSel('task',t.id),'',t.status==='done'); });
-      });
-      loose.forEach(function(t){ h+=treeRow(2,'','showtask',t.id,'<span class="tr-st t-'+jobState(t).k+'"></span>',t.title,'',isSel('task',t.id)); });
-    }
-  });
-  h+='</div>';
-  return h;
-}
-
 // ---------- selection ----------
 // Existing rows already say what they are (data-act + data-id); the frame reads that, so every list joins the same model
 var SEL_KIND={info:'task', openreview:'task', evauto:'task', openproj:'project', openclient:'client', editevent:'event', selperson:'person', ftxedit:'tx', fdeal:'deal'};
@@ -4592,8 +4377,8 @@ function openSel(){
   if(S.sel.length!==1) return;
   var s=S.sel[0], el=document.querySelector('#canvas [data-id="'+cssEsc(s.id)+'"][data-act]')||document.querySelector('[data-id="'+cssEsc(s.id)+'"][data-act]');
   if(s.k==='task'){ var t=task(s.id); if(!t) return; if(t.versions.length){ S.task=t.id; S.ver=null; pushGo('review'); } else openTask(t); return; }
-  if(s.k==='project'){ S.project=s.id; pushGo('project'); return; }
-  if(s.k==='client'){ S.client=s.id; pushGo('client'); return; }
+  if(s.k==='project'){ openProject(s.id); return; }
+  if(s.k==='client'){ openClient(s.id); return; }
   if(s.k==='person'){ openModal(taskDefaults({who:s.id})); return; }
   if(el){ S.bypass=true; el.click(); S.bypass=false; }
 }
@@ -4739,7 +4524,8 @@ function insProject(id){
   var h='<div class="sp-k"><span class="pdot" style="background:'+esc(p.color)+'"></span><span>'+esc(L('Project'))+' · '+esc(p.client)+'</span></div>';
   h+=sideTitleInput(k+'name', p.name||p.client, ed);
   h+='<div class="sp-state">'+chip(projStatus(p.id))+'<span class="muted">'+esc(L('{a}/{b} done',{a:dn,b:ts.length}))+'</span></div>'+wavy(ts.length?dn/ts.length:0, '');
-  h+='<div class="sp-acts">'+(onPage?'':'<button class="btn primary sm" data-act="openproj" data-id="'+esc(p.id)+'" data-nosel="1">'+esc(L('Open'))+'</button>')+(S.readonly?'':'<button class="btn sm" data-act="newtask" data-proj="'+esc(p.id)+'">'+ICON.plus+esc(L('New task'))+'</button>')+
+  var allDone=ts.length&&dn===ts.length;
+  h+='<div class="sp-acts">'+(!p.delivered&&allDone&&isPM()&&!S.readonly?'<button class="btn primary sm" data-act="deliver" data-id="'+esc(p.id)+'">'+esc(L('Deliver to client'))+'</button>':'')+(S.readonly?'':'<button class="btn sm" data-act="newtask" data-proj="'+esc(p.id)+'">'+ICON.plus+esc(L('New task'))+'</button>')+
     moreMenu([ed?moreItem('data-act="editproj" data-id="'+esc(p.id)+'"', L('Edit all fields')):'', safeUrl(p.drive)?'<a class="menu-item" role="menuitem" href="'+esc(safeUrl(p.drive))+'" target="_blank" rel="noopener">'+esc(L('Open Drive folder'))+'</a>':''])+'</div>';
   h+='<div class="sp-props">'+
     insRow(L('Client'), '<select class="sp-in" data-ins="'+k+'clientId"'+dis+'>'+clientOpts(p.clientId, !client(p.clientId).id)+'</select>')+
@@ -4750,7 +4536,10 @@ function insProject(id){
   '</div>';
   h+=insSec(L('Brief'), '<textarea class="sp-in sp-area" rows="3" data-ins="'+k+'brief"'+dis+'>'+esc(p.brief||'')+'</textarea>');
   var team={}; ts.forEach(function(t){ if(t.status!=='done') members(t).forEach(function(w){ team[w]=(team[w]||0)+1; }); });
+  if(p.delivered) h+='<p class="sp-ok">'+ICON.check+esc(L('Delivered to the client on {d}',{d:short(p.delivered.at)}))+(safeUrl(p.delivered.link)?' · <a href="'+esc(safeUrl(p.delivered.link))+'" target="_blank" rel="noopener">'+esc(L('Link'))+'</a>':'')+'</p>';
+  h+=insSec(L('Brief files'), filesBlock('projects', p, canCreate(), ed));
   if(Object.keys(team).length) h+=insSec(L('Team'), '<div class="sp-team">'+Object.keys(team).map(function(w){ return '<span class="sp-who-i">'+av(person(w))+esc(person(w).name)+' <b>'+team[w]+'</b></span>'; }).join('')+'</div>');
+  h+=logBlock(logFor('project',p.id));
   return h;
 }
 function insClient(id){
@@ -4760,7 +4549,7 @@ function insClient(id){
   var h='<div class="sp-k">'+clientMark(c)+'<span>'+esc(L('Client'))+'</span></div>';
   h+=sideTitleInput(k+'name', c.name, ed);
   h+='<div class="sp-state">'+chip(clientStatus(c.id))+'<span class="muted">'+esc(L('{a}/{b} done',{a:dn,b:ts.length}))+'</span></div>';
-  h+='<div class="sp-acts">'+(onPage?'':'<button class="btn primary sm" data-act="openclient" data-id="'+esc(c.id)+'" data-nosel="1">'+esc(L('Open'))+'</button>')+(S.readonly?'':'<button class="btn sm" data-act="newtask" data-client="'+esc(c.id)+'">'+ICON.plus+esc(L('New task'))+'</button>')+
+  h+='<div class="sp-acts">'+(S.readonly?'':'<button class="btn sm" data-act="newtask" data-client="'+esc(c.id)+'">'+ICON.plus+esc(L('New task'))+'</button>')+
     moreMenu([ed?moreItem('data-act="editclient" data-id="'+esc(c.id)+'"', L('Edit all fields')):''])+'</div>';
   h+='<div class="sp-props">'+
     insRow('PM', '<select class="sp-in" data-ins="'+k+'pm"'+dis+'>'+(person(c.pm).id?'':'<option value="" selected>'+esc(L('Choose a PM'))+'</option>')+pms.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===c.pm?' selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+'</select>')+
@@ -4769,6 +4558,10 @@ function insClient(id){
   '</div>';
   h+=insSec(L('Notes'), '<textarea class="sp-in sp-area" rows="3" data-ins="'+k+'notes"'+dis+' placeholder="'+esc(L('What to know about this client'))+'">'+esc(c.notes||'')+'</textarea>');
   h+=insSec(L('Projects')+' · '+ps.length, ps.length?ps.map(function(p){ return '<button class="sp-item" data-act="openproj" data-id="'+esc(p.id)+'" data-nosel="1"><span class="pdot" style="background:'+esc(p.color)+'"></span><b>'+esc(p.name||p.client)+'</b><span class="muted">'+esc(L(STATUS[projStatus(p.id)]))+'</span></button>'; }).join(''):'<p class="muted">'+esc(L('No projects yet.'))+'</p>');
+  if(ed) h+='<label class="btn ghost sm sp-logo">'+ICON.image+'<span>'+esc(L(c.logo||c.logoUrl?'Change logo':'Add logo'))+'</span><input type="file" accept="image/*" class="sr" data-logo="'+esc(c.id)+'"></label>';
+  h+=insSec(L('Client files'), filesBlock('clients', c, canCreate(), canManage()));
+  if(hasFinance()) h+=FIN.unlocked?clientMoney(c):'<button class="btn ghost sm" data-act="go" data-v="finance">'+ICON.lock+esc(L('Finance'))+'</button>';
+  h+=logBlock(logFor('client',c.id));
   return h;
 }
 function insEvent(id){
@@ -4871,11 +4664,7 @@ document.addEventListener('click', function(e){
   if(S.bypass || !S.me || S.view==='review') return;
   var b=e.target.closest('[data-act]'); if(!b) return;
   var a=b.dataset.act;
-  if(a==='ws'){ e.stopImmediatePropagation(); S.lpDrawer=false; wsGo(b.dataset.ws); return; }
-  if(a==='ptoggle'){ e.stopImmediatePropagation(); var ws=wsOf(S.view), l=lay(ws); if(b.dataset.p==='left') l.left=!l.left; else l.insp=!l.insp; saveLay(ws); render(); return; }
-  if(a==='pside'){ e.stopImmediatePropagation(); var ws2=wsOf(S.view), l2=lay(ws2); l2.side=l2.side==='right'?'left':'right'; saveLay(ws2); render(); return; }
-  if(a==='pwidth'){ e.stopImmediatePropagation(); var ws3=wsOf(S.view), l3=lay(ws3); l3.w=l3.w==='narrow'?'regular':l3.w==='regular'?'wide':'narrow'; saveLay(ws3); render(); return; }
-  if(a==='resetlay'){ e.stopImmediatePropagation(); var ws4=wsOf(S.view); S.layout[ws4]=Object.assign({}, LAYOUT_DEF[ws4]); S.hidePanels=false; saveLay(ws4); render(); _toast(L('Layout reset')); return; }
+  if(a==='ws'){ e.stopImmediatePropagation(); wsGo(b.dataset.ws); return; }
   if(a==='history'){ e.stopImmediatePropagation(); openModal({kind:'history'}); return; }
   if(a==='histundo'){ e.stopImmediatePropagation(); var hx=S.hist[+b.dataset.i]; if(hx&&hx.undo&&!hx.done){ hx.undo(); hx.done=true; render(); _toast(L('Undone')); } return; }
   if(a==='selclear'){ e.stopImmediatePropagation(); S.sel=[]; S.sidePeople=null; render(); return; }
@@ -4883,7 +4672,6 @@ document.addEventListener('click', function(e){
   if(a==='showtask'){ e.stopImmediatePropagation(); S.sel=[]; showTask(b.dataset.id); return; }
   if(a==='sideinfo'){ e.stopImmediatePropagation(); var sk=b.dataset.k, sid=b.dataset.id; S.picking=false; S.sel=(S.sel.length===1&&S.sel[0].k===sk&&S.sel[0].id===sid)?[]:[{k:sk,id:sid}]; render(); return; }
   if(a==='selopen'){ e.stopImmediatePropagation(); openSel(); return; }
-  if(a==='lpdrawer'){ e.stopImmediatePropagation(); S.lpDrawer=!S.lpDrawer; render(); return; }
   if(a==='tool-select'){ e.stopImmediatePropagation(); var cv=document.getElementById('canvas'); if(cv){ cv.setAttribute('tabindex','-1'); cv.focus({preventScroll:true}); } return; }
   if(a==='railnew'){ e.stopImmediatePropagation(); S.newMenu=!S.newMenu; render(); if(S.newMenu) setTimeout(function(){ var f=document.querySelector('.rail-menu .menu-item'); if(f) f.focus(); },20); return; }
   if(a==='tool-new'){ e.stopImmediatePropagation(); var nk=newKind(wsOf(S.view)); if(nk) nk.run(); return; }
@@ -4916,14 +4704,11 @@ document.addEventListener('keydown', function(e){
   if(mod && (k==='z'||k==='Z') && !typingNow && !S.modal){ e.preventDefault(); e.stopImmediatePropagation(); if(!e.shiftKey) undoLast(); return; }
   if(S.modal || S.view==='review') return;
   if(k==='Escape' && S.sel.length){ e.stopImmediatePropagation(); S.sel=[]; render(); return; }
-  if(k==='Escape' && S.lpDrawer){ e.stopImmediatePropagation(); S.lpDrawer=false; render(); return; }
   if(typingNow) return;
   if(mod && (k==='a'||k==='A')){ var kind=S.sel.length?S.sel[0].k:(wsOf(S.view)==='money'?'tx':'task'), els=selectables(kind); if(els.length){ e.preventDefault(); e.stopImmediatePropagation(); S.sel=els.map(function(x){ return {k:kind,id:x.dataset.id}; }); render(); } return; }
   if(mod || e.altKey) return;
   var list=wsList();
   if(/^[1-9]$/.test(k) && +k<=list.length){ e.preventDefault(); e.stopImmediatePropagation(); wsGo(list[+k-1].id); return; }
-  if(k==='Tab' && (document.activeElement===document.body || !document.activeElement || document.activeElement.id==='canvas')){ e.preventDefault(); e.stopImmediatePropagation(); S.hidePanels=!S.hidePanels; render(); if(S.hidePanels) _toast(L('Panels hidden. Press Tab to bring them back.')); return; }
-  if(k==='v'||k==='V'){ e.stopImmediatePropagation(); var cv=document.getElementById('canvas'); if(cv){ cv.setAttribute('tabindex','-1'); cv.focus({preventScroll:true}); } return; }
   if((k==='n'||k==='N')){ var nk=newKind(wsOf(S.view)); e.stopImmediatePropagation(); if(nk) nk.run(); return; }
   if((k==='e'||k==='E') && S.sel.length===1){ var f=document.querySelector('#insp input:not([disabled]), #insp select:not([disabled]), #insp textarea:not([disabled])'); if(f){ e.preventDefault(); e.stopImmediatePropagation(); f.focus(); } return; }
   var ae=document.activeElement, onSel=ae && ae.dataset && SEL_KIND[ae.dataset.act] && !ae.dataset.nosel && S.sel.length===1 && ae.dataset.id===S.sel[0].id;
@@ -4938,7 +4723,7 @@ document.addEventListener('keydown', function(e){
 
 // Changing workspace or view clears the selection and remembers where each workspace was
 var _go=go;
-go=function(v){ var from=S.view; if(from && from!=='review' && from!=='settings' && wsOf(v)!==wsOf(from)){ S.wsLast[wsOf(from)]=from; } if(wsOf(v)!==wsOf(from)) S.sel=[]; else if(v!==from) S.sel=[]; S.lpDrawer=false; _go(v); var cv=document.getElementById('canvas'); if(cv) cv.scrollTop=0; };
+go=function(v){ var from=S.view; if(from && from!=='review' && from!=='settings' && wsOf(v)!==wsOf(from)){ S.wsLast[wsOf(from)]=from; } if(wsOf(v)!==wsOf(from)) S.sel=[]; else if(v!==from) S.sel=[]; _go(v); var cv=document.getElementById('canvas'); if(cv) cv.scrollTop=0; };
 if(window.__store) window.__bo={S:S, task:task, FIN:FIN}; // test hook, only with the local test mock
 
 // ================= Modals =================
@@ -5037,7 +4822,7 @@ function renderModal(){
       '<p class="err" id="derr" role="alert"></p><div class="m-a"><button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" data-act="savedeliver">'+ICON.check+esc(L('Mark as delivered'))+'</button></div>';
   }
   if(md.kind==='keys'){
-    var K=[['Ctrl/⌘ K','Search or jump to'],['1-5','Switch workspace'],['N','New'],['↵','Open the selection'],['E','Edit the selection'],['Space','Open the work full size'],['↑ ↓','Move the selection'],['Shift / Ctrl + click','Select'],['Ctrl/⌘ A','Select all'],['Tab','Hide or show panels'],['[ ]','Previous or next period'],['Ctrl/⌘ Z','Undo'],['Esc','Clear the selection'],['?','Keyboard shortcuts'],['A · S · M','Approve, send back, mark (viewer)'],['J · K · L','Back 5s, play or pause, forward 5s (video)'],['← →','Versions'],['1-9','Pick a person']];
+    var K=[['Ctrl/⌘ K','Search or jump to'],['1-4','Switch workspace'],['N','New'],['↵','Open the selection'],['E','Edit the selection'],['Space','Open the work full size'],['↑ ↓','Move the selection'],['Shift / Ctrl + click','Select'],['Ctrl/⌘ A','Select all'],['[ ]','Previous or next period'],['Ctrl/⌘ Z','Undo'],['Esc','Clear the selection'],['?','Keyboard shortcuts'],['A · S · M','Approve, send back, mark (viewer)'],['J · K · L','Back 5s, play or pause, forward 5s (video)'],['← →','Versions'],['1-9','Pick a person']];
     body='<h2>'+esc(L('Keyboard shortcuts'))+'</h2><div class="keys">'+K.map(function(k){ return '<div><span>'+esc(L(k[1]))+'</span><kbd>'+esc(k[0])+'</kbd></div>'; }).join('')+'</div><div class="m-a"><button class="btn" data-act="close">'+esc(L('Close'))+'</button></div>';
   }
   if(md.kind==='join'){
@@ -5065,7 +4850,7 @@ function keep(){
   if(md.kind==='event'){ md.title=g('et'); md.time=g('eh'); md.place=g('ep'); if(g('edate')) md.date=g('edate'); if(g('euntil')!=null) md.until=g('euntil'); }
   if(md.kind==='proj'){ if(g('pcs')!=null) md.clientId=g('pcs'); md.client=g('pc'); md.name=g('pn'); md.drive=g('pd'); md.deadline=g('pdl'); md.contact=g('pct'); md.brief=g('pbr'); }
   if(md.kind==='keys'){
-    var K=[['Ctrl/⌘ K','Search or jump to'],['1-5','Switch workspace'],['N','New'],['↵','Open the selection'],['E','Edit the selection'],['Space','Open the work full size'],['↑ ↓','Move the selection'],['Shift / Ctrl + click','Select'],['Ctrl/⌘ A','Select all'],['Tab','Hide or show panels'],['[ ]','Previous or next period'],['Ctrl/⌘ Z','Undo'],['Esc','Clear the selection'],['?','Keyboard shortcuts'],['A · S · M','Approve, send back, mark (viewer)'],['J · K · L','Back 5s, play or pause, forward 5s (video)'],['← →','Versions'],['1-9','Pick a person']];
+    var K=[['Ctrl/⌘ K','Search or jump to'],['1-4','Switch workspace'],['N','New'],['↵','Open the selection'],['E','Edit the selection'],['Space','Open the work full size'],['↑ ↓','Move the selection'],['Shift / Ctrl + click','Select'],['Ctrl/⌘ A','Select all'],['[ ]','Previous or next period'],['Ctrl/⌘ Z','Undo'],['Esc','Clear the selection'],['?','Keyboard shortcuts'],['A · S · M','Approve, send back, mark (viewer)'],['J · K · L','Back 5s, play or pause, forward 5s (video)'],['← →','Versions'],['1-9','Pick a person']];
     body='<h2>'+esc(L('Keyboard shortcuts'))+'</h2><div class="keys">'+K.map(function(k){ return '<div><span>'+esc(L(k[1]))+'</span><kbd>'+esc(k[0])+'</kbd></div>'; }).join('')+'</div><div class="m-a"><button class="btn" data-act="close">'+esc(L('Close'))+'</button></div>';
   }
   if(md.kind==='join'){ md.name=g('jn'); }
@@ -5117,8 +4902,11 @@ document.addEventListener('click', function(e){
   if(a==='theme'){ S.dark=!S.dark; try{ localStorage.setItem('bo.dark',S.dark?'1':'0'); }catch(x){} render(); return; }
   if(a==='go'){ S.trail=[]; go(b.dataset.v); return; }
   if(a==='back'){ go(S.trail.pop()||home()); return; }
-  if(a==='openproj'){ S.project=id; pushGo('project'); return; }
-  if(a==='openclient'){ S.client=id; pushGo('client'); return; }
+  if(a==='openproj'){ openProject(id); return; }
+  if(a==='openclient'){ openClient(id); return; }
+  if(a==='bgroup'){ S.bGroup=b.dataset.g; render(); return; }
+  if(a==='bclear'){ S.bClient=''; S.sel=[]; render(); return; }
+  if(a==='bopen'){ S.bGroup=b.dataset.g; S.bClient=''; go('board'); return; }
   if(a==='openreview'){ S.task=id; S.ver=null; pushGo('review'); return; }
   if(a==='close'){ closeModal(); return; }
   if(a==='tree'){ treeLoad(); var tk=b.dataset.k; S.tree[tk]=!S.tree[tk]; treeSave(); render(); return; }
@@ -5243,11 +5031,11 @@ document.addEventListener('click', function(e){
     var cf={pm:cm.pm||'', contact:(cm.contact||'').trim(), drive:safeUrl(cm.drive), notes:(cm.notes||'').trim()};
     if(cm.id){ var ecl=client(cm.id); Object.assign(ecl,cf); if(ecl.name!==cnm){ logIt('client.rename',{name:cnm, from:ecl.name, clientId:ecl.id}); renameClient(ecl,cnm); } else persist('clients',ecl); S.modal=null; render(); toast(L('Client saved')); return; }
     var ncl=add('clients', Object.assign({id:newId('c'), name:cnm, color:COLORS[S.clients.length%COLORS.length], created:iso(TODAY)}, cf)); logIt('client.add',{name:cnm, clientId:ncl.id});
-    S.modal=null; S.client=ncl.id; pushGo('client'); toast(L('Client added')); return; }
+    S.modal=null; openClient(ncl.id); toast(L('Client added')); return; }
   if(a==='archclient'){ if(!canManage()) return; var acl=client(S.modal.id); acl.archived=!acl.archived; saveFields('clients',acl,['archived']); logIt(acl.archived?'client.archive':'client.restore',{name:acl.name, clientId:acl.id});
     S.projects.filter(function(p){ return p.clientId===acl.id; }).forEach(function(p){
       if(acl.archived && !p.archived){ p.archived=true; p.archivedWith=acl.id; saveFields('projects',p,['archived','archivedWith']); }
-      else if(!acl.archived && p.archivedWith===acl.id){ p.archived=false; delete p.archivedWith; saveFields('projects',p,['archived','archivedWith']); } }); S.modal=null; S.trail=[]; go('clients'); toast(L(acl.archived?'Moved to the archive':'Restored from the archive')); return; }
+      else if(!acl.archived && p.archivedWith===acl.id){ p.archived=false; delete p.archivedWith; saveFields('projects',p,['archived','archivedWith']); } }); S.modal=null; S.trail=[]; S.bClient=''; S.sel=[]; go('board'); toast(L(acl.archived?'Moved to the archive':'Restored from the archive')); return; }
   if(a==='rmclient'){ var rcl=client(S.modal.id); if(clientProjects(rcl.id).length||clientTasks(rcl.id).length){ $('#cerr').textContent=L('Move or delete its projects and tasks first.'); return; }
     if(!canManage()) return; var ce=trashIt('clients',rcl); logIt('client.delete',{name:rcl.name}); S.modal=null; S.trail=[]; go('clients'); toast(L('Client moved to the trash'), function(){ restoreTrash(ce); }); return; }
   if(a==='editproj'){ var pp=project(id); if(!canEditProj(pp)) return; openModal({kind:'proj', id:pp.id, clientId:pp.clientId||'', client:pp.client, name:pp.name, pm:pp.pm, drive:pp.drive, deadline:pp.deadline, contact:pp.contact, brief:pp.brief, type:pp.type}); return; }
@@ -5281,11 +5069,11 @@ document.addEventListener('click', function(e){
     add('projects', npj); logIt('project.add',{name:npj.name||npj.client, clientId:npj.clientId, projectId:npj.id});
     var made=templateTasks(ty, pf.deadline, npj.id, npj.pm, npj.clientId); made.forEach(function(t){ add('tasks',t); });
     if(npj.recur) runRecurring();
-    S.modal=null; S.project=npj.id; pushGo('project'); toast(made.length?L('Project created with {n} tasks',{n:made.length}):L('Project created')); return; }
+    S.modal=null; openProject(npj.id); toast(made.length?L('Project created with {n} tasks',{n:made.length}):L('Project created')); return; }
   if(a==='rmproj'){ var gp=project(S.modal.id); if(!canEditProj(gp)) return; var gts=S.tasks.filter(function(x){return x.project===gp.id;});
     // its tasks stay with the client, as tasks without a project
     var pe=trashIt('projects',gp,{tasks:gts.map(function(x){ return x.id; })}); logIt('project.delete',{name:gp.name||gp.client, clientId:gp.clientId}); gts.forEach(function(x){ x.project=''; x.clientId=gp.clientId||x.clientId; saveFields('tasks',x,['project','clientId']); });
-    S.modal=null; S.trail=[]; if(gp.clientId && client(gp.clientId).id){ S.client=gp.clientId; go('client'); } else go('projects');
+    S.modal=null; S.trail=[]; S.sel=[]; S.bClient=gp.clientId&&client(gp.clientId).id?gp.clientId:''; go('board');
     toast(gts.length?L('Project moved to the trash. Its {n} tasks stay with the client.',{n:gts.length}):L('Project moved to the trash'), function(){ restoreTrash(pe); }); return; }
   // team
   if(a==='prole'){ var nv=$('#np').value; S.prole=b.dataset.r; render(); $('#np').value=nv; return; }
@@ -5342,8 +5130,8 @@ function runPal(i){
   if(it.run==='go'){ S.trail=[]; go(it.arg); return; }
   if(it.run==='lang'){ LANG=it.arg; try{ localStorage.setItem('bo.lang',LANG); }catch(x){} document.documentElement.lang=LANG; render(); return; }
   if(it.run==='openreview'){ S.task=it.arg; S.ver=null; pushGo('review'); return; }
-  if(it.run==='openproj'){ S.project=it.arg; pushGo('project'); return; }
-  if(it.run==='openclient'){ S.client=it.arg; pushGo('client'); return; }
+  if(it.run==='openproj'){ openProject(it.arg); return; }
+  if(it.run==='openclient'){ openClient(it.arg); return; }
   if(it.run==='info'){ openTask(task(it.arg)); return; }
   if(it.run==='pick'){ if(S.hosted && !adminOn()){ openModal({kind:'pin', id:it.arg}); focusPin(); return; } enterAs(it.arg); return; }
   var btn=document.createElement('button'); btn.dataset.act=it.run; if(it.arg) btn.dataset.id=it.arg; btn.style.display='none'; document.body.appendChild(btn); btn.click(); btn.remove();
@@ -5400,8 +5188,17 @@ document.addEventListener('keydown', function(e){
 });
 
 // ===== Production board: drag a card to reorder a queue, or onto another person to hand it over =====
-function boardDrop(id, from, to, i){
+function boardDrop(id, from, to, i, nextId, prevId){
   var t=task(id); if(!t || !canManage() || !to) return;
+  if(to.indexOf('p:')===0){
+    var np=to.slice(2), was0={project:t.project||'', clientId:t.clientId||''}; if((t.project||'')===np){ render(); return; }
+    t.project=np; if(np) t.clientId=project(np).clientId||t.clientId; saveFields('tasks',t,['project','clientId']);
+    logIt('task.move',{title:t.title, clientId:taskClientId(t), projectId:np});
+    render(); toast(np?L('Moved to {name}',{name:project(np).name||project(np).client}):L('Moved out of the project'), function(){ t.project=was0.project; t.clientId=was0.clientId; saveFields('tasks',t,['project','clientId']); render(); }); return;
+  }
+  // with a filter on, place it next to the cards you dropped it between
+  var q0=queueOf(to).filter(function(x){ return x.id!==id; });
+  if(nextId){ var ni=q0.findIndex(function(x){ return x.id===nextId; }); if(ni>=0) i=ni; } else if(prevId){ var pi=q0.findIndex(function(x){ return x.id===prevId; }); if(pi>=0) i=pi+1; }
   var aff=queueOf(to).concat(from?queueOf(from):[]).concat([t]), snap=aff.map(function(x){ return {x:x, o:x.order?Object.assign({},x.order):null}; });
   var was={who:t.who, team:t.team, parts:t.parts}, handed=false;
   if(from!==to && !isMember(t,to)){
@@ -5433,7 +5230,7 @@ function bdFlip(before){
     requestAnimationFrame(function(){ u.style.transition='transform .28s cubic-bezier(.2,.9,.3,1)'; u.style.transform=''; });
   });
 }
-function bdNumber(list){ var n=0; bdUnits(list).forEach(function(u){ var b=u.querySelector&&u.querySelector('.bnum'); if(b){ n++; b.textContent=n; } }); }
+function bdNumber(list){ if(list.dataset.dropCol && list.dataset.dropCol.indexOf('p:')===0) return; var n=0; bdUnits(list).forEach(function(u){ var b=u.querySelector&&u.querySelector('.bnum'); if(b){ n++; b.textContent=n; } }); }
 function bdTarget(x, y){
   var el=document.elementFromPoint(x, y), list=el&&el.closest&&el.closest('.bcol');
   list=list?list.querySelector('.bcol-l[data-drop-col]'):null;
@@ -5443,7 +5240,7 @@ function bdStart(e){
   var card=BD.card, r=card.getBoundingClientRect();
   // the moving unit keeps its place in the list and becomes the gap; a card from "Nobody yet" gets a slot first
   var unit=card.closest('.bslot');
-  if(!unit){ unit=document.createElement('div'); unit.className='bslot'; unit.innerHTML='<span class="bnum"></span>'; card.parentNode.insertBefore(unit, card); unit.appendChild(card); }
+  if(!unit){ unit=document.createElement('div'); unit.className='bslot'; var pl=card.closest('[data-drop-col]'); unit.innerHTML=(pl&&pl.dataset.dropCol.indexOf('p:')===0)?'':'<span class="bnum"></span>'; card.parentNode.insertBefore(unit, card); unit.appendChild(card); }
   BD.unit=unit; BD.home={parent:unit.parentNode, next:unit.nextSibling};
   var g=card.cloneNode(true); g.classList.add('jc-ghost'); g.removeAttribute('data-jc');
   g.style.width=r.width+'px'; g.style.height=r.height+'px'; g.style.left=r.left+'px'; g.style.top=r.top+'px';
@@ -5483,10 +5280,10 @@ function bdEnd(cancel){
   document.querySelectorAll('.bcol-l.over').forEach(function(x){ x.classList.remove('over'); });
   var list=d.unit.parentNode, ok=!cancel && list && list.classList.contains('bcol-l') && list.dataset.dropCol;
   if(!ok && d.home.parent){ var before=bdRects([d.unit.parentNode, d.home.parent].filter(function(x){ return x && x.classList && x.classList.contains('bcol-l'); })); d.home.parent.insertBefore(d.unit, d.home.next); bdFlip(before); }
-  var to=ok?list.dataset.dropCol:null, idx=ok?bdUnits(list).indexOf(d.unit):-1;
+  var to=ok?list.dataset.dropCol:null, idx=ok?bdUnits(list).indexOf(d.unit):-1, nb=function(u){ var c=u&&u.querySelector?(u.classList.contains('jc')?u:u.querySelector('.jc')):null; return c&&c.dataset.jc||null; }, nextId=ok?nb(d.unit.nextElementSibling):null, prevId=ok?nb(d.unit.previousElementSibling):null;
   // spring into the slot: a short overshoot, then rest
   var r=d.unit.getBoundingClientRect(), g=d.ghost;
-  var fin=function(){ g.remove(); d.unit.classList.remove('is-src'); document.body.classList.remove('bdragging'); if(ok){ var moved=!(to===d.from && idx===d.startIdx); if(moved) boardDrop(d.id, d.from, to, idx); else render(); } };
+  var fin=function(){ g.remove(); d.unit.classList.remove('is-src'); document.body.classList.remove('bdragging'); if(ok){ var moved=!(to===d.from && idx===d.startIdx); if(moved) boardDrop(d.id, d.from, to, idx, nextId, prevId); else render(); } };
   if(RM){ fin(); return; }
   g.style.transition='transform .42s cubic-bezier(.25,1.45,.45,1), box-shadow .3s ease';
   g.style.transform='translate('+(r.left-parseFloat(g.style.left))+'px,'+(r.top-parseFloat(g.style.top))+'px) rotate(0deg) scale(1)';
@@ -5518,6 +5315,10 @@ document.addEventListener('keydown', function(e){ if(BD && BD.on && e.key==='Esc
 var bdEat=0; function bdSwallow(){ bdEat=Date.now(); }
 window.addEventListener('click', function(e){ if(Date.now()-bdEat<350 && e.target.closest && e.target.closest('.jc')){ e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 document.addEventListener('dragstart', function(e){ if(e.target.closest && e.target.closest('.jc[data-jc]')) e.preventDefault(); });
+
+// Board filters
+document.addEventListener('input', function(e){ if(e.target.id==='bq'){ S.bQ=e.target.value; render(); } });
+document.addEventListener('change', function(e){ if(e.target.id==='bclient'){ S.bClient=e.target.value; S.sel=[]; render(); } });
 
 document.documentElement.lang=LANG;
 boot();

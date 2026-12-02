@@ -1,6 +1,20 @@
 // ================= Language: Mongolian by default, English on request =================
 var LANG = (function(){ try { return localStorage.getItem('bo.lang') || 'mn'; } catch(e){ return 'mn'; } })();
 var MN = {
+  'moved {title} to another project':'{title} ажлыг өөр төсөлд шилжүүлсэн',
+  'By person':'Хүнээр',
+  'By project':'Төслөөр',
+  'Group by':'Бүлэглэх',
+  'Search jobs':'Ажил хайх',
+  'Show all clients':'Бүх харилцагчийг харах',
+  'No open jobs here.':'Энд нээлттэй ажил алга.',
+  'Not in a project':'Төсөлд ороогүй',
+  'Nothing open':'Нээлттэй ажил алга',
+  'Moved to {name}':'{name} руу шилжүүллээ',
+  'Moved out of the project':'Төслөөс гаргалаа',
+  '{n} jobs have nobody on them':'{n} ажилд хүн оноогоогүй',
+  'Give them to someone on the board':'Самбар дээр хэн нэгэнд оноогоорой',
+  "Each person's jobs in priority order":'Хүн бүрийн ажил, дарааллаараа',
   'Expand':'Дэлгэх',
   'Collapse':'Хураах',
   'Results':'Илэрц',

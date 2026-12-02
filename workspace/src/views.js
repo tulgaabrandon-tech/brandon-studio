@@ -70,8 +70,8 @@ function render(){
   if(!S.me){ document.body.classList.remove('framed'); morph(root, S.people.length ? vPick() : vSetup()); renderModal(); renderPalette(); return; }
   if(isAdmin() && S.admin!==S.me) setAdmin(S.me);
   if(!S.view) S.view=home();
-  var allowed=isExec()?['dash','board','clients','client','projects','project','review','finance']:isPM()?null:['home','review','finance','clients','client','projects','project'];
-  if(allowed && isAdmin()) allowed=allowed.concat(['settings','board','trash']);
+  var allowed=isExec()?['dash','board','review','finance']:isPM()?null:['home','board','review','finance'];
+  if(allowed && isAdmin()) allowed=allowed.concat(['settings','trash']);
   if(allowed && allowed.indexOf(S.view)<0) S.view=home();
   if(S.view==='finance' && !hasFinance()) S.view=home();
   if(S.ready && isPM() && !S.recurDone){ S.recurDone=true; setTimeout(runRecurring,400); }
@@ -89,7 +89,8 @@ function render(){
   h+='<div class="bar-r"><button class="search" data-act="palette" aria-label="'+esc(L('Search'))+'">'+ICON.search+'<span>'+esc(L('Search or jump to'))+'</span><kbd>'+(IS_MAC?'⌘':'Ctrl')+' K</kbd></button>'+
     '<button class="icon-btn" data-act="switch" title="'+esc(L('Switch person'))+'" aria-label="'+esc(L('Switch person'))+'">'+ICON.swap+'</button>'+
     '<div class="menu-w"><button class="userbtn" data-act="menu" aria-haspopup="true" aria-expanded="'+S.menu+'">'+av(u)+'<span class="hide-s">'+esc(u.name)+'</span>'+ICON.down+'</button>'+(S.menu?vMenu():'')+'</div></div></div></header>';
-  var V={board:vBoard, home:vHome, needs:vNeeds, clients:vClients, client:vClient, trash:vTrash, projects:vProjects, project:vProject, agency:vAgency, settings:vSettings, finance:vFinance, dash:vDash};
+  var V={board:vBoard, home:vHome, needs:vNeeds, trash:vTrash, agency:vAgency, settings:vSettings, finance:vFinance, dash:vDash};
+  if(!V[S.view]) S.view=home(); // old page addresses (client, project pages) land on the start page
   if(S.view!=='settings') S.wsCur=wsOf(S.view);
   // drop selections that no longer exist (deleted elsewhere, or finance locked)
   S.sel=S.sel.filter(function(s){ return s.k==='task'?!!task(s.id):s.k==='project'?!!project(s.id).id:s.k==='client'?!!client(s.id).id:s.k==='event'?S.events.some(function(x){return x.id===s.id;}):s.k==='person'?!!person(s.id).id:FIN.unlocked; });
@@ -185,24 +186,64 @@ function jobCard(t, o){
   '</article>';
 }
 // ================= Production: one column per executor, cards in priority order =================
-S.boardMore={}; S.boardRev={};
+S.boardMore={}; S.boardRev={}; S.bGroup='person'; S.bClient=''; S.bQ='';
+// Open a project or client: the board filtered to that client, grouped by project, with its details in the dialog
+function openProject(id){ var p=project(id); if(!p.id) return; S.bGroup='project'; S.bClient=p.clientId||''; S.bQ=''; var go2=S.view!=='board'; if(go2) go('board'); S.picking=false; S.sel=[{k:'project',id:id}]; if(!go2) render(); }
+function openClient(id){ if(!client(id).id) return; S.bClient=id; S.bQ=''; var go2=S.view!=='board'; if(go2) go('board'); S.picking=false; S.sel=[{k:'client',id:id}]; if(!go2) render(); }
+function bMatch(t){
+  if(S.bClient && taskClientId(t)!==S.bClient) return false;
+  if(S.bQ){ var p=taskProj(t); if(nrm(t.title+' '+p.client+' '+(p.name||'')+' '+whoLabel(t)).indexOf(nrm(S.bQ))<0) return false; }
+  return true;
+}
 function vBoard(){
-  var can=canManage(), people=crew();
-  var nob=S.tasks.filter(function(t){ return (t.status==='todo'||t.status==='doing') && !members(t).length; }).sort(function(a,b){ return rank(a)-rank(b); });
-  var h='<header><div class="eyebrow">'+esc(L('Production'))+'</div><h1 class="display">'+esc(L('Who is on what'))+'<span class="dot">.</span></h1><p class="lede">'+esc(can?L('Drag a card to set the order: the top one gets done first. Drag it to another person to hand it over.'):L("Each person's jobs, in the order the PMs set."))+'</p></header>';
-  if(nob.length) h+='<section class="nob" data-drop-col="" aria-label="'+esc(L('Nobody yet'))+'"><div class="nob-h"><b>'+esc(L('Nobody yet'))+'</b><span class="muted s13">'+esc(can?L('Drag onto a person to give it to them'):'')+'</span></div><div class="nob-l">'+nob.map(function(t){ return jobCard(t,{col:'', drag:can, mini:true}); }).join('')+'</div></section>';
-  h+='<div class="board" style="--n:'+people.length+'">'+people.map(function(p){ return boardCol(p,can); }).join('')+'</div>';
+  var can=canManage(), byP=S.bGroup==='project', c=client(S.bClient);
+  var open=function(t){ return t.status==='todo'||t.status==='doing'; };
+  var h='<header class="b-head"><div class="eyebrow">'+esc(L('Production'))+'</div><h1 class="display">'+esc(byP?L('Projects'):L('Who is on what'))+'<span class="dot">.</span></h1></header>';
+  // one bar: grouping, client, search
+  var cls=S.clients.filter(function(x){ return !x.archived; }).sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); });
+  h+='<div class="b-bar"><div class="seg" role="group" aria-label="'+esc(L('Group by'))+'"><button data-act="bgroup" data-g="person" aria-pressed="'+(!byP)+'">'+esc(L('By person'))+'</button><button data-act="bgroup" data-g="project" aria-pressed="'+byP+'">'+esc(L('By project'))+'</button></div>'+
+    '<label class="sr" for="bclient">'+esc(L('Client'))+'</label><select class="input sm b-cl" id="bclient"><option value="">'+esc(L('All clients'))+'</option>'+cls.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===S.bClient?' selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+'</select>'+
+    '<label class="sr" for="bq">'+esc(L('Search'))+'</label><input class="input sm b-q" id="bq" type="search" placeholder="'+esc(L('Search jobs'))+'" value="'+esc(S.bQ)+'"></div>';
+  // the chosen client: its details live in the dialog
+  if(c.id) h+='<div class="b-client">'+clientMark(c)+'<b>'+esc(c.name)+'</b>'+(person(c.pm).id?'<span class="muted">PM '+esc(person(c.pm).name)+'</span>':'<span class="red">'+esc(L('No PM'))+'</span>')+'<span class="b-sp"></span><button class="btn ghost sm" data-act="sideinfo" data-k="client" data-id="'+esc(c.id)+'">'+ICON.info+esc(L('Details'))+'</button>'+(canCreate()?'<button class="btn ghost sm" data-act="newproj" data-client="'+esc(c.id)+'">'+ICON.folder+esc(L('New project'))+'</button>':'')+'<button class="icon-btn sm" data-act="bclear" aria-label="'+esc(L('Show all clients'))+'" title="'+esc(L('Show all clients'))+'">'+ICON.x+'</button></div>';
+  if(!byP){
+    var nob=S.tasks.filter(function(t){ return open(t) && !members(t).length && bMatch(t); }).sort(function(a,b){ return rank(a)-rank(b); });
+    if(nob.length) h+='<section class="nob" aria-label="'+esc(L('Nobody yet'))+'"><div class="nob-h"><b>'+esc(L('Nobody yet'))+'</b><span class="muted s13">'+esc(can?L('Drag onto a person to give it to them'):'')+'</span></div><div class="nob-l">'+nob.map(function(t){ return jobCard(t,{col:'', drag:can, mini:true}); }).join('')+'</div></section>';
+    var people=crew();
+    h+='<div class="board" style="--n:'+people.length+'">'+people.map(function(p){ return boardCol(p,can); }).join('')+'</div>';
+  } else {
+    // one column per project with open work (or every live project of the chosen client), then jobs without a project
+    var ps=S.projects.filter(function(p){ if(p.archived) return false; if(S.bClient && p.clientId!==S.bClient) return false; var ts=S.tasks.filter(function(t){ return t.project===p.id && bMatch(t); }); return ts.some(open) || (S.bClient && !S.bQ && projStatus(p.id)!=='done'); })
+      .sort(function(a,b){ return String(a.deadline||'9').localeCompare(String(b.deadline||'9')) || String(a.client).localeCompare(String(b.client)); });
+    var loose=S.tasks.filter(function(t){ return !t.project && open(t) && bMatch(t); });
+    var cols=ps.map(function(p){ return projCol(p,can); }).join('')+(loose.length?projCol(null,can,loose):'');
+    h+=cols?'<div class="board byp">'+cols+'</div>':'<p class="empty" style="margin-top:28px">'+esc(L('No open jobs here.'))+'</p>';
+  }
+  // finished work stays out of the way
+  var fin=S.tasks.filter(function(t){ return t.status==='done' && bMatch(t); }).sort(function(a,b){ return String((last(b)||{}).date||'').localeCompare(String((last(a)||{}).date||'')); });
+  if(fin.length) h+='<details class="done"><summary>'+esc(L('Completed {n}',{n:fin.length}))+'</summary><div class="jgrid sm">'+fin.slice(0,24).map(function(t){ return jobCard(t,{mini:true}); }).join('')+'</div></details>';
   return h;
 }
 function boardCol(p, can){
-  var q=queueOf(p.id), cap=6, more=S.boardMore[p.id], show=more?q:q.slice(0,cap);
-  var rev=S.tasks.filter(function(t){ return isMember(t,p.id) && (t.status==='review' || ((t.status==='todo'||t.status==='doing') && partDone(t,p.id))); });
-  var on=q.filter(function(t){ return t.status==='doing' && !changesAsked(t); });
+  var q=queueOf(p.id).filter(bMatch), cap=6, more=S.boardMore[p.id], show=more?q:q.slice(0,cap);
+  var rev=S.tasks.filter(function(t){ return isMember(t,p.id) && bMatch(t) && (t.status==='review' || ((t.status==='todo'||t.status==='doing') && partDone(t,p.id))); });
+  var on=queueOf(p.id).filter(function(t){ return t.status==='doing' && !changesAsked(t); });
   var h='<section class="bcol" aria-label="'+esc(p.name)+'"><div class="bcol-h"><button class="bcol-p" data-act="selperson" data-id="'+esc(p.id)+'">'+av(p)+'<span><b>'+esc(p.name)+'</b><span class="muted s13">'+esc(L(ROLES[p.role]||p.role))+'</span></span></button><span class="chip" title="'+esc(L('Active tasks'))+'">'+q.length+'</span></div>';
   h+='<p class="bcol-now'+(on.length?' on':'')+'">'+(on.length?'<span class="pulse"></span>'+esc(L('Working on: {title}',{title:on.map(function(t){ return t.title; }).join(', ')})):esc(L('Not working on anything right now')))+'</p>';
-  h+='<div class="bcol-l" data-drop-col="'+esc(p.id)+'">'+(show.length?show.map(function(t,i){ return '<div class="bslot"><span class="bnum" aria-label="'+esc(L('Place {n}',{n:i+1}))+'">'+(i+1)+'</span>'+jobCard(t,{col:p.id, drag:can, mini:true})+'</div>'; }).join(''):'<p class="bcol-e">'+esc(L('Nothing in the queue'))+'</p>')+'</div>';
+  h+='<div class="bcol-l" data-drop-col="'+esc(p.id)+'">'+(show.length?show.map(function(t,i){ return '<div class="bslot"><span class="bnum" aria-label="'+esc(L('Place {n}',{n:i+1}))+'">'+(i+1)+'</span>'+jobCard(t,{col:p.id, drag:can, mini:true}); }).join('</div>')+'</div>':'<p class="bcol-e">'+esc(L('Nothing in the queue'))+'</p>')+'</div>';
   if(q.length>cap) h+='<button class="lnk bcol-more" data-act="bmore" data-p="'+esc(p.id)+'">'+esc(more?L('Show less'):L('Show {n} more',{n:q.length-cap}))+'</button>';
   if(rev.length) h+='<button class="bcol-rev" data-act="brev" data-p="'+esc(p.id)+'" aria-expanded="'+(!!S.boardRev[p.id])+'"><span class="dot warn"></span>'+esc(L('{n} in review',{n:rev.length}))+'</button>'+(S.boardRev[p.id]?'<div class="bcol-l rev">'+rev.map(function(t){ return jobCard(t,{col:p.id, mini:true}); }).join('')+'</div>':'');
+  return h+'</section>';
+}
+// A project column: header opens the project in the dialog; jobs most urgent first; drop a job here to move it into this project
+function projCol(p, can, looseList){
+  var key=p?'p:'+p.id:'p:', ts=p?S.tasks.filter(function(t){ return t.project===p.id && bMatch(t); }):looseList;
+  var openT=ts.filter(function(t){ return t.status!=='done'; }).sort(function(a,b){ return jobOrder(a)-jobOrder(b) || String(a.due||'').localeCompare(String(b.due||'')); });
+  var all=p?S.tasks.filter(function(t){ return t.project===p.id; }):ts, dn=all.filter(function(t){ return t.status==='done'; }).length, due=p&&p.deadline&&!p.delivered?dueLabel(p.deadline):null;
+  var h='<section class="bcol pcol" aria-label="'+esc(p?p.name:L('Tasks without a project'))+'">';
+  h+=p?'<div class="pcol-h"><button class="pcol-t" data-act="sideinfo" data-k="project" data-id="'+esc(p.id)+'"><span class="muted s13">'+esc(p.client)+'</span><b>'+esc(p.name||p.client)+'</b><span class="muted s13">'+esc(dn+'/'+all.length)+(person(p.pm).id?' · PM '+esc(person(p.pm).name):'')+(due?' · <span class="'+(due.tone==='red'?'red':'')+'">'+esc(due.t)+'</span>':'')+'</span></button>'+(S.readonly?'':'<button class="icon-btn sm" data-act="newtask" data-proj="'+esc(p.id)+'" aria-label="'+esc(L('Add task'))+'" title="'+esc(L('Add task'))+'">'+ICON.plus+'</button>')+'</div>'
+     :'<div class="pcol-h"><span class="pcol-t"><span class="muted s13">'+esc(L('Not in a project'))+'</span><b>'+esc(L('Tasks without a project'))+'</b><span class="muted s13">'+openT.length+'</span></span></div>';
+  h+='<div class="bcol-l" data-drop-col="'+esc(key)+'">'+(openT.length?openT.map(function(t){ return jobCard(t,{col:key, drag:can, mini:true, ctx:p?'who':''}); }).join(''):'<p class="bcol-e">'+esc(L('Nothing open'))+'</p>')+'</div>';
   return h+'</section>';
 }
 function annBlock(){
@@ -325,44 +366,15 @@ function vNeeds(){
   h+='<div class="stats"><div class="stat ink"><b>'+st.approved+'</b><span>'+esc(L('approved this week'))+'</span></div><div class="stat"><b>'+st.back+'</b><span>'+esc(L('sent back this week'))+'</span></div><div class="stat"><b'+(st.late?' class="red"':'')+'>'+st.late+'</b><span>'+esc(L('running late'))+'</span></div></div>';
   if(fb.length) h+='<div class="sec"><h3>'+esc(L('Waiting for you'))+'</h3><span class="muted">'+fb.length+'</span></div>'+queueCards(fb);
   var nob=S.tasks.filter(function(t){ return t.status!=='done' && !members(t).length && reviewerId(t)===S.me; });
-  if(nob.length) h+='<div class="sec"><h3>'+esc(L('Nobody on these yet'))+'</h3><span class="muted">'+esc(L('Give each one to someone.'))+'</span></div><div class="jgrid sm">'+nob.map(function(t){ return jobCard(t,{mini:true}); }).join('')+'</div>';
+  if(nob.length) h+='<button class="card b-link" data-act="go" data-v="board">'+ICON.users+'<span class="rw-m"><b>'+esc(L('{n} jobs have nobody on them',{n:nob.length}))+'</b><span class="muted">'+esc(L('Give them to someone on the board'))+'</span></span>'+ICON.arrow+'</button>';
   if(fbu.length) h+='<div class="sec"><h3>'+esc(L('Needs a PM'))+'</h3><span class="muted">'+esc(L('No PM is set for these. Any PM can review them.'))+'</span></div>'+queueCards(fbu);
   if(fbo.length) h+='<details class="done"><summary>'+esc(L('Waiting for other PMs {n}',{n:fbo.length}))+'</summary>'+queueCards(fbo)+'</details>';
   if(late.length) h+='<div class="sec"><h3>'+esc(L('Running late'))+'</h3></div><div class="jgrid sm">'+late.map(function(t){ return jobCard(t,{mini:true}); }).join('')+'</div>';
-  var myp=S.projects.filter(function(p){return p.pm===S.me&&!p.archived;}), op=S.projects.filter(function(p){return p.pm!==S.me&&!p.archived;});
-  if(myp.length) h+='<div class="sec"><h3>'+esc(L('Your projects'))+'</h3><span class="muted">'+myp.length+'</span></div>'+projRows(myp);
-  if(op.length) h+='<details class="done"><summary>'+esc(L('Other projects {n}',{n:op.length}))+'</summary>'+projRows(op)+'</details>';
   h+=agendaBlock();
   return h;
 }
 function queueCards(list){ return '<div class="queue">'+list.map(function(t){ var p=taskProj(t), v=last(t); return '<button class="qcard" data-act="openreview" data-id="'+esc(t.id)+'"><div class="qimg">'+coverHtml(t)+'<span class="tag">v'+t.versions.length+'</span></div><div class="qb"><span class="tp"><span class="pdot" style="background:'+esc(p.color)+'"></span>'+esc(p.client)+'</span><b class="t">'+esc(t.title)+'</b><span class="qmeta">'+av(person(t.who))+esc(whoLabel(t))+' · '+esc(waitLabel(v))+'</span></div></button>'; }).join('')+'</div>'; }
 // Projects as folder-shaped compact cards: a tab in the project colour, then the same three rows as a job card
-function projRows(list, inClient){
-  return '<div class="jgrid sm fgrid2">'+list.map(function(p){
-    var ts=S.tasks.filter(function(t){return t.project===p.id;}), st=projStatus(p.id), dn=ts.filter(function(t){return t.status==='done';}).length;
-    var team=[]; ts.forEach(function(t){ if(t.status!=='done') members(t).forEach(function(w){ if(team.indexOf(w)<0) team.push(w); }); });
-    var due=p.deadline&&!p.delivered?dueLabel(p.deadline):null, k=st==='done'?'done':st==='review'?'rev':st==='doing'?'work':'todo';
-    return '<button class="fcard'+(st==='done'?' quiet':'')+'" data-act="openproj" data-id="'+esc(p.id)+'" style="--c:'+esc(p.color||'#8A8F99')+'">'+
-      '<span class="fc-tab" aria-hidden="true"></span>'+
-      '<span class="jc-b"><span class="jc-k"><span>'+esc((inClient?'':p.client+' · ')+(person(p.pm).id?'PM '+person(p.pm).name:L('No PM')))+'</span><span class="fc-n">'+esc(dn+'/'+ts.length)+'</span></span>'+
-      '<b class="jc-t">'+esc(p.name||p.client)+'</b>'+
-      '<span class="jc-m"><span class="jc-st t-'+k+'"><span class="dot"></span>'+esc(st==='done'?L('Completed'):L(STATUS[st]))+'</span>'+(due?'<span class="jc-due'+(due.tone==='red'?' red':'')+'">'+esc(due.t)+'</span>':'')+
-      (team.length?'<span class="jc-avs">'+team.slice(0,3).map(function(id){ return av(person(id)); }).join('')+(team.length>3?'<i>+'+(team.length-3)+'</i>':'')+'</span>':'')+'</span></span>'+
-      '<span class="fc-bar" aria-hidden="true"><i style="width:'+(ts.length?Math.round(dn/ts.length*100):0)+'%"></i></span>'+
-    '</button>';
-  }).join('')+'</div>';
-}
-function vProjects(){
-  var h='<header class="ph-head"><div><div class="eyebrow">'+esc(L('{n} projects',{n:S.projects.filter(function(p){ return !p.archived; }).length}))+'</div><h1 class="display">'+esc(L('Projects'))+'</h1><p class="lede">'+esc(L('Each project shows where it stands. It updates by itself as work moves.'))+'</p></div>'+(canCreate()?'<button class="btn" data-act="newproj">'+ICON.plus+esc(L('New project'))+'</button>':'')+'</header>';
-  var allP=S.projects, live=allP.filter(function(p){return !p.archived;}), arch=allP.filter(function(p){return p.archived;});
-  ['review','doing','todo','done'].forEach(function(s){
-    var list=live.filter(function(p){return projStatus(p.id)===s;});
-    if(list.length) h+='<div class="sec"><h3>'+esc(L(STATUS[s]))+'</h3><span class="muted">'+list.length+'</span></div>'+projRows(list);
-  });
-  if(arch.length) h+='<details class="done"><summary>'+esc(L('Archive {n}',{n:arch.length}))+'</summary>'+projRows(arch)+'</details>';
-  if(!allP.length) h+='<div class="empty" style="margin-top:28px">'+esc(L('Add a project first.'))+'</div>';
-  return h;
-}
 // ================= Clients: the top level. Each client holds its projects, and tasks that sit under no project =================
 function clientStatus(cid){
   var ts=clientTasks(cid);
@@ -371,48 +383,11 @@ function clientStatus(cid){
   if(ts.some(function(t){return t.status==='review';})) return 'review';
   return 'doing';
 }
-function clientRows(list){
-  return '<div class="rows">'+list.map(function(c){
-    var ps=clientProjects(c.id).filter(function(p){ return !p.archived; }), ts=clientTasks(c.id), open=ts.filter(function(t){ return t.status!=='done'; }).length, lo=looseTasks(c.id).length, st=clientStatus(c.id);
-    var team=[]; ts.forEach(function(t){ if(t.status!=='done') members(t).forEach(function(w){ if(team.indexOf(w)<0) team.push(w); }); });
-    return '<button class="rw rw-btn" data-act="openclient" data-id="'+esc(c.id)+'">'+clientMark(c)+'<span class="rw-m"><b>'+esc(c.name)+'</b><span class="muted">'+esc(L('{n} projects',{n:ps.length}))+' · '+esc(L('{n} open tasks',{n:open}))+(lo?' · '+esc(L('{n} without a project',{n:lo})):'')+(c.pm&&person(c.pm).id?' · PM '+esc(person(c.pm).name):' · <span class="red">'+esc(L('No PM'))+'</span>')+'</span></span><span class="avs hide-s">'+team.map(function(id){return av(person(id));}).join('')+'</span>'+chip(st)+'</button>';
-  }).join('')+'</div>';
-}
-function vClients(){
-  var live=S.clients.filter(function(c){ return !c.archived; }).sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); }), arch=S.clients.filter(function(c){ return c.archived; });
-  var h='<header class="ph-head"><div><div class="eyebrow">'+esc(L('{n} clients',{n:live.length}))+'</div><h1 class="display">'+esc(L('Clients'))+'</h1><p class="lede">'+esc(L('Every project and task belongs to a client. Open one to see all its work.'))+'</p></div>'+(canCreateClient()?'<div class="ph-tools"><button class="btn" data-act="newclient">'+ICON.plus+esc(L('New client'))+'</button><button class="btn ghost" data-act="go" data-v="projects">'+ICON.folder+esc(L('All projects'))+'</button>'+(canManage()?'<button class="btn ghost" data-act="go" data-v="trash">'+ICON.x+esc(L('Trash'))+(S.trash.length?' <span class="chip">'+S.trash.length+'</span>':'')+'</button>':'')+'</div>':'<div class="ph-tools"><button class="btn ghost" data-act="go" data-v="projects">'+ICON.folder+esc(L('All projects'))+'</button>'+(canManage()?'<button class="btn ghost" data-act="go" data-v="trash">'+ICON.x+esc(L('Trash'))+(S.trash.length?' <span class="chip">'+S.trash.length+'</span>':'')+'</button>':'')+'</div>')+'</header>';
-  var act=live.filter(function(c){ return clientStatus(c.id)!=='done'; }), quiet=live.filter(function(c){ return clientStatus(c.id)==='done'; });
-  if(act.length) h+='<div class="sec"><h3>'+esc(L('Active'))+'</h3><span class="muted">'+act.length+'</span></div>'+clientRows(act);
-  if(quiet.length) h+='<div class="sec"><h3>'+esc(L('Completed'))+'</h3><span class="muted">'+quiet.length+'</span></div>'+clientRows(quiet);
-  if(arch.length) h+='<details class="done"><summary>'+esc(L('Archive {n}',{n:arch.length}))+'</summary>'+clientRows(arch)+'</details>';
-  if(!S.clients.length) h+='<div class="empty" style="margin-top:28px">'+esc(L('No clients yet. Add the first one.'))+'</div>';
-  return h;
-}
 function jobOrder(t){ return changesAsked(t)?0:t.status==='review'?1:t.status==='doing'?2:t.status==='todo'?3:9; }
 function taskRowsByStatus(ts){
   var open=ts.filter(function(t){ return t.status!=='done'; }).sort(function(a,b){ return jobOrder(a)-jobOrder(b) || String(a.due||'').localeCompare(String(b.due||'')); }), fin=ts.filter(function(t){ return t.status==='done'; });
   var h=open.length?'<div class="jgrid sm">'+open.map(function(t){ return jobCard(t,{mini:true, ctx:'who'}); }).join('')+'</div>':'';
   if(fin.length) h+='<details class="done"><summary>'+esc(L('Completed {n}',{n:fin.length}))+'</summary><div class="jgrid sm">'+fin.map(function(t){ return jobCard(t,{mini:true, ctx:'who'}); }).join('')+'</div></details>';
-  return h;
-}
-function vClient(){
-  var c=client(S.client); if(!c.id){ S.view='clients'; return vClients(); }
-  var ps=clientProjects(c.id), live=ps.filter(function(p){ return !p.archived; }), arch=ps.filter(function(p){ return p.archived; });
-  var ts=clientTasks(c.id), lo=looseTasks(c.id), dn=ts.filter(function(t){ return t.status==='done'; }).length, drive=safeUrl(c.drive), ed=isPM()&&!S.readonly;
-  var h='<button class="btn ghost sm back" data-act="back">'+ICON.back+esc(L('Back'))+'</button><header class="ph-head"><div><div class="tp">'+clientMark(c)+esc(L('Client'))+'<span class="q-st t-'+clientStatus(c.id)+'">'+esc(L(STATUS[clientStatus(c.id)]))+'</span>'+(person(c.pm).id?'<span class="muted">PM '+esc(person(c.pm).name)+'</span>':'<span class="chip red">'+esc(L('No PM'))+'</span>')+'</div><div class="ch-name">'+(c.logo||c.logoUrl?clientMark(c,true):'')+'<h1 class="display">'+esc(c.name)+'</h1></div>'+wavy(ts.length?dn/ts.length:0, L('{a}/{b} done',{a:dn,b:ts.length}))+'</div><div class="ph-tools">'+
-    (drive?'<a class="btn ghost" href="'+esc(drive)+'" target="_blank" rel="noopener">'+ICON.folder+esc(L('Open Drive folder'))+'</a>':'')+
-    '<button class="btn ghost" data-act="sideinfo" data-k="client" data-id="'+esc(c.id)+'" aria-pressed="'+(S.sel.length===1&&S.sel[0].id===c.id)+'">'+ICON.info+esc(L('Details'))+'</button>'+
-    (ed?'<button class="btn ghost" data-act="editclient" data-id="'+esc(c.id)+'">'+esc(L('Edit'))+'</button><label class="btn ghost">'+ICON.image+'<span>'+esc(L(c.logo||c.logoUrl?'Change logo':'Add logo'))+'</span><input type="file" accept="image/*" class="sr" data-logo="'+esc(c.id)+'"></label>':'')+(canCreate()?'<button class="btn ghost" data-act="newproj" data-client="'+esc(c.id)+'">'+ICON.folder+esc(L('New project'))+'</button>':'')+
-    (hasFinance()&&!FIN.unlocked?'<button class="btn ghost" data-act="go" data-v="finance" title="'+esc(L('Open finance to see contracts, payments and what is owed.'))+'">'+ICON.lock+esc(L('Finance'))+'</button>':'')+(S.readonly?'':'<button class="btn primary" data-act="newtask" data-client="'+esc(c.id)+'">'+ICON.plus+esc(L('Add task'))+'</button>')+'</div></header>';
-  h+='<p class="ph-sum">'+esc(L('{n} projects',{n:live.length}))+' · '+esc(L('{n} open tasks',{n:ts.filter(function(t){ return t.status!=='done'; }).length}))+' · '+esc(L('{n} in review',{n:ts.filter(function(t){ return t.status==='review'; }).length}))+'</p>';
-  if(c.contact||c.notes) h+='<div class="pinfo">'+(c.notes?'<div class="pbrief"><div class="eyebrow">'+esc(L('Notes'))+'</div><p>'+esc(c.notes)+'</p></div>':'')+'<div class="pmeta">'+(c.contact?'<div><div class="eyebrow">'+esc(L('Client contact'))+'</div><b>'+esc(c.contact)+'</b></div>':'')+'</div></div>';
-  if((c.files||[]).length || canCreate()) h+='<div class="sec"><h3>'+esc(L('Client files'))+'</h3><span class="muted">'+(c.files||[]).length+'</span></div>'+filesBlock('clients', c, canCreate(), canManage());
-  h+='<div class="sec"><h3>'+esc(L('Projects'))+'</h3><span class="muted">'+live.length+'</span></div>'+(live.length?projRows(live,true):'<p class="muted s13">'+esc(L('No projects yet.'))+'</p>');
-  if(arch.length) h+='<details class="done"><summary>'+esc(L('Archive {n}',{n:arch.length}))+'</summary>'+projRows(arch,true)+'</details>';
-  h+=clientMoney(c);
-  h+='<div class="sec"><h3>'+esc(L('Tasks without a project'))+'</h3><span class="muted">'+lo.length+'</span></div>';
-  h+=logBlock(logFor('client',c.id));
-  h+=lo.length?taskRowsByStatus(lo):'<p class="muted s13">'+esc(L('Small one-off tasks for this client go here. Add one with Add task and leave the project empty.'))+'</p>';
   return h;
 }
 // Money for this client, from Finance. Only people with finance access, and only once finance is open.
@@ -428,7 +403,7 @@ function clientMoney(c){
 // ================= Change log =================
 var LOG_TXT={'client.add':'added the client','client.rename':'renamed the client to {name}','client.archive':'archived the client','client.restore':'restored the client','client.delete':'moved the client {name} to the trash',
   'project.add':'created the project {name}','project.archive':'archived the project {name}','project.restore':'restored the project {name}','project.deliver':'delivered {name}','project.delete':'moved the project {name} to the trash',
-  'task.add':'added the task {title}','task.addMany':'added {n} tasks','task.assign':'put {names} on {title}','task.delete':'moved the task {title} to the trash','task.approved':'approved {title}','task.changes':'sent {title} back with notes','trash.restore':'restored {name} from the trash','file.add':'added the file {name}','client.logo':'changed the logo'};
+  'task.add':'added the task {title}','task.move':'moved {title} to another project','task.addMany':'added {n} tasks','task.assign':'put {names} on {title}','task.delete':'moved the task {title} to the trash','task.approved':'approved {title}','task.changes':'sent {title} back with notes','trash.restore':'restored {name} from the trash','file.add':'added the file {name}','client.logo':'changed the logo'};
 function logLine(e){ return person(e.by).name+(e.as&&e.as!==e.by?' ('+person(e.as).name+')':'')+' '+L(LOG_TXT[e.act]||e.act,{name:e.name||'',title:e.title||'',names:e.names||'',n:e.n||''}); }
 function logBlock(list){
   if(!list.length) return '';
@@ -446,25 +421,6 @@ function vTrash(){
     return '<div class="rw"><span class="chip">'+esc(L(kind[e.col]||e.col))+'</span><span class="rw-m"><b>'+esc(nm)+'</b><span class="muted">'+esc(person(e.by).name)+' · '+esc(md(new Date(e.at)))+' · '+esc(L('{n} days left',{n:left}))+'</span></span>'+(S.readonly?'':'<button class="btn sm" data-act="restore" data-id="'+esc(e.id)+'">'+esc(L('Restore'))+'</button>')+'</div>'; }).join('')+'</div>';
   return h;
 }
-function vProject(){
-  var p=project(S.project); if(!p.id){ S.view=home(); return vNeeds(); }
-  var ts=S.tasks.filter(function(t){return t.project===p.id;}), drive=safeUrl(p.drive), dn=ts.filter(function(t){return t.status==='done';}).length;
-  var h='<button class="btn ghost sm back" data-act="back">'+ICON.back+esc(L('Back'))+'</button><header class="ph-head"><div><div class="tp"><span class="pdot" style="background:'+esc(p.color)+'"></span>'+(client(p.clientId).id?'<button class="lnk" data-act="openclient" data-id="'+esc(p.clientId)+'" data-nosel="1">'+esc(p.client)+'</button>':esc(p.client))+'<span class="q-st t-'+projStatus(p.id)+'">'+esc(L(STATUS[projStatus(p.id)]))+'</span>'+'<span class="muted">PM '+esc(person(p.pm).name)+'</span>'+'</div><h1 class="display">'+esc(p.name||p.client)+'</h1>'+wavy(ts.length?dn/ts.length:0, L('{a}/{b} done',{a:dn,b:ts.length}))+'</div><div class="ph-tools">'+
-    (drive?'<a class="btn ghost" href="'+esc(drive)+'" target="_blank" rel="noopener">'+ICON.folder+esc(L('Open Drive folder'))+'</a>':'')+
-    '<button class="btn ghost" data-act="sideinfo" data-k="project" data-id="'+esc(p.id)+'" aria-pressed="'+(S.sel.length===1&&S.sel[0].id===p.id)+'">'+ICON.info+esc(L('Details'))+'</button>'+
-    (canEditProj(p)?'<button class="btn ghost" data-act="editproj" data-id="'+esc(p.id)+'">'+esc(L('Edit'))+'</button>':'')+
-    (S.readonly?'':'<button class="btn primary" data-act="newtask" data-proj="'+esc(p.id)+'">'+ICON.plus+esc(L('Add task'))+'</button>')+'</div></header>';
-  var allDone=ts.length&&dn===ts.length;
-  if(p.delivered) h+='<div class="deliv card"><span class="ann-ic" style="background:var(--ok)">'+ICON.check+'</span><div style="flex:1"><b>'+esc(L('Delivered to the client on {d}',{d:short(p.delivered.at)}))+'</b><div class="muted s13">'+esc(person(p.delivered.by).name)+'</div></div>'+(safeUrl(p.delivered.link)?'<a class="btn" href="'+esc(safeUrl(p.delivered.link))+'" target="_blank" rel="noopener">'+ICON.folder+esc(L('Final files'))+'</a>':'')+(isPM()&&!S.readonly?'<button class="btn ghost sm" data-act="undeliver" data-id="'+esc(p.id)+'">'+esc(L('Undo'))+'</button>':'')+'</div>';
-  else if(allDone && isPM() && !S.readonly) h+='<div class="deliv card"><span class="ann-ic">'+ICON.spark+'</span><div style="flex:1"><b>'+esc(L('Everything is approved.'))+'</b><div class="muted s13">'+esc(L('Send it to the client, then mark it delivered here.'))+'</div></div><button class="btn primary" data-act="deliver" data-id="'+esc(p.id)+'">'+esc(L('Deliver to client'))+'</button></div>';
-  if(p.brief||p.contact||p.deadline) h+='<div class="pinfo">'+(p.brief?'<div class="pbrief"><div class="eyebrow">'+esc(L('Brief'))+'</div><p>'+esc(p.brief)+'</p></div>':'')+'<div class="pmeta">'+(p.deadline?'<div><div class="eyebrow">'+esc(L('Final deadline'))+'</div><b>'+esc(md(fromIso(p.deadline)))+'</b> <span class="chip '+dueLabel(p.deadline).tone+'">'+esc(dueLabel(p.deadline).t)+'</span></div>':'')+(p.contact?'<div><div class="eyebrow">'+esc(L('Client contact'))+'</div><b>'+esc(p.contact)+'</b></div>':'')+(p.recur?'<div><div class="eyebrow">'+esc(L('Repeat'))+'</div><b>'+esc(L(p.recur.every==='month'?'Every month':'Every week'))+'</b></div>':'')+'</div></div>';
-  if((p.files||[]).length || canCreate()) h+='<div class="sec"><h3>'+esc(L('Brief files'))+'</h3><span class="muted">'+(p.files||[]).length+'</span></div>'+filesBlock('projects', p, canCreate(), canEditProj(p));
-  if(ts.length) h+='<div class="sec"><h3>'+esc(L('Tasks'))+'</h3><span class="muted">'+esc(L('{a}/{b} done',{a:dn,b:ts.length}))+'</span></div>'+taskRowsByStatus(ts);
-  if(!ts.length) h+='<div class="empty" style="margin-top:28px">'+esc(L('No tasks yet. Add the first one.'))+'</div>';
-  h+=logBlock(logFor('project',p.id));
-  return h;
-}
-
 function wavy(frac, label){
   // Spectrum meter: a straight 4px track with the filled part in the accent
   var pc=Math.round(Math.max(0,Math.min(1,frac))*100);
@@ -478,14 +434,7 @@ function vDash(){
   var h='<header><div class="eyebrow">'+esc(today())+'</div><h1 class="display">'+esc(greeting())+', '+esc(me().name)+'<span class="dot">.</span></h1><p class="lede">'+esc(L('Here is how the agency is doing today.'))+'</p></header>';
   h+=annBlock();
   h+='<div class="fin-stats">'+statTile(L('Active projects'), String(act.length), '')+statTile(L('In review'), String(rev), '')+statTile(L('Running late'), String(late), '', late?'neg':'')+statTile(L('Approved this week'), String(st.approved), '', 'ink')+'</div>';
-  var people=S.people.filter(function(p){ return p.role==='designer'||p.role==='video'||p.role==='pm'; });
-  var maxA=Math.max(1,Math.max.apply(null,people.map(function(p){ return p.role==='pm'?S.tasks.filter(function(t){return t.status==='review'&&reviewerId(t)===p.id;}).length:active(p.id); })));
-  h+='<div class="sec"><h3>'+esc(L('Team'))+'</h3><span class="muted">'+esc(L('What everyone is on'))+'</span></div><div class="rows">'+people.map(function(p){
-    var n=p.role==='pm'?S.tasks.filter(function(t){return t.status==='review'&&reviewerId(t)===p.id;}).length:active(p.id);
-    var cur=S.tasks.filter(function(t){ return isMember(t,p.id)&&!partDone(t,p.id)&&(t.status==='doing'||t.status==='todo'); }).sort(function(a,b){return rank(a)-rank(b);})[0];
-    return '<div class="rw">'+av(p)+'<span class="rw-m"><b>'+esc(p.name)+'</b><span class="muted">'+esc(p.role==='pm'?L('{n} to review',{n:n}):cur?cur.title+' · '+taskProj(cur).client:L('Nothing to do right now. New tasks show up here.'))+'</span></span><div class="load-bar hide-s"><i style="width:'+Math.round(n/maxA*100)+'%"></i></div><span class="chip">'+esc(p.role==='pm'?n:L('{n} active',{n:n}))+'</span></div>';
-  }).join('')+'</div>';
-  if(act.length) h+='<div class="sec"><h3>'+esc(L('Projects'))+'</h3><span class="muted">'+act.length+'</span></div>'+projRows(act);
+  h+='<div class="b-links"><button class="card b-link" data-act="bopen" data-g="person">'+ICON.users+'<span class="rw-m"><b>'+esc(L('Who is on what'))+'</b><span class="muted">'+esc(L('Each person\'s jobs in priority order'))+'</span></span>'+ICON.arrow+'</button><button class="card b-link" data-act="bopen" data-g="project">'+ICON.folder+'<span class="rw-m"><b>'+esc(L('Projects'))+'</b><span class="muted">'+esc(L('{n} projects',{n:act.length}))+'</span></span>'+ICON.arrow+'</button></div>';
   if(hasFinance()) h+='<div class="sec"><h3>'+esc(L('Finance'))+'</h3></div><button class="card fin-link" data-act="go" data-v="finance"><span class="fin-lock">'+ICON.lock+'</span><span class="rw-m"><b>'+esc(L('Open finance'))+'</b><span class="muted">'+esc(L('Money in and out, sales against the plan, payroll'))+'</span></span>'+ICON.arrow+'</button>';
   h+=agendaBlock();
   h+=wallBlock();
@@ -500,7 +449,7 @@ function vAgency(){
   var act=monthV?'mo':'wk', off=monthV?(S.mo||0):S.wk;
   h+='<div class="plan-h"><h3>'+esc(L('Planner'))+'</h3>'+
     '<div class="seg" role="group" aria-label="'+esc(L('View'))+'"><button data-act="calview" data-v="week" aria-pressed="'+(!monthV)+'">'+esc(L('Week'))+'</button><button data-act="calview" data-v="month" aria-pressed="'+monthV+'">'+esc(L('Month'))+'</button></div>'+
-    '<div class="plan-nav"><button class="icon-btn" data-act="'+act+'" data-d="-1" aria-label="'+esc(L(monthV?'Previous month':'Previous week'))+'">'+ICON.back+'</button><span>'+esc(navLabel)+'</span><button class="icon-btn" data-act="'+act+'" data-d="1" aria-label="'+esc(L(monthV?'Next month':'Next week'))+'" style="transform:scaleX(-1)">'+ICON.back+'</button>'+(off?'<button class="btn ghost sm" data-act="'+act+'" data-d="0">'+esc(L(monthV?'This month':'This week'))+'</button>':'')+'</div>'+(S.readonly?'':'<button class="btn" data-act="newevent">'+ICON.plus+esc(L('Add to planner'))+'</button>')+'</div>';
+    '<div class="plan-nav"><button class="icon-btn" data-act="'+act+'" data-d="-1" aria-label="'+esc(L(monthV?'Previous month':'Previous week'))+'">'+ICON.back+'</button><span>'+esc(navLabel)+'</span><button class="icon-btn" data-act="'+act+'" data-d="1" aria-label="'+esc(L(monthV?'Next month':'Next week'))+'" style="transform:scaleX(-1)">'+ICON.back+'</button>'+(off?'<button class="btn ghost sm" data-act="'+act+'" data-d="0">'+esc(L(monthV?'This month':'This week'))+'</button>':'')+'</div>'+(S.readonly?'':'')+'</div>';
   h+='<div class="legend">'+Object.keys(KINDS).map(function(k){ return '<span><i style="background:'+KINDS[k].color+'"></i>'+esc(L(KINDS[k].label))+'</span>'; }).join('')+'<span>'+esc(L('Shoots come in from tasks by themselves'))+'</span></div>';
   h+=monthV?monthBlock(mref):weekBlock(true);
   var anns=S.ann.slice().sort(function(a,b){ return b.date.localeCompare(a.date); });
@@ -556,7 +505,7 @@ function palItems(){
     {g:'Actions', icon:ICON.globe, label:LANG==='mn'?'English':'Монгол', run:'lang', arg:LANG==='mn'?'en':'mn'},
     {g:'Actions', icon:ICON.swap, label:L('Switch person'), run:'switch'}
   ].filter(Boolean);
-  if(isPM()) [['needs','Review'],['clients','Clients'],['projects','Projects'],['agency','Agency']].forEach(function(x){ acts.push({g:'Go to', icon:ICON.arrow, label:L(x[1]), run:'go', arg:x[0]}); });
+  if(isPM()) [['needs','Today'],['board','Production'],['agency','Planning']].forEach(function(x){ acts.push({g:'Go to', icon:ICON.arrow, label:L(x[1]), run:'go', arg:x[0]}); });
   if(hasFinance()) acts.push({g:'Go to', icon:ICON.lock, label:L('Finance'), run:'go', arg:'finance'});
   acts.forEach(function(a){ if(m(a.label)) out.push(a); });
   var tasks=S.tasks.filter(function(t){ return (isPM()||isMember(t,S.me)) && (m(t.title)||m(taskProj(t).client)); }).slice(0,8);
