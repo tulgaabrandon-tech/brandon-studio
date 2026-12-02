@@ -572,3 +572,32 @@ body.bdragging{-webkit-user-select:none;user-select:none}
 body.bdragging .bcol-l{outline:none}
 .bcol-l.over{background:color-mix(in srgb,var(--info) 7%,transparent)}
 @media (prefers-reduced-motion: reduce){ .jc-ghost{transition:none!important} .bslot{transition:none!important} }
+
+/* ===== Cards: one fixed layout. Client line, two title lines, one meta line. Nothing wraps. ===== */
+.jc-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;min-height:2.6em}
+.jc-m{flex-wrap:nowrap;white-space:nowrap;min-width:0;overflow:hidden}
+.jc-m .jc-due{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.jc-st{flex:none}
+.jc-avs{margin-left:auto;flex:none;display:inline-flex;align-items:center;padding-left:6px}
+.jc-avs .av,.jc-avs .av-pic{width:18px!important;height:18px!important;font-size:8px!important;margin-left:-5px;box-shadow:0 0 0 1.5px var(--surface);border-radius:50%}
+.jc-avs .av:first-child,.jc-avs .av-pic:first-child{margin-left:0}
+.jc-avs i{font-style:normal;font-size:11px;font-weight:700;color:var(--muted);margin-left:4px}
+
+/* ===== Production browser: clients only, the current one unfolds ===== */
+.pl-h{padding:14px 12px 4px;font-size:12px;font-weight:700;color:var(--muted)}
+.pl-cl{min-height:32px}
+.pl-cl .pl-m b{font-weight:600}
+.pl-cl.open .pl-m b{font-weight:700}
+.pl-ini{flex:none;width:20px;height:20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#fff;background:var(--c)}
+.pl-cl .clogo,.pl-cl img{width:20px;height:20px;border-radius:6px;flex:none;object-fit:contain}
+.pl-sub{margin:0 0 6px 18px;padding-left:10px;border-left:1px solid var(--line);display:flex;flex-direction:column}
+.pl-sub .pl-r{min-height:30px}
+.pl-sub > p{margin:4px 0 6px}
+.pl-proj .pl-m b{font-weight:500}
+.pl-proj.cur .pl-m b{font-weight:700}
+.pl-quiet{margin-top:6px}
+.pl-quiet > summary{list-style:none;cursor:pointer;padding:8px 12px;font-size:12px;font-weight:700;color:var(--muted);border-radius:var(--r-ctl)}
+.pl-quiet > summary::-webkit-details-marker{display:none}
+.pl-quiet > summary::before{content:"›";display:inline-block;margin-right:6px;transition:transform .15s}
+.pl-quiet[open] > summary::before{transform:rotate(90deg)}
+.pl-quiet > summary:hover{background:var(--s-gray-100,var(--sunk))}

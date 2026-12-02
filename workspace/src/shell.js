@@ -180,12 +180,29 @@ function leftHtml(ws){
   if(canManage()||isExec()) h+='<button class="pl-r'+(S.view==='board'?' cur':'')+'" data-act="go" data-v="board" data-nosel="1">'+ICON.users+'<span class="pl-m"><b>'+esc(L('Team queues'))+'</b></span><span class="pl-n">'+crew().length+'</span></button>';
   h+='<button class="pl-r'+(S.view==='clients'?' cur':'')+'" data-act="go" data-v="clients" data-nosel="1">'+ICON.users+'<span class="pl-m"><b>'+esc(L('All clients'))+'</b></span><span class="pl-n">'+S.clients.filter(function(c){ return !c.archived; }).length+'</span></button>';
   h+='<button class="pl-r'+(S.view==='projects'?' cur':'')+'" data-act="go" data-v="projects" data-nosel="1">'+ICON.folder+'<span class="pl-m"><b>'+esc(L('All projects'))+'</b></span><span class="pl-n">'+S.projects.filter(function(p){ return !p.archived; }).length+'</span></button>';
-  cls.forEach(function(c){
-    var ps=live.filter(function(p){ return p.clientId===c.id; }), lo=looseTasks(c.id).filter(function(t){ return t.status!=='done'; }).length;
-    h+='<button class="pl-group pl-client'+(S.view==='client'&&S.client===c.id?' cur':'')+'" data-act="openclient" data-id="'+esc(c.id)+'" data-nosel="1">'+(c.logo||c.logoUrl?clientMark(c):'')+esc(c.name)+'</button>'+ps.map(function(p){ var ts=S.tasks.filter(function(t){ return t.project===p.id; }), dn=ts.filter(function(t){ return t.status==='done'; }).length;
-      return '<button class="pl-r'+(S.view==='project'&&S.project===p.id?' cur':'')+'" data-act="openproj" data-id="'+esc(p.id)+'" data-nosel="1"><span class="pdot" style="background:'+esc(p.color)+'"></span><span class="pl-m"><b>'+esc(p.name||p.client)+'</b><span class="muted">'+esc(dn+'/'+ts.length)+' · <span class="pl-st '+(TONE[projStatus(p.id)]||'')+'"><span class="dot"></span>'+esc(L(STATUS[projStatus(p.id)]))+'</span></span></span></button>'; }).join('')+
-      (lo?'<button class="pl-r pl-loose" data-act="openclient" data-id="'+esc(c.id)+'" data-nosel="1"><span class="pdot hollow"></span><span class="pl-m"><b>'+esc(L('Tasks without a project'))+'</b></span><span class="pl-n">'+lo+'</span></button>':'');
-  });
+  // clients only, one line each; the client you are in unfolds to show its active projects. Finished projects live on the client page.
+  var actP=function(p){ return projStatus(p.id)!=='done'; };
+  var prow=function(p, sub){ var ts=S.tasks.filter(function(t){ return t.project===p.id; }), dn=ts.filter(function(t){ return t.status==='done'; }).length;
+    return '<button class="pl-r pl-proj'+(S.view==='project'&&S.project===p.id?' cur':'')+'" data-act="openproj" data-id="'+esc(p.id)+'" data-nosel="1"><span class="pdot" style="background:'+esc(p.color)+'"></span><span class="pl-m"><b>'+esc(p.name||p.client)+'</b>'+(sub?'<span class="muted">'+esc(p.client)+'</span>':'')+'</span><span class="pl-n quiet" title="'+esc(L('{a}/{b} done',{a:dn,b:ts.length}))+'">'+dn+'/'+ts.length+'</span></button>'; };
+  if(q2){
+    var hitC=cls.filter(function(c){ return nrm(c.name).indexOf(q2)>=0; });
+    h+='<div class="pl-h">'+esc(L('Results'))+'</div>';
+    h+=hitC.map(function(c){ return crow(c); }).join('')+live.map(function(p){ return prow(p,true); }).join('');
+    if(!hitC.length && !live.length) h+='<p class="muted s13 pad">'+esc(L('Nothing found'))+'</p>';
+    return h;
+  }
+  var curC=S.view==='client'?S.client:S.view==='project'?project(S.project).clientId:'';
+  function crow(c){
+    var ps=S.projects.filter(function(p){ return !p.archived && p.clientId===c.id && actP(p); }), open=c.id===curC;
+    var mark=(c.logo||c.logoUrl)?clientMark(c):'<span class="pl-ini" style="--c:'+esc((ps[0]||{}).color||'#8A8F99')+'">'+esc(initials(c.name))+'</span>';
+    var r='<button class="pl-r pl-cl'+(S.view==='client'&&S.client===c.id?' cur':'')+(open?' open':'')+'" data-act="openclient" data-id="'+esc(c.id)+'" data-nosel="1" aria-expanded="'+open+'">'+mark+'<span class="pl-m"><b>'+esc(c.name)+'</b></span>'+(ps.length?'<span class="pl-n" title="'+esc(L('Active projects'))+'">'+ps.length+'</span>':'')+'</button>';
+    if(open) r+='<div class="pl-sub">'+(ps.length?ps.map(function(p){ return prow(p); }).join(''):'<p class="muted s13">'+esc(L('No active projects'))+'</p>')+'</div>';
+    return r;
+  }
+  var busy=cls.filter(function(c){ return c.id===curC || S.projects.some(function(p){ return !p.archived && p.clientId===c.id && actP(p); }); });
+  var quiet=cls.filter(function(c){ return busy.indexOf(c)<0; });
+  h+='<div class="pl-h">'+esc(L('Clients'))+'</div>'+busy.map(crow).join('');
+  if(quiet.length) h+='<details class="pl-quiet"><summary>'+esc(L('Quiet {n}',{n:quiet.length}))+'</summary>'+quiet.map(crow).join('')+'</details>';
   return h;
 }
 

@@ -90,6 +90,10 @@ Feedback without Drive: images upload straight to the private Storage bucket `wo
 - `fabHtml()` in `views.js` now renders on every screen size: a 64px red round + bottom right (56px on phones, above the bottom nav), opening the same `newItems()` menu. N still opens a new task.
 - History moved into the account menu next to Keyboard shortcuts.
 
+## Uniform cards and a calmer Production browser (2 Dec)
+- Job cards have one fixed layout: client line, a title clamped to two lines (always two lines tall), one meta line that never wraps (status, due, then up to 3 overlapping 18px avatars and +N on the right).
+- The Production left panel lists clients only, one line each with their active project count. The client you are in (client page, or a project's client) unfolds to its active projects; finished projects stay on the client page. Clients with nothing active fold into "Quiet". Search shows matching clients and projects as a flat list.
+
 ## Board drag physics (2 Dec)
 - Board dragging is pointer driven (no HTML5 drag): `pointerdown` on `.jc[data-jc]` for managers, a 6px move (mouse) or a 280ms hold (touch) picks the card up. A fixed `.jc-ghost` clone follows the pointer, lifts (scale 1.045, deep shadow) and tilts with smoothed horizontal speed on a spring. The real card's `.bslot` stays in the list as the dashed gap and moves as you hover; siblings slide with FLIP and the place numbers update live.
 - Drop springs the ghost into the slot (overshoot easing) and then calls `boardDrop`. Dropping outside a column or pressing Escape springs it back. The click after a drop is swallowed so the dialog does not open. Reduced motion: no tilt, no slides, instant.
