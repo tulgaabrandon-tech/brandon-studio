@@ -178,6 +178,7 @@ document.addEventListener('click', function(e){
   if(a==='openclient'){ S.client=id; pushGo('client'); return; }
   if(a==='openreview'){ S.task=id; S.ver=null; pushGo('review'); return; }
   if(a==='close'){ closeModal(); return; }
+  if(a==='tree'){ treeLoad(); var tk=b.dataset.k; S.tree[tk]=!S.tree[tk]; treeSave(); render(); return; }
   // crew flow
   if(a==='stop'){ if(!t||!canStop(t)) return; t.status='todo'; saveFields('tasks',t,['status']); render(); toast(L('Stopped. Back to not started.'), function(){ t.status='doing'; saveFields('tasks',t,['status']); render(); }); return; }
   if(a==='qtop'||a==='qbottom'){ if(!t||!canManage()) return; members(t).forEach(function(pid){ placeInQueue(t,pid,a==='qtop'?0:1e6); }); saveFields('tasks',t,['order']); render(); toast(L('Order saved')); return; }

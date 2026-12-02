@@ -104,7 +104,7 @@ function frameHtml(content, entering){
   return h;
 }
 function isSmall(){ return window.innerWidth<900; }
-function leftName(ws){ return ws==='review'?'Review queue':ws==='planning'?'Team':'Browser'; }
+function leftName(ws){ return ws==='planning'?'Team':'Production'; }
 function panelHead(name, which){
   var l=lay();
   return '<div class="panel-h"><b>'+esc(L(name))+'</b><span class="panel-tools">'+
@@ -159,6 +159,27 @@ function statusHtml(ws){
     '<span class="sb-sp"></span><button class="sb-b" data-act="history">'+esc(L('History'))+(S.hist.length?' <b>'+S.hist.length+'</b>':'')+'</button><button class="sb-b" data-act="resetlay">'+esc(L('Reset workspace'))+'</button><button class="sb-b" data-act="keys">? '+esc(L('Shortcuts'))+'</button></footer>';
 }
 
+// ---------- the Production tree ----------
+// open folders are remembered per person on this device; opening a client or project unfolds the way to it
+function treeLoad(){ if(S.tree && S.treeFor===S.me) return; S.treeFor=S.me; try{ S.tree=JSON.parse(localStorage.getItem('bo.tree.'+S.me)||'null')||{clients:true}; }catch(e){ S.tree={clients:true}; } }
+function treeSave(){ try{ localStorage.setItem('bo.tree.'+S.me, JSON.stringify(S.tree)); }catch(e){} }
+function treeReveal(){
+  treeLoad(); var key=S.view+'|'+(S.client||'')+'|'+(S.project||'');
+  if(S.treeAt===key) return; S.treeAt=key;
+  if(S.view==='clients'){ S.tree.clients=true; }
+  if(S.view==='client' && S.client){ S.tree.clients=true; S.tree['c:'+S.client]=true; }
+  if(S.view==='project' && S.project){ var p=project(S.project); S.tree.clients=true; if(p.clientId) S.tree['c:'+p.clientId]=true; S.tree['p:'+p.id]=true; }
+  treeSave();
+}
+function clientIcon(c){ return (c.logo||c.logoUrl)?clientMark(c):'<span class="pl-ini">'+esc(initials(c.name))+'</span>'; }
+// level, fold key ('' = nothing inside), action ('go:view' or a data-act), id, icon, label, sub label, current, count, quiet
+function treeRow(lv, fk, act, id, icon, label, sub, cur, n, quiet){
+  var open=fk && S.tree && S.tree[fk], go=act.indexOf('go:')===0;
+  var a=go?'data-act="go" data-v="'+act.slice(3)+'"':'data-act="'+act+'" data-id="'+esc(id)+'"';
+  return '<div class="tr'+(cur?' cur':'')+(quiet?' quiet':'')+'" style="--lv:'+lv+'" role="treeitem"'+(fk?' aria-expanded="'+!!open+'"':'')+'>'+
+    (fk?'<button class="tr-x" data-act="tree" data-k="'+esc(fk)+'" aria-label="'+esc(L(open?'Collapse':'Expand'))+'"><span class="tr-chev'+(open?' open':'')+'"></span></button>':'<span class="tr-x"></span>')+
+    '<button class="tr-r" '+a+' data-nosel="1" data-tk="'+esc(fk)+'"><span class="tr-i">'+icon+'</span><span class="tr-l">'+esc(label)+(sub?'<span class="muted"> · '+esc(sub)+'</span>':'')+'</span>'+(n!==''&&n!=null?'<span class="tr-n">'+esc(String(n))+'</span>':'')+'</button></div>';
+}
 // ---------- left panels ----------
 function leftHtml(ws){
   if(ws==='review'){
@@ -177,32 +198,34 @@ function leftHtml(ws){
   var q2=nrm(S.browseQ), live=S.projects.filter(function(p){ return !p.archived && (!q2 || nrm(p.client+' '+p.name).indexOf(q2)>=0); });
   var cls=S.clients.filter(function(c){ return !c.archived && (!q2 || nrm(c.name).indexOf(q2)>=0 || live.some(function(p){ return p.clientId===c.id; })); }).sort(function(x,y){ return String(x.name).localeCompare(String(y.name)); });
   var h='<div class="pl-search"><input class="input sm" id="browseq" placeholder="'+esc(L('Search clients and projects'))+'" value="'+esc(S.browseQ)+'" aria-label="'+esc(L('Search clients and projects'))+'"></div>';
-  if(canManage()||isExec()) h+='<button class="pl-r'+(S.view==='board'?' cur':'')+'" data-act="go" data-v="board" data-nosel="1">'+ICON.users+'<span class="pl-m"><b>'+esc(L('Team queues'))+'</b></span><span class="pl-n">'+crew().length+'</span></button>';
-  h+='<button class="pl-r'+(S.view==='clients'?' cur':'')+'" data-act="go" data-v="clients" data-nosel="1">'+ICON.users+'<span class="pl-m"><b>'+esc(L('All clients'))+'</b></span><span class="pl-n">'+S.clients.filter(function(c){ return !c.archived; }).length+'</span></button>';
-  h+='<button class="pl-r'+(S.view==='projects'?' cur':'')+'" data-act="go" data-v="projects" data-nosel="1">'+ICON.folder+'<span class="pl-m"><b>'+esc(L('All projects'))+'</b></span><span class="pl-n">'+S.projects.filter(function(p){ return !p.archived; }).length+'</span></button>';
-  // clients only, one line each; the client you are in unfolds to show its active projects. Finished projects live on the client page.
-  var actP=function(p){ return projStatus(p.id)!=='done'; };
-  var prow=function(p, sub){ var ts=S.tasks.filter(function(t){ return t.project===p.id; }), dn=ts.filter(function(t){ return t.status==='done'; }).length;
-    return '<button class="pl-r pl-proj'+(S.view==='project'&&S.project===p.id?' cur':'')+'" data-act="openproj" data-id="'+esc(p.id)+'" data-nosel="1"><span class="pdot" style="background:'+esc(p.color)+'"></span><span class="pl-m"><b>'+esc(p.name||p.client)+'</b>'+(sub?'<span class="muted">'+esc(p.client)+'</span>':'')+'</span><span class="pl-n quiet" title="'+esc(L('{a}/{b} done',{a:dn,b:ts.length}))+'">'+dn+'/'+ts.length+'</span></button>'; };
+  // An explorer tree: Team opens the board; Clients > client > project > job. Clicking a name opens it on the right and unfolds it; the arrow only folds.
   if(q2){
     var hitC=cls.filter(function(c){ return nrm(c.name).indexOf(q2)>=0; });
-    h+='<div class="pl-h">'+esc(L('Results'))+'</div>';
-    h+=hitC.map(function(c){ return crow(c); }).join('')+live.map(function(p){ return prow(p,true); }).join('');
+    h+='<div class="tree">'+hitC.map(function(c){ return treeRow(1,'','openclient',c.id,clientIcon(c),c.name,'',S.view==='client'&&S.client===c.id); }).join('')+
+      live.map(function(p){ return treeRow(1,'','openproj',p.id,'<span class="pdot" style="background:'+esc(p.color)+'"></span>',p.name||p.client,p.client,S.view==='project'&&S.project===p.id); }).join('')+'</div>';
     if(!hitC.length && !live.length) h+='<p class="muted s13 pad">'+esc(L('Nothing found'))+'</p>';
     return h;
   }
-  var curC=S.view==='client'?S.client:S.view==='project'?project(S.project).clientId:'';
-  function crow(c){
-    var ps=S.projects.filter(function(p){ return !p.archived && p.clientId===c.id && actP(p); }), open=c.id===curC;
-    var mark=(c.logo||c.logoUrl)?clientMark(c):'<span class="pl-ini" style="--c:'+esc((ps[0]||{}).color||'#8A8F99')+'">'+esc(initials(c.name))+'</span>';
-    var r='<button class="pl-r pl-cl'+(S.view==='client'&&S.client===c.id?' cur':'')+(open?' open':'')+'" data-act="openclient" data-id="'+esc(c.id)+'" data-nosel="1" aria-expanded="'+open+'">'+mark+'<span class="pl-m"><b>'+esc(c.name)+'</b></span>'+(ps.length?'<span class="pl-n" title="'+esc(L('Active projects'))+'">'+ps.length+'</span>':'')+'</button>';
-    if(open) r+='<div class="pl-sub">'+(ps.length?ps.map(function(p){ return prow(p); }).join(''):'<p class="muted s13">'+esc(L('No active projects'))+'</p>')+'</div>';
-    return r;
-  }
-  var busy=cls.filter(function(c){ return c.id===curC || S.projects.some(function(p){ return !p.archived && p.clientId===c.id && actP(p); }); });
-  var quiet=cls.filter(function(c){ return busy.indexOf(c)<0; });
-  h+='<div class="pl-h">'+esc(L('Clients'))+'</div>'+busy.map(crow).join('');
-  if(quiet.length) h+='<details class="pl-quiet"><summary>'+esc(L('Quiet {n}',{n:quiet.length}))+'</summary>'+quiet.map(crow).join('')+'</details>';
+  treeReveal();
+  var T=S.tree||{}, all=S.clients.filter(function(c){ return !c.archived; }).sort(function(x,y){ return String(x.name).localeCompare(String(y.name)); });
+  h+='<div class="tree" role="tree">';
+  if(canManage()||isExec()) h+=treeRow(0,'','go:board','',ICON.users,L('Team'),'',S.view==='board',crew().length);
+  h+=treeRow(0,'clients','go:clients','',ICON.folder,L('Clients'),'',S.view==='clients',all.length);
+  if(T.clients) all.forEach(function(c){
+    var ps=S.projects.filter(function(p){ return !p.archived && p.clientId===c.id; }).sort(function(a,b){ return (projStatus(a.id)==='done')-(projStatus(b.id)==='done') || String(a.name).localeCompare(String(b.name)); });
+    var loose=looseTasks(c.id).filter(function(t){ return t.status!=='done'; });
+    var act=ps.filter(function(p){ return projStatus(p.id)!=='done'; }).length;
+    h+=treeRow(1,(ps.length||loose.length)?'c:'+c.id:'','openclient',c.id,clientIcon(c),c.name,'',S.view==='client'&&S.client===c.id,act||'',!act&&!loose.length);
+    if(T['c:'+c.id]){
+      ps.forEach(function(p){
+        var ts=S.tasks.filter(function(t){ return t.project===p.id; }), dn=ts.filter(function(t){ return t.status==='done'; }).length, fin=projStatus(p.id)==='done';
+        h+=treeRow(2,ts.length?'p:'+p.id:'','openproj',p.id,'<span class="pdot" style="background:'+esc(p.color)+'"></span>',p.name||p.client,'',S.view==='project'&&S.project===p.id,dn+'/'+ts.length,fin);
+        if(T['p:'+p.id]) ts.slice().sort(function(a,b){ return (a.status==='done')-(b.status==='done'); }).forEach(function(t){ h+=treeRow(3,'','showtask',t.id,'<span class="tr-st t-'+jobState(t).k+'"></span>',t.title,'',isSel('task',t.id),'',t.status==='done'); });
+      });
+      loose.forEach(function(t){ h+=treeRow(2,'','showtask',t.id,'<span class="tr-st t-'+jobState(t).k+'"></span>',t.title,'',isSel('task',t.id)); });
+    }
+  });
+  h+='</div>';
   return h;
 }
 

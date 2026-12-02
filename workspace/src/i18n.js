@@ -1,6 +1,8 @@
 // ================= Language: Mongolian by default, English on request =================
 var LANG = (function(){ try { return localStorage.getItem('bo.lang') || 'mn'; } catch(e){ return 'mn'; } })();
 var MN = {
+  'Expand':'Дэлгэх',
+  'Collapse':'Хураах',
   'Results':'Илэрц',
   'Active projects':'Идэвхтэй төсөл',
   'No active projects':'Идэвхтэй төсөл алга',
