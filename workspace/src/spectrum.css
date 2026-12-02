@@ -626,3 +626,33 @@ span.tr-x{cursor:default}
 .tr-st.t-work{background:var(--info)} .tr-st.t-notes{background:var(--red)} .tr-st.t-rev{background:var(--warn)} .tr-st.t-done{background:var(--ok)}
 .tr-x:focus-visible,.tr-r:focus-visible{outline:2px solid var(--info);outline-offset:-2px;border-radius:6px}
 @media (prefers-reduced-motion: reduce){ .tr-chev{transition:none} }
+
+/* ===== Projects as folders (Explorer large icons) ===== */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;margin-top:8px}
+.fld{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px 12px;border:1px solid transparent;border-radius:var(--r-card);background:none;color:inherit;font:inherit;text-align:center;cursor:pointer;min-width:0}
+.fld:hover{background:var(--surface);border-color:var(--line)}
+.fld:focus-visible{outline:2px solid var(--info);outline-offset:-2px}
+.fld-ic{position:relative;width:72px;height:58px;display:block;margin-bottom:4px}
+.fld-ic svg{width:100%;height:100%;display:block}
+.fld-ic .b{fill:color-mix(in srgb,var(--c) 55%,#fff)}
+.fld-ic .f{fill:var(--c)}
+body.dark .fld-ic .b{fill:color-mix(in srgb,var(--c) 60%,#000)}
+.fld-ic i{position:absolute;left:0;right:0;bottom:9px;font-style:normal;font-size:11px;font-weight:700;color:#fff;text-align:center;text-shadow:0 1px 1px rgba(0,0,0,.25)}
+.fld-t{font-size:14px;font-weight:600;line-height:1.25;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+.fld-m{font-size:12px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fld-avs{position:absolute;top:10px;right:10px;padding:0}
+.fld.quiet .fld-ic,.fld.quiet .fld-t{opacity:.55}
+
+/* ===== Compact job card grids (project, client, Today lists) ===== */
+.jgrid.sm{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:8px}
+details.done .jgrid.sm{margin-top:12px}
+
+/* ===== Quiet status in page headers, one-line summary instead of tiles ===== */
+.q-st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+.q-st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.7}
+.q-st.t-doing{color:var(--info)} .q-st.t-review{color:var(--warn)} .q-st.t-done{color:var(--ok)}
+.ph-sum{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.fld-avs{position:absolute;top:auto;left:auto;right:-12px;bottom:-6px;padding:0}
+.fld-avs i.more{position:static;color:var(--muted);text-shadow:none}
+.jc-who .av,.jc-who .av-pic{width:18px!important;height:18px!important;font-size:8px!important;flex:none}
+.jc-who{color:var(--text)}
