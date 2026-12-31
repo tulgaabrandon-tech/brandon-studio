@@ -55,9 +55,9 @@ var FIN={unlocked:false, tab:'overview', month:iso(TODAY).slice(0,7), filter:'al
 var FCOLS=['fin_tx','fin_deals','fin_staff','fin_payroll','fin_plan','fin_meta'];
 var FDB=null, FSB=null;
 function hasFinance(){ return !!me().finance; }
-function fpersist(col,obj){ if(!FDB) return; var path=col+'/'+obj.id, data=body(obj); chains[path]=(chains[path]||Promise.resolve()).then(function(){ return FDB.doc(path).set(data); }).catch(function(){ toast(L('Could not save. Check your connection.')); }); }
+function fpersist(col,obj){ if(!FDB) return; var path=col+'/'+obj.id, data=body(obj); var to=FDB; saveNow(path, function(){ return to.doc(path).set(data); }); }
 function fadd(col,obj){ FIN.data[col].push(obj); fpersist(col,obj); return obj; }
-function fdel(col,id){ FIN.data[col]=FIN.data[col].filter(function(x){ return x.id!==id; }); if(FDB){ var path=col+'/'+id; chains[path]=(chains[path]||Promise.resolve()).then(function(){ return FDB.doc(path).delete(); }).catch(function(){}); } }
+function fdel(col,id){ FIN.data[col]=FIN.data[col].filter(function(x){ return x.id!==id; }); if(FDB){ var path=col+'/'+id; var to=FDB; saveNow(path, function(){ return to.doc(path).delete(); }); } }
 var FUNSUB=[];
 function fstart(){
   FUNSUB.forEach(function(u){ try{ u(); }catch(e){} }); FUNSUB=[];

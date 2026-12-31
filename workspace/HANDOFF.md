@@ -94,6 +94,20 @@ Feedback without Drive: images upload straight to the private Storage bucket `wo
 - Job cards have one fixed layout: client line, a title clamped to two lines (always two lines tall), one meta line that never wraps (status, due, then up to 3 overlapping 18px avatars and +N on the right).
 - The Production left panel is an explorer tree (`treeRow`, `treeReveal` in `shell.js`): Team (opens the board, managers and exec only) and Clients > client > project > job. Clicking a name opens it on the right (client page, project page, job dialog) and unfolds the way to it; the arrow only folds. Open folders are remembered per person on the device (`bo.tree.<id>`). Finished projects and clients with nothing active are dimmed, not hidden. Search shows a flat list of matching clients and projects.
 
+## Audit and fixes (31 Dec)
+Three passes as every role; all findings fixed. No database change. What to know:
+- **Saving** (`core.js`): all writes go through `saveNow(path, fn)`: one queue per record, retried at 2, 4, 8 ... 30 s and on `online`; `UNSAVED` drives the `#unsaved` bar and a leave-page warning. Errors the database refuses (`invalid_argument`, or a real Postgres code in `e.pg`) are not retried. `DB.reload()` refetches after sleep or reconnect.
+- **Off the board:** `shelved(t)` (archived project or client) is excluded from queues, counts and reviews. `S.bClient==='*archived'` shows `archiveList()`; `unarchive` restores. `readyToDeliver()` skips repeating projects.
+- **People:** `onTeam(t)` ignores people who left; removing someone with open work opens the `leave` form (`removePerson`). `isMgr()` = PM or super admin (planning, announcements, delivery); the admin reviews everything except their own work.
+- **Shared jobs:** when the last person presses "My part is done", the job goes to review as a version with `all:true` and no files. Sending it back reopens the parts.
+- **Versions may have no files** (note only); the viewer shows the note instead.
+- **Decisions:** `decide()` and `addNote()` in `actions.js`; a typed note is kept in `S.ct`, A and S need two presses, the next review opens by itself.
+- **Forms:** `openModal` / `closeModal(byAccident)` keep drafts in `S.drafts` for this tab. `revealTask(id)` is how search, Telegram links and the calendar open a job (never the edit form).
+- **Unread:** `t.read = {personId: time}`, `unread(t)`, `markRead(t)`. Not marked while the super admin is inside someone else's account.
+- **Repeating work** is edited in the project form (`ritems`, `every`); a changed rhythm starts with the next period.
+- **Rendering:** `render` is wrapped at the end of `shell.js` (no nested renders, dialog focus, read marks). `tickDay()` moves `TODAY` at midnight.
+- **Still open:** everyone shares one studio login, so PINs and roles only guard the screen, not the data (Money has its own login). Fix: one Supabase user per person plus row level security. Small: Telegram says "everyone finished" when a PM uses Mark as done on a shared job.
+
 ## One-screen Production and the duplicate sweep (2 Dec)
 - Production is only the board (`vBoard`). The bar sets `S.bGroup` ('person' or 'project'), `S.bClient` and `S.bQ`; `bMatch(t)` applies the filter. By project uses `projCol` (header opens the project dialog, + adds a job, cards ordered by `jobOrder`); dropping a card on another project column moves the job (`boardDrop` with a `p:` target, undo in the toast). Queue drops with a filter on are placed next to the visible neighbours (`nextId`/`prevId`).
 - The client, clients, project and projects pages and the left tree are gone. `openProject(id)` and `openClient(id)` (views.js) are the only way in: they filter the board and open the dialog. Unknown views fall back to `home()`. The dialogs gained what the pages had: project brief files, Deliver to client and the delivered line, history; client logo, files, money (or a Finance button while locked), history.

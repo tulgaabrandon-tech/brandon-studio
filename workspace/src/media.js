@@ -110,7 +110,8 @@ function collectSubmit(md, progress){
   var bad=false;
   (md.links||[]).forEach(function(l){ if(!l.trim()) return; var pl=parseLink(l); if(!pl){ bad=true; return; } extra.push(pl); });
   if(bad) return Promise.reject({msg:L("That doesn't look like a link.")});
-  if(!(md.imgs||[]).length && !extra.length) return Promise.reject({msg:L('Add an image, a YouTube link or another link first.')});
+  // nothing to upload (printing, an errand): a note about what was done is enough
+  if(!(md.imgs||[]).length && !extra.length && !(md.note||'').trim()) return Promise.reject({msg:L('Add an image or a link. Nothing to upload? Write what you did in the note.')});
   return uploadImgs(md, progress).then(function(up){
     (md.imgs||[]).forEach(function(it){ if(it.prev) URL.revokeObjectURL(it.prev); });
     return files.concat(up, extra);

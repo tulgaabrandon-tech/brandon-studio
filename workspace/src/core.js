@@ -1,5 +1,8 @@
 // ================= Dates =================
 var TODAY = (function(){ var x=new Date(); x.setHours(0,0,0,0); return x; })();
+// A tab left open overnight moves on to the new day by itself
+function tickDay(){ var x=new Date(); x.setHours(0,0,0,0); if(+x===+TODAY) return; TODAY=x; S.recurDone=false; softRender(); }
+setInterval(tickDay, 30000);
 function d(off){ var x=new Date(TODAY); x.setDate(x.getDate()+off); return x; }
 function iso(x){ return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); }
 function fromIso(s){ var p=String(s||iso(TODAY)).split('-'); return new Date(+p[0],+p[1]-1,+p[2]); }
@@ -46,22 +49,54 @@ function persist(col, obj){
   if(S.mode==='demo' && window.BO_BRIDGE && typeof demoSend==='function') demoSend(col, obj, false);
   if(S.mode!=='live') return;
   var path=col+'/'+obj.id, data=body(obj);
-  chains[path]=(chains[path]||Promise.resolve()).then(function(){ return DB.doc(path).set(data); }).catch(saveFailed);
+  saveNow(path, function(){ return DB.doc(path).set(data); });
 }
 function patch(col, id, data){
   if(S.mode==='demo' && window.BO_BRIDGE && typeof demoSend==='function'){ var o=(S[col]||[]).filter(function(x){ return x.id===id; })[0]; if(o) demoSend(col, o, false); }
   if(S.mode!=='live') return;
   var path=col+'/'+id;
-  chains[path]=(chains[path]||Promise.resolve()).then(function(){ return DB.doc(path).update(data); }).catch(saveFailed);
+  saveNow(path, function(){ return DB.doc(path).update(data); });
 }
 function destroy(col, id){
   S[col]=S[col].filter(function(x){ return x.id!==id; });
   if(S.mode==='demo' && window.BO_BRIDGE && typeof demoSend==='function') demoSend(col, {id:id}, true);
   if(S.mode!=='live') return;
   var path=col+'/'+id;
-  chains[path]=(chains[path]||Promise.resolve()).then(function(){ return DB.doc(path).delete(); }).catch(saveFailed);
+  saveNow(path, function(){ return DB.doc(path).delete(); });
 }
 function add(col, obj){ S[col].push(obj); persist(col, obj); return obj; }
+// Every save waits its turn per record. When the connection drops, the save stays in line and is tried again
+// (2, 4, 8 ... 30 seconds, at once when the network is back); a bar shows what is still unsaved.
+var UNSAVED=0, WAITING=[];
+function saveNow(path, fn){ chains[path]=(chains[path]||Promise.resolve()).then(function(){ return trySave(fn, 0); }); return chains[path]; }
+function trySave(fn, n){
+  return Promise.resolve().then(fn).then(function(r){ if(n) unsaved(-1); return r; }, function(e){
+    // refused by the database (no access, bad data): trying again will not help
+    if(e && (e.code==='invalid_argument' || (e.pg && !/^(08|53|57|PGRST0|PGRST3)/.test(e.pg)))){ if(n) unsaved(-1); saveFailed(e); return; }
+    if(!n) unsaved(1);
+    return new Promise(function(res){
+      var go=function(){ clearTimeout(tm); WAITING=WAITING.filter(function(w){ return w!==go; }); res(); }, tm=setTimeout(go, Math.min(30000, 2000*Math.pow(2,n)));
+      WAITING.push(go);
+    }).then(function(){ return trySave(fn, n+1); });
+  });
+}
+function retrySaves(){ WAITING.slice().forEach(function(f){ f(); }); }
+function unsaved(k){
+  UNSAVED=Math.max(0, UNSAVED+k);
+  var el=document.getElementById('unsaved');
+  if(!UNSAVED){ if(el){ el.remove(); toast(L('Everything is saved.')); } if(DB && DB.reload) DB.reload(); return; }
+  if(!el){ el=document.createElement('div'); el.id='unsaved'; el.setAttribute('role','status'); document.body.appendChild(el); }
+  el.innerHTML='<span>'+esc(L('Not saved yet: {n}. Trying again, keep this page open.',{n:UNSAVED}))+'</span><button class="btn sm" type="button">'+esc(L('Try now'))+'</button>';
+  el.querySelector('button').onclick=retrySaves;
+}
+window.addEventListener('online', function(){ retrySaves(); if(!UNSAVED && DB && DB.reload) DB.reload(); });
+window.addEventListener('beforeunload', function(e){ if(UNSAVED){ e.preventDefault(); e.returnValue=''; } });
+// Back after a while (a sleeping laptop, a phone in a pocket): fetch what changed meanwhile
+var HIDDEN_AT=0;
+document.addEventListener('visibilitychange', function(){
+  if(document.hidden){ HIDDEN_AT=Date.now(); return; }
+  tickDay(); if(HIDDEN_AT && Date.now()-HIDDEN_AT>60000 && !UNSAVED && DB && DB.reload) DB.reload();
+});
 function saveFailed(e){
   if(e && e.code==='invalid_argument'){ S.readonly=true; toast(L("You can view this, but you can't make changes. Ask Suvdaa or Reka for access.")); render(); return; }
   toast(L('Could not save. Check your connection.'));
@@ -119,7 +154,7 @@ function morphNode(a,b){
 // Re-render from live data without wiping what someone is typing
 function softRender(){
   var a=document.activeElement;
-  if(S.modal || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.closest('#root'))){ S.dirty=true; return; }
+  if(S.modal || (typeof BD!=='undefined' && BD && BD.on) || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.closest('#root'))){ S.dirty=true; return; }
   render();
 }
 document.addEventListener('focusout', function(){ setTimeout(function(){ if(S.dirty && !S.modal){ var a=document.activeElement; if(!(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))){ S.dirty=false; render(); } } },50); });
@@ -261,17 +296,17 @@ function saveFields(col, obj, keys){
   if(S.mode!=='live' || !DB || !S.hosted){ persist(col, obj); return; }
   var data={}; keys.forEach(function(k){ data[k]=obj[k]===undefined?null:obj[k]; });
   var path=col+'/'+obj.id;
-  chains[path]=(chains[path]||Promise.resolve()).then(function(){ return DB.doc(path).merge(data, body(obj)); }).catch(saveFailed);
+  var full=body(obj); saveNow(path, function(){ return DB.doc(path).merge(data, full); });
 }
 function pushItem(col, obj, keyPath, item){
   if(S.mode!=='live' || !DB || !S.hosted){ persist(col, obj); return; }
   var path=col+'/'+obj.id;
-  chains[path]=(chains[path]||Promise.resolve()).then(function(){ return DB.doc(path).push(keyPath, item, body(obj)); }).catch(saveFailed);
+  var full=body(obj); saveNow(path, function(){ return DB.doc(path).push(keyPath, item, full); });
 }
 function setPath(col, obj, keyPath, value){
   if(S.mode!=='live' || !DB || !S.hosted){ persist(col, obj); return; }
   var path=col+'/'+obj.id;
-  chains[path]=(chains[path]||Promise.resolve()).then(function(){ return DB.doc(path).setPath(keyPath, value, body(obj)); }).catch(saveFailed);
+  var full=body(obj); saveNow(path, function(){ return DB.doc(path).setPath(keyPath, value, full); });
 }
 function clientLabel(p){ return p.client+(p.name?': '+p.name:''); }
 // Keep the rule: a task in a project always has that project's client
@@ -289,25 +324,30 @@ function setProjectClient(p, cid){
 function renameClient(c, name){ c.name=name; persist('clients',c); S.projects.filter(function(p){ return p.clientId===c.id; }).forEach(function(p){ if(p.client!==name){ p.client=name; persist('projects',p); } }); if(typeof finLinkDeals==='function') finLinkDeals(); }
 function clientOpts(sel, withNone, opts){ opts=opts||{}; return (withNone?'<option value="">'+esc(L('Choose a client'))+'</option>':'')+S.clients.filter(function(c){ return (!c.archived||c.id===sel) ; }).slice().sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); }).map(function(c){ return '<option value="'+esc(c.id)+'"'+(c.id===sel?' selected':'')+'>'+esc(c.name)+'</option>'; }).join('')+(opts.add?'<option value="+"'+(sel==='+'?' selected':'')+'>'+esc(L('+ New client'))+'</option>':''); }
 function projOpts(cid, sel){ return '<option value=""'+(sel?'':' selected')+'>'+esc(L('No project'))+'</option>'+S.projects.filter(function(p){ return p.clientId===cid && (!p.archived||p.id===sel); }).map(function(p){ return '<option value="'+esc(p.id)+'"'+(p.id===sel?' selected':'')+'>'+esc(p.name||p.client)+'</option>'; }).join(''); }
-// Where a new task starts: the client or project on screen, or the first project this PM runs
+// Where a new task starts: the project, client or job that is open, or the client the board is filtered to. Otherwise empty.
 function taskDefaults(extra){
-  var pid=(S.view==='project'?S.project:null)||(S.view==='review'&&task(S.task)?task(S.task).project:null), cid=null;
-  if(S.view==='client') cid=S.client;
-  if(S.view==='review'&&task(S.task)) cid=taskClientId(task(S.task));
-  if(!pid && !cid){ var fp=S.projects.filter(function(p){return p.pm===S.me&&!p.archived;})[0]||S.projects.filter(function(p){return !p.archived;})[0]; if(fp){ pid=fp.id; } }
-  if(pid && !cid) cid=project(pid).clientId;
+  var pid='', cid='', s=S.sel.length===1&&!S.picking?S.sel[0]:null, on=s&&s.k==='task'?task(s.id):S.view==='review'?task(S.task):null;
+  if(s && s.k==='project') pid=s.id;
+  else if(s && s.k==='client') cid=s.id;
+  else if(on){ pid=on.project||''; cid=taskClientId(on); }
+  else if(S.view==='board' && client(S.bClient).id) cid=S.bClient;
+  if(pid && project(pid).id) cid=project(pid).clientId||cid; else pid='';
   if(!cid && S.clients.length===1) cid=S.clients[0].id;
-  return Object.assign({kind:'task', project:pid||'', clientId:cid||'', due:iso(d(nextFriday()))}, extra||{});
+  return Object.assign({kind:'task', project:pid, clientId:cid||'', due:iso(d(nextFriday()))}, extra||{});
 }
 function me(){ return person(S.me); }
 function isPM(){ return me().role==='pm'; }
+// PMs and the super admin run the studio: planning, announcements, delivery
+function isMgr(){ return isPM() || isAdmin(); }
 // A task can have several people. t.team holds all of them (t.who stays the first, for older code and Telegram).
 // Each person marks their own part done in t.parts; the task is done when everyone has.
 function members(t){ var m=(t&&t.team&&t.team.length)?t.team.slice():[]; if(t&&t.who&&m.indexOf(t.who)<0) m.unshift(t.who); return m; }
 function isMember(t,pid){ return !!pid && members(t).indexOf(pid)>=0; }
 function multi(t){ return members(t).length>1; }
 function partDone(t,pid){ return !!(t.parts&&t.parts[pid]); }
-function partsLeft(t){ return members(t).filter(function(p){ return !partDone(t,p); }); }
+function partsLeft(t){ return onTeam(t).filter(function(p){ return !partDone(t,p); }); }
+// The people on a job who are still in the team
+function onTeam(t){ return members(t).filter(function(p){ return !!person(p).id; }); }
 function whoLabel(t){ var m=members(t); return m.length?m.map(function(id){ return person(id).name; }).join(', '):L('Not assigned'); }
 function setTeam(t, ids){ ids=(ids||[]).filter(function(x,i,a){ return x && a.indexOf(x)===i; }); t.team=ids; t.who=ids[0]||''; var p={}; ids.forEach(function(id){ if(t.parts&&t.parts[id]) p[id]=true; }); t.parts=p; }
 // Who reviews a task: its own reviewer if set, else the project's PM, else the client's PM
@@ -317,7 +357,8 @@ function pmOf(t){ return person(reviewerId(t)); }
 function evEnd(e){ return e.until&&e.until>e.date?e.until:e.date; }
 function evOn(e, di){ return di>=e.date && di<=evEnd(e); }
 function evIn(e, a, b){ return e.date<=b && evEnd(e)>=a; }
-function canReview(t){ return !S.readonly && (isPM() || reviewerId(t)===S.me); }
+// PMs review; the super admin can too, except their own work
+function canReview(t){ return !S.readonly && (isPM() || reviewerId(t)===S.me || (isAdmin() && !isMember(t,S.me))); }
 function crew(){ return S.people.filter(function(p){return p.role==='designer'||p.role==='video';}); }
 function isExec(){ return me().role==='exec'; }
 // Super admin (Tulgaa): opens anyone's account without their PIN and manages the team. The role itself stays as it is.
@@ -338,7 +379,27 @@ function projStatus(pid){
   if(ts.some(function(t){return t.status==='review';})) return 'review';
   return 'doing';
 }
-function active(pid){ return S.tasks.filter(function(t){return isMember(t,pid) && t.status!=='done' && !partDone(t,pid);}).length; }
+function active(pid){ return S.tasks.filter(function(t){return isMember(t,pid) && t.status!=='done' && !partDone(t,pid) && !shelved(t);}).length; }
+// Jobs of an archived project or client are off everyone's list until it is restored
+function shelved(t){ var p=t.project?project(t.project):NOPROJ; return !!(p.id && p.archived) || !!client(taskClientId(t)).archived; }
+// Every job approved, not yet handed to the client (repeating projects never end by themselves)
+function readyToDeliver(){ return S.projects.filter(function(p){ if(p.archived || p.delivered || p.recur) return false; var ts=S.tasks.filter(function(t){ return t.project===p.id; }); return ts.length>0 && ts.every(function(t){ return t.status==='done'; }); }); }
+// On leave today: the last day of it, or ''
+function awayUntil(pid){ var t=iso(TODAY), out=''; S.events.forEach(function(e){ if(e.kind==='off' && e.who!=='all' && (e.who||[]).indexOf(pid)>=0 && evOn(e,t) && evEnd(e)>out) out=evEnd(e); }); return out; }
+// ---------- Questions nobody has read yet ----------
+// t.read = {personId: time they last opened the messages}. Writing yourself counts as reading. Older than two weeks is left alone.
+function unread(t){
+  if(!(isMember(t,S.me) || reviewerId(t)===S.me)) return 0;
+  var th=t.thread||[], from=(t.read&&t.read[S.me])||'', old=new Date(Date.now()-14*864e5).toISOString();
+  th.forEach(function(m){ if(m.by===S.me && String(m.at)>from) from=String(m.at); });
+  if(old>from) from=old;
+  return th.filter(function(m){ return m.by!==S.me && String(m.at)>from; }).length;
+}
+function markRead(t){
+  if(!t || S.readonly || actingAs() || !unread(t)) return;
+  var at=new Date().toISOString(); (t.thread||[]).forEach(function(m){ if(String(m.at)>at) at=String(m.at); });
+  if(!t.read){ t.read={}; t.read[S.me]=at; saveFields('tasks',t,['read']); } else { t.read[S.me]=at; setPath('tasks', t, ['read',S.me], at); }
+}
 function seenBy(a,pid){ return !!(a.seen && a.seen[pid]); }
 
 // ================= Drive links =================
@@ -366,8 +427,9 @@ function toast(m, undo){
 // t.order = {personId: position}. Jobs nobody has placed yet sit on top, most urgent first, until a PM places them.
 function qPos(t,pid){ var o=t.order&&t.order[pid]; return typeof o==='number'?o:null; }
 function queueOf(pid){
-  var list=S.tasks.filter(function(t){ return isMember(t,pid) && (t.status==='todo'||t.status==='doing') && !partDone(t,pid); });
-  return list.sort(function(a,b){ var x=qPos(a,pid), y=qPos(b,pid); if(x==null&&y==null) return rank(a)-rank(b); if(x==null) return -1; if(y==null) return 1; return x-y; });
+  var list=S.tasks.filter(function(t){ return isMember(t,pid) && (t.status==='todo'||t.status==='doing') && !partDone(t,pid) && !shelved(t); });
+  // work that came back with notes always comes first
+  return list.sort(function(a,b){ var c=changesAsked(b)-changesAsked(a); if(c) return c; var x=qPos(a,pid), y=qPos(b,pid); if(x==null&&y==null) return rank(a)-rank(b); if(x==null) return -1; if(y==null) return 1; return x-y; });
 }
 // Put a job at place i of a person's queue. Renumbers that queue and saves only the jobs that moved.
 function placeInQueue(t,pid,i){

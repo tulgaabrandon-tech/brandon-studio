@@ -48,6 +48,7 @@ function wsList(){
   return WORKSPACES.filter(function(w){
     if(w.id==='money') return hasFinance();
     if(isPM()) return true;
+    if(w.id==='planning') return isMgr();
     if(isExec()) return w.id==='today'||w.id==='production';
     return w.id==='today'||w.id==='production';
   });
@@ -64,7 +65,8 @@ function wsGo(id){
   S.trail=[]; S.sel=[]; go(wsHome(id));
 }
 function wsCount(id){
-  if(id==='today' && isPM()) return S.tasks.filter(function(t){ return t.status==='review' && (reviewerId(t)===S.me || (isPM() && unassigned(t))); }).length;
+  // what is waiting for you: decisions (PMs) and questions you have not opened
+  if(id==='today') return (isPM()?toReview().length:0)+S.tasks.filter(function(t){ return !shelved(t) && unread(t); }).length;
   return 0;
 }
 function wsSwitcher(){
@@ -82,7 +84,7 @@ function frameHtml(content, entering){
   h+='<div class="canvas" id="canvas"><main class="page'+(entering?' enter':'')+(S.view==='finance'||S.view==='board'?' wide':'')+'">'+content+'</main></div>';
   h+='</div>';
   // details: a dialog in the middle of the screen, only while something is open
-  if(side) h+='<div class="dlg-ov" data-act="selclear"></div><div class="side dlg" id="insp" role="dialog" aria-modal="true" aria-label="'+esc(L('Details'))+'"><button class="icon-btn sm side-x" data-act="selclear" aria-label="'+esc(L('Close'))+'" title="'+esc(L('Close'))+' (Esc)">'+ICON.x+'</button><div class="side-b">'+side+'</div></div>';
+  if(side) h+='<div class="dlg-ov" data-act="selclear"></div><div class="side dlg" id="insp" role="dialog" aria-modal="true" tabindex="-1" aria-label="'+esc(L('Details'))+'"><button class="icon-btn sm side-x" data-act="selclear" aria-label="'+esc(L('Close'))+'" title="'+esc(L('Close'))+' (Esc)">'+ICON.x+'</button><div class="side-b">'+side+'</div></div>';
   if(small) h+=bottomNav();
   h+=selBars();
   return h;
@@ -95,15 +97,15 @@ function newItems(ws){
   if(!isExec()) out.push({act:'newtask', icon:ICON.check, label:L('New task'), key:'N'});
   if(canCreate()) out.push({act:'newproj', icon:ICON.folder, label:L('New project')});
   if(canCreateClient()) out.push({act:'newclient', icon:ICON.users, label:L('New client')});
-  if(isPM()) out.push({act:'newevent', icon:ICON.cal, label:L('Add to planner')});
-  if(isPM()) out.push({act:'announce', icon:ICON.mega, label:L('Announce')});
+  if(isMgr()) out.push({act:'newevent', icon:ICON.cal, label:L('Add to planner')});
+  if(isMgr()) out.push({act:'announce', icon:ICON.mega, label:L('Announce')});
   if(ws==='money' && FIN.unlocked) out.push({act:'ftxnew', icon:ICON.wallet||ICON.plus, label:L('Add transaction')});
   return out;
 }
 function newMenuHtml(items){ return '<div class="menu rail-menu" role="menu" aria-label="'+esc(L('New'))+'">'+items.map(function(x){ return '<button class="menu-item" role="menuitem" data-act="'+x.act+'">'+x.icon+'<span>'+esc(x.label)+'</span>'+(x.key?'<kbd>'+x.key+'</kbd>':'')+'</button>'; }).join('')+'</div>'; }
 function newKind(ws){
   if(S.readonly) return null;
-  if(ws==='planning') return isPM()?{label:L('Add to planner'), run:function(){ openModal({kind:'event'}); }}:null;
+  if(ws==='planning') return isMgr()?{label:L('Add to planner'), run:function(){ openModal({kind:'event'}); }}:null;
   if(ws==='money') return FIN.unlocked?{label:L('Add transaction'), run:function(){ var b=document.createElement('button'); b.dataset.act='ftxnew'; finAction('ftxnew',b); }}:null;
   if(isExec()) return null;
   return {label:L('New task'), run:function(){ openModal(taskDefaults()); }};
@@ -142,10 +144,10 @@ function selectables(k){
 function openSel(){
   if(S.sel.length!==1) return;
   var s=S.sel[0], el=document.querySelector('#canvas [data-id="'+cssEsc(s.id)+'"][data-act]')||document.querySelector('[data-id="'+cssEsc(s.id)+'"][data-act]');
-  if(s.k==='task'){ var t=task(s.id); if(!t) return; if(t.versions.length){ S.task=t.id; S.ver=null; pushGo('review'); } else openTask(t); return; }
+  if(s.k==='task'){ var t=task(s.id); if(!t) return; if(t.versions.length){ S.task=t.id; S.ver=null; pushGo('review'); } else revealTask(t.id); return; }
   if(s.k==='project'){ openProject(s.id); return; }
   if(s.k==='client'){ openClient(s.id); return; }
-  if(s.k==='person'){ openModal(taskDefaults({who:s.id})); return; }
+  if(s.k==='person'){ openModal(taskDefaults({who:s.id, team:[s.id]})); return; }
   if(el){ S.bypass=true; el.click(); S.bypass=false; }
 }
 function cssEsc(s){ return String(s).replace(/["\\]/g,'\\$&'); }
@@ -210,7 +212,7 @@ function taskBarActs(s){
   }
   if(s.k==='project'){ out.push({label:L('Open'), attrs:'data-act="openproj" data-id="'+esc(s.id)+'" data-nosel="1"', primary:true, key:'↵'}); if(!S.readonly) out.push({label:L('New task'), attrs:'data-act="newtask" data-proj="'+esc(s.id)+'"'}); }
   if(s.k==='client'){ out.push({label:L('Open'), attrs:'data-act="openclient" data-id="'+esc(s.id)+'" data-nosel="1"', primary:true, key:'↵'}); if(!S.readonly) out.push({label:L('New task'), attrs:'data-act="newtask" data-client="'+esc(s.id)+'"'}); }
-  if(s.k==='event' && isPM() && !S.readonly) out.push({label:L('Edit all fields'), attrs:'data-act="editevent" data-id="'+esc(s.id)+'" data-nosel="1"', primary:true, key:'↵'});
+  if(s.k==='event' && isMgr() && !S.readonly) out.push({label:L('Edit all fields'), attrs:'data-act="editevent" data-id="'+esc(s.id)+'" data-nosel="1"', primary:true, key:'↵'});
   if(s.k==='person' && !S.readonly && !isExec()) out.push({label:L('Assign a task'), attrs:'data-act="selopen"', primary:true, key:'↵'});
   if(s.k==='tx') out.push({label:L('Edit all fields'), attrs:'data-act="ftxedit" data-id="'+esc(s.id)+'" data-nosel="1"', primary:true, key:'↵'});
   if(s.k==='deal') out.push({label:L('Open'), attrs:'data-act="fdeal" data-id="'+esc(s.id)+'" data-nosel="1"', primary:true, key:'↵'});
@@ -244,9 +246,12 @@ function insTask(id){
   var vbI=S.readonly?null:(isMember(t,S.me)?verb(t):null), acts='';
   if(t.status==='review' && canReview(t) && v) acts+='<button class="btn primary sm" data-act="openreview" data-id="'+esc(t.id)+'" data-nosel="1">'+ICON.eye+esc(L('Review'))+'</button>';
   else if(vbI) acts+='<button class="btn primary sm" data-act="'+vbI.act+'" data-id="'+esc(t.id)+'">'+esc(vbI.label)+'</button>';
+  if(vbI&&vbI.act==='partdone') acts+='<button class="btn sm" data-act="submit" data-id="'+esc(t.id)+'">'+esc(L('Send your work'))+'</button>';
+  if(canTakeBack(t)) acts+='<button class="btn sm" data-act="takeback" data-id="'+esc(t.id)+'">'+esc(L('Take back'))+'</button>';
+  if(t.status==='done' && canManage()) acts+='<button class="btn sm" data-act="reopen" data-id="'+esc(t.id)+'">'+esc(L('Reopen'))+'</button>';
   if(canStop(t)) acts+='<button class="btn sm" data-act="stop" data-id="'+esc(t.id)+'">'+esc(L('Stop'))+'</button>';
   if(v && !(t.status==='review' && canReview(t))) acts+='<button class="btn sm" data-act="openreview" data-id="'+esc(t.id)+'" data-nosel="1">'+esc(L('Open viewer'))+'</button>';
-  acts+=moreMenu([ed?moreItem('data-act="info" data-id="'+esc(t.id)+'" data-nosel="1"', L('Edit all fields')):'', vbI&&vbI.act==='partdone'?moreItem('data-act="submit" data-id="'+esc(t.id)+'"', L('Send your work')):'', moreItem('data-act="thread" data-id="'+esc(t.id)+'"', L('Open thread')), canManage()&&mem.length&&(t.status==='todo'||t.status==='doing')?moreItem('data-act="qtop" data-id="'+esc(t.id)+'"', L('Move to top')):'', canManage()&&mem.length&&(t.status==='todo'||t.status==='doing')?moreItem('data-act="qbottom" data-id="'+esc(t.id)+'"', L('Move to bottom')):'', canDeleteTask(t)?moreItem('data-act="insdel" data-id="'+esc(t.id)+'"', L('Delete'), true):'']);
+  acts+=moreMenu([ed?moreItem('data-act="info" data-id="'+esc(t.id)+'" data-nosel="1"', L('Edit all fields')):'', canManage()&&t.status!=='done'?moreItem('data-act="markdone" data-id="'+esc(t.id)+'"', L('Mark as done')):'', moreItem('data-act="thread" data-id="'+esc(t.id)+'"', L('Open thread')), canManage()&&mem.length&&(t.status==='todo'||t.status==='doing')?moreItem('data-act="qtop" data-id="'+esc(t.id)+'"', L('Move to top')):'', canManage()&&mem.length&&(t.status==='todo'||t.status==='doing')?moreItem('data-act="qbottom" data-id="'+esc(t.id)+'"', L('Move to bottom')):'', canDeleteTask(t)?moreItem('data-act="insdel" data-id="'+esc(t.id)+'"', L('Delete'), true):'']);
   h+='<div class="sp-acts">'+acts+'</div>';
   if(v){ var nc=(v.comments||[]).length;
     h+='<button class="sp-prev" data-act="openreview" data-id="'+esc(t.id)+'" data-nosel="1" aria-label="'+esc(L('Open the work full size'))+'">'+coverHtml(t)+'</button><p class="sp-cap muted">v'+t.versions.length+' · '+esc(person(v.by||t.who).name)+' · '+esc(short(v.date))+(nc?' · '+esc(L('{n} notes',{n:nc})):'')+'</p>';
@@ -291,7 +296,7 @@ function insProject(id){
   h+=sideTitleInput(k+'name', p.name||p.client, ed);
   h+='<div class="sp-state">'+chip(projStatus(p.id))+'<span class="muted">'+esc(L('{a}/{b} done',{a:dn,b:ts.length}))+'</span></div>'+wavy(ts.length?dn/ts.length:0, '');
   var allDone=ts.length&&dn===ts.length;
-  h+='<div class="sp-acts">'+(!p.delivered&&allDone&&isPM()&&!S.readonly?'<button class="btn primary sm" data-act="deliver" data-id="'+esc(p.id)+'">'+esc(L('Deliver to client'))+'</button>':'')+(S.readonly?'':'<button class="btn sm" data-act="newtask" data-proj="'+esc(p.id)+'">'+ICON.plus+esc(L('New task'))+'</button>')+
+  h+='<div class="sp-acts">'+(!p.delivered&&allDone&&!p.recur&&canManage()?'<button class="btn primary sm" data-act="deliver" data-id="'+esc(p.id)+'">'+esc(L('Deliver to client'))+'</button>':'')+(S.readonly?'':'<button class="btn sm" data-act="newtask" data-proj="'+esc(p.id)+'">'+ICON.plus+esc(L('New task'))+'</button>')+
     moreMenu([ed?moreItem('data-act="editproj" data-id="'+esc(p.id)+'"', L('Edit all fields')):'', safeUrl(p.drive)?'<a class="menu-item" role="menuitem" href="'+esc(safeUrl(p.drive))+'" target="_blank" rel="noopener">'+esc(L('Open Drive folder'))+'</a>':''])+'</div>';
   h+='<div class="sp-props">'+
     insRow(L('Client'), '<select class="sp-in" data-ins="'+k+'clientId"'+dis+'>'+clientOpts(p.clientId, !client(p.clientId).id)+'</select>')+
@@ -300,9 +305,11 @@ function insProject(id){
     insRow(L('Contact'), '<input class="sp-in" data-ins="'+k+'contact" value="'+esc(p.contact||'')+'" placeholder="'+esc(L('Name and phone'))+'"'+dis+'>')+
     insRow(L('Drive folder'), '<input class="sp-in" data-ins="'+k+'drive" value="'+esc(p.drive||'')+'" inputmode="url" placeholder="'+esc(L('Paste the Drive folder link'))+'"'+dis+'>')+
   '</div>';
+  if(p.archived||client(p.clientId).archived) h+='<p class="sp-ok muted">'+esc(L('Archived'))+(ed&&p.archived?' <button class="lnk" data-act="unarchive" data-k="project" data-id="'+esc(p.id)+'">'+esc(L('Restore'))+'</button>':'')+'</p>';
+  if(p.recur) h+='<p class="sp-ok muted">'+esc(L(p.recur.every==='month'?'Repeats every month':'Repeats every week')+': '+(p.recur.items||[]).map(function(x){ return x[0]; }).join(', '))+(ed?' <button class="lnk" data-act="editproj" data-id="'+esc(p.id)+'">'+esc(L('Change'))+'</button>':'')+'</p>';
   h+=insSec(L('Brief'), '<textarea class="sp-in sp-area" rows="3" data-ins="'+k+'brief"'+dis+'>'+esc(p.brief||'')+'</textarea>');
   var team={}; ts.forEach(function(t){ if(t.status!=='done') members(t).forEach(function(w){ team[w]=(team[w]||0)+1; }); });
-  if(p.delivered) h+='<p class="sp-ok">'+ICON.check+esc(L('Delivered to the client on {d}',{d:short(p.delivered.at)}))+(safeUrl(p.delivered.link)?' · <a href="'+esc(safeUrl(p.delivered.link))+'" target="_blank" rel="noopener">'+esc(L('Link'))+'</a>':'')+'</p>';
+  if(p.delivered) h+='<p class="sp-ok">'+ICON.check+esc(L('Delivered to the client on {d}',{d:short(p.delivered.at)}))+(safeUrl(p.delivered.link)?' · <a href="'+esc(safeUrl(p.delivered.link))+'" target="_blank" rel="noopener">'+esc(L('Link'))+'</a>':'')+(ed?' <button class="lnk" data-act="undeliver" data-id="'+esc(p.id)+'">'+esc(L('Undo delivery'))+'</button>':'')+'</p>';
   h+=insSec(L('Brief files'), filesBlock('projects', p, canCreate(), ed));
   if(Object.keys(team).length) h+=insSec(L('Team'), '<div class="sp-team">'+Object.keys(team).map(function(w){ return '<span class="sp-who-i">'+av(person(w))+esc(person(w).name)+' <b>'+team[w]+'</b></span>'; }).join('')+'</div>');
   h+=logBlock(logFor('project',p.id));
@@ -332,7 +339,7 @@ function insClient(id){
 }
 function insEvent(id){
   var e=S.events.filter(function(x){ return x.id===id; })[0]; if(!e) return '';
-  var ed=isPM()&&!S.readonly, dis=ed?'':' disabled', kk=KINDS[e.kind]||KINDS.meeting, k='event:'+esc(e.id)+':';
+  var ed=isMgr()&&!S.readonly, dis=ed?'':' disabled', kk=KINDS[e.kind]||KINDS.meeting, k='event:'+esc(e.id)+':';
   var h='<div class="sp-k"><span class="pdot" style="background:'+esc(kk.color)+'"></span><span>'+esc(L(kk.label))+'</span></div>'+sideTitleInput(k+'title', e.title, ed);
   h+='<div class="sp-acts">'+(ed?'<button class="btn sm" data-act="editevent" data-id="'+esc(e.id)+'" data-nosel="1">'+esc(L('Edit all fields'))+'</button>':'')+moreMenu([ed?moreItem('data-act="insdelev" data-id="'+esc(e.id)+'"', L('Delete'), true):''])+'</div>';
   h+='<div class="sp-props">'+
@@ -394,10 +401,10 @@ document.addEventListener('change', function(e){
     else if(k==='project'){ var p=project(id); if(!canEditProj(p)) return;
       if(f==='clientId'){ var bk=setProjectClient(p, v); if(bk) logChange(L('Project saved'), function(){ p.clientId=bk.clientId; p.client=bk.client; persist('projects',p); bk.tasks.forEach(function(x){ x[0].clientId=x[1]; persist('tasks',x[0]); }); }); render(); return; }
       var wasP=p[f]; p[f]=f==='drive'?safeUrl(v):v; saveFields('projects',p,[f]); logChange(L('Project saved'), function(){ p[f]=wasP; saveFields('projects',p,[f]); }); }
-    else if(k==='client'){ var c=client(id); if(!c.id||!isPM()||S.readonly) return; if(f==='name'){ var nm=v.trim(); if(!nm){ el.value=c.name; return; } var wasN=c.name; renameClient(c, nm); logChange(L('Client saved'), function(){ renameClient(c, wasN); }); render(); return; }
+    else if(k==='client'){ var c=client(id); if(!c.id||!canManage()) return; if(f==='name'){ var nm=v.trim(); if(!nm){ el.value=c.name; return; } var wasN=c.name; renameClient(c, nm); logChange(L('Client saved'), function(){ renameClient(c, wasN); }); render(); return; }
       if(f==='pm'&&!v){ render(); return; }
       var wasC=c[f]; c[f]=f==='drive'?safeUrl(v):v; saveFields('clients',c,[f]); logChange(L('Client saved'), function(){ c[f]=wasC; saveFields('clients',c,[f]); }); }
-    else if(k==='event'){ var ev=S.events.filter(function(x){ return x.id===id; })[0]; if(!ev||!isPM()||S.readonly) return; var wasE=ev[f]; ev[f]=v; persist('events',ev); logChange(L('Saved'), function(){ ev[f]=wasE; persist('events',ev); }); }
+    else if(k==='event'){ var ev=S.events.filter(function(x){ return x.id===id; })[0]; if(!ev||!isMgr()||S.readonly) return; var wasE=ev[f]; ev[f]=v; persist('events',ev); logChange(L('Saved'), function(){ ev[f]=wasE; persist('events',ev); }); }
     else if(k==='tx'){ var tx=FIN.data.fin_tx.filter(function(x){ return x.id===id; })[0]; if(!tx||S.readonly) return; var wasT=tx[f]; tx[f]=v; fpersist('fin_tx',tx); logChange(L('Saved'), function(){ tx[f]=wasT; fpersist('fin_tx',tx); }); }
     render(); return;
   }
@@ -435,14 +442,14 @@ document.addEventListener('click', function(e){
   if(a==='histundo'){ e.stopImmediatePropagation(); var hx=S.hist[+b.dataset.i]; if(hx&&hx.undo&&!hx.done){ hx.undo(); hx.done=true; render(); _toast(L('Undone')); } return; }
   if(a==='selclear'){ e.stopImmediatePropagation(); S.sel=[]; S.sidePeople=null; render(); return; }
   if(a==='sidepeople'){ e.stopImmediatePropagation(); S.sidePeople=S.sidePeople===b.dataset.id?null:b.dataset.id; render(); return; }
-  if(a==='showtask'){ e.stopImmediatePropagation(); S.sel=[]; showTask(b.dataset.id); return; }
+  if(a==='showtask'){ e.stopImmediatePropagation(); S.modal=null; S.sel=[]; showTask(b.dataset.id); return; }
   if(a==='sideinfo'){ e.stopImmediatePropagation(); var sk=b.dataset.k, sid=b.dataset.id; S.picking=false; S.sel=(S.sel.length===1&&S.sel[0].k===sk&&S.sel[0].id===sid)?[]:[{k:sk,id:sid}]; render(); return; }
   if(a==='selopen'){ e.stopImmediatePropagation(); openSel(); return; }
   if(a==='tool-select'){ e.stopImmediatePropagation(); var cv=document.getElementById('canvas'); if(cv){ cv.setAttribute('tabindex','-1'); cv.focus({preventScroll:true}); } return; }
   if(a==='railnew'){ e.stopImmediatePropagation(); S.newMenu=!S.newMenu; render(); if(S.newMenu) setTimeout(function(){ var f=document.querySelector('.rail-menu .menu-item'); if(f) f.focus(); },20); return; }
   if(a==='tool-new'){ e.stopImmediatePropagation(); var nk=newKind(wsOf(S.view)); if(nk) nk.run(); return; }
   if(a==='insdel'){ e.stopImmediatePropagation(); var gt=task(b.dataset.id); if(!canDeleteTask(gt)) return; var te=trashIt('tasks',gt); logIt('task.delete',{title:gt.title, clientId:taskClientId(gt), projectId:gt.project||''}); S.sel=[]; render(); toast(L('Task moved to the trash'), function(){ restoreTrash(te); }); return; }
-  if(a==='insdelev'){ e.stopImmediatePropagation(); var ge=S.events.filter(function(x){ return x.id===b.dataset.id; })[0]; if(!ge||!isPM()) return; destroy('events',ge.id); S.sel=[]; render(); toast(L('Removed from the planner'), function(){ add('events',ge); }); return; }
+  if(a==='insdelev'){ e.stopImmediatePropagation(); var ge=S.events.filter(function(x){ return x.id===b.dataset.id; })[0]; if(!ge||!isMgr()) return; destroy('events',ge.id); S.sel=[]; render(); toast(L('Removed from the planner'), function(){ add('events',ge); }); return; }
   if(a==='abdel'){ e.stopImmediatePropagation(); var gone=S.sel.map(function(s){ return task(s.id); }).filter(canDeleteTask); var ents=gone.map(function(t){ logIt('task.delete',{title:t.title, clientId:taskClientId(t), projectId:t.project||''}); return trashIt('tasks',t); }); S.sel=[]; render(); toast(L('Deleted {n} tasks',{n:gone.length}), function(){ ents.forEach(restoreTrash); }); return; }
   if(a==='abvat'){ e.stopImmediatePropagation(); bulkTx(function(t){ return t.type==='in'?['vat','done']:null; }); return; }
   if(!SEL_KIND[a] || b.dataset.nosel || b.closest('.taskbar,.actionbar,.insp,.insp-sheet,#modal,.lp-drawer') && !b.closest('.lp')) return;
@@ -469,7 +476,7 @@ document.addEventListener('keydown', function(e){
   var k=e.key, mod=e.metaKey||e.ctrlKey, typingNow=typing();
   if(mod && (k==='z'||k==='Z') && !typingNow && !S.modal){ e.preventDefault(); e.stopImmediatePropagation(); if(!e.shiftKey) undoLast(); return; }
   if(S.modal || S.view==='review') return;
-  if(k==='Escape' && S.sel.length){ e.stopImmediatePropagation(); S.sel=[]; render(); return; }
+  if(k==='Escape' && S.sel.length){ e.stopImmediatePropagation(); if(typingNow) document.activeElement.blur(); S.sel=[]; render(); return; }
   if(typingNow) return;
   if(mod && (k==='a'||k==='A')){ var kind=S.sel.length?S.sel[0].k:(wsOf(S.view)==='money'?'tx':'task'), els=selectables(kind); if(els.length){ e.preventDefault(); e.stopImmediatePropagation(); S.sel=els.map(function(x){ return {k:kind,id:x.dataset.id}; }); render(); } return; }
   if(mod || e.altKey) return;
@@ -491,3 +498,36 @@ document.addEventListener('keydown', function(e){
 var _go=go;
 go=function(v){ var from=S.view; if(from && from!=='review' && from!=='settings' && wsOf(v)!==wsOf(from)){ S.wsLast[wsOf(from)]=from; } if(wsOf(v)!==wsOf(from)) S.sel=[]; else if(v!==from) S.sel=[]; _go(v); var cv=document.getElementById('canvas'); if(cv) cv.scrollTop=0; };
 if(window.__store) window.__bo={S:S, task:task, FIN:FIN}; // test hook, only with the local test mock
+
+
+// ---------- after every render ----------
+// One render at a time: a field that saves itself while it is being removed asks for the next one instead of starting inside this one.
+var _render=render, IN_R=false, AGAIN_R=false;
+render=function(){
+  if(IN_R){ AGAIN_R=true; return; }
+  IN_R=true; try{ _render(); } finally { IN_R=false; }
+  if(AGAIN_R){ AGAIN_R=false; render(); return; }
+  dialogFocus();
+  // the open job's messages count as read while someone is looking at them
+  var rt=S.modal&&S.modal.kind==='thread'?task(S.modal.id):!S.modal&&S.me&&S.sel.length===1&&!S.picking&&S.sel[0].k==='task'?task(S.sel[0].id):null;
+  if(rt && unread(rt) && !document.hidden) setTimeout(function(){ markRead(rt); },0);
+};
+// Keyboard and screen reader: focus goes into a dialog when it opens, stays in it, and returns to where it was
+var DLG='', BACK_TO=null, LAST_F=null;
+function dialogEl(){ return S.modal?document.querySelector('#modal .modal'):document.querySelector('.side.dlg'); }
+document.addEventListener('focusin', function(e){ var b=e.target.closest&&e.target.closest('#root [data-act]'); if(b && !b.closest('.side.dlg')) LAST_F={a:b.dataset.act, id:b.dataset.id||''}; });
+function dialogFocus(){
+  var el=dialogEl(), key=!el?'':S.modal?'m:'+S.modal.kind:S.sel.length?'s:'+S.sel[0].k+S.sel[0].id:'';
+  if(key===DLG) return;
+  if(!DLG && key) BACK_TO=LAST_F;
+  DLG=key;
+  if(key){ if(!el.contains(document.activeElement)) el.focus({preventScroll:true}); return; }
+  var b=BACK_TO&&document.querySelector('#root [data-act="'+BACK_TO.a+'"]'+(BACK_TO.id?'[data-id="'+cssEsc(BACK_TO.id)+'"]':'')); BACK_TO=null;
+  if(b && (document.activeElement===document.body || !document.activeElement)) b.focus({preventScroll:true});
+}
+document.addEventListener('keydown', function(e){
+  if(e.key!=='Tab' || S.palette) return; var el=dialogEl(); if(!el) return;
+  var f=Array.prototype.filter.call(el.querySelectorAll('button,a[href],input,select,textarea,summary,[tabindex="0"]'), function(x){ return !x.disabled && x.offsetParent!==null; }); if(!f.length) return;
+  var i=f.indexOf(document.activeElement);
+  if(e.shiftKey ? i<=0 : (i===f.length-1 || i<0)){ e.preventDefault(); f[e.shiftKey?f.length-1:0].focus(); }
+}, true);

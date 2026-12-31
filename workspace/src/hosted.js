@@ -6,7 +6,7 @@ function supaDB(sb, table){
   var cache={}, listeners={}, noRpc=false;
   function snap(col){ var m=cache[col]||{}; return {docs:Object.keys(m).map(function(id){ var v=m[id]; return {id:id, exists:true, data:function(){ return v; }, metadata:{fromCache:false}}; }), metadata:{fromCache:false, hasPendingWrites:false}}; }
   function emit(col){ (listeners[col]||[]).forEach(function(l){ l(snap(col)); }); }
-  function chk(r){ if(r && r.error){ var e=r.error; throw {code:(e.code==='42501'||/permission|policy/i.test(e.message||''))?'invalid_argument':'unavailable', message:e.message}; } return r; }
+  function chk(r){ if(r && r.error){ var e=r.error; throw {code:(e.code==='42501'||/permission|policy/i.test(e.message||''))?'invalid_argument':'unavailable', pg:e.code||'', message:e.message}; } return r; }
   sb.channel(table+'-live').on('postgres_changes', {event:'*', schema:'public', table:table}, function(p){
     var r=(p.new&&p.new.col)?p.new:p.old; if(!r||!r.col) return;
     cache[r.col]=cache[r.col]||{};
@@ -17,6 +17,7 @@ function supaDB(sb, table){
   function split(path){ var i=path.indexOf('/'); return [path.slice(0,i), path.slice(i+1)]; }
   function row(col,id,data){ return {col:col, id:id, data:data, updated_at:new Date().toISOString()}; }
   return {
+    reload:function(){ return Promise.all(Object.keys(listeners).map(function(c){ return load(c).catch(function(){}); })); },
     collection:function(col){ return { onSnapshot:function(cb, err){ (listeners[col]=listeners[col]||[]).push(cb); load(col).catch(function(e){ if(err) err(e); }); return function(){}; } }; },
     doc:function(path){
       var p=split(path), col=p[0], id=p[1];
@@ -119,8 +120,10 @@ function openDeepLink(){
   var m=/task=([\w-]+)/.exec(location.hash||''); if(!m||!S.me) return;
   var t=task(m[1]); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){ location.hash=''; }
   if(!t) return;
-  if(t.versions.length){ S.task=t.id; S.ver=null; pushGo('review'); } else openTask(t);
+  if(t.versions.length){ S.task=t.id; S.ver=null; pushGo('review'); } else revealTask(t.id);
 }
+// a Telegram link tapped while the studio is already open
+window.addEventListener('hashchange', function(){ if(S.me) openDeepLink(); });
 
 // ================= Telegram =================
 function tgOn(){ return !!CFG.botUsername; }

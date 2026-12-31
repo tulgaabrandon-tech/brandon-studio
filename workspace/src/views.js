@@ -13,7 +13,7 @@ function verb(t){
   return null;
 }
 function sentence(t){
-  if(multi(t) && isMember(t,S.me) && t.status!=='done' && partDone(t,S.me)){ var left=partsLeft(t); return left.length?L('Your part is done. Waiting for {names}.',{names:left.map(function(id){ return person(id).name; }).join(', ')}):L('Approved'); }
+  if(multi(t) && isMember(t,S.me) && t.status!=='done' && partDone(t,S.me)){ var left=partsLeft(t); return left.length?L('Your part is done. Waiting for {names}.',{names:left.map(function(id){ return person(id).name; }).join(', ')}):t.status==='review'?L('Waiting for {name} to review',{name:pmOf(t).name}):L('Approved'); }
   if(t.status==='review' && unassigned(t)) return L('Waiting for a PM to review');
   if(changesAsked(t)) return L('{name} asked for changes',{name:pmOf(t).name});
   if(t.status==='doing') return L('You are working on this');
@@ -71,10 +71,10 @@ function render(){
   if(isAdmin() && S.admin!==S.me) setAdmin(S.me);
   if(!S.view) S.view=home();
   var allowed=isExec()?['dash','board','review','finance']:isPM()?null:['home','board','review','finance'];
-  if(allowed && isAdmin()) allowed=allowed.concat(['settings','trash']);
+  if(allowed && isAdmin()) allowed=allowed.concat(['settings','trash','agency']);
   if(allowed && allowed.indexOf(S.view)<0) S.view=home();
   if(S.view==='finance' && !hasFinance()) S.view=home();
-  if(S.ready && isPM() && !S.recurDone){ S.recurDone=true; setTimeout(runRecurring,400); }
+  if(S.ready && isMgr() && !S.recurDone){ S.recurDone=true; setTimeout(runRecurring,400); }
   if(S.ready && canManage() && !S.purged){ S.purged=true; setTimeout(purgeTrash,800); }
   if(S.lastView!==S.view+'|'+S.me){ S.enterUntil=Date.now()+650; S.lastView=S.view+'|'+S.me; }
   var entering = Date.now()<(S.enterUntil||0);
@@ -143,7 +143,7 @@ function vSetup(){ return '<div class="login"><div class="login-h"><span class="
 
 // ================= Designer / videographer =================
 function vHome(){
-  var u=me(), mine=S.tasks.filter(function(t){return isMember(t,u.id);});
+  var u=me(), mine=S.tasks.filter(function(t){return isMember(t,u.id) && !shelved(t);});
   var q=queueOf(u.id);
   var waiting=mine.filter(function(t){return t.status==='review' || ((t.status==='todo'||t.status==='doing') && partDone(t,u.id));});
   var done=mine.filter(function(t){return t.status==='done';});
@@ -151,13 +151,33 @@ function vHome(){
   var lede = !q.length ? '' : fix.length ? L('{name} sent notes back. Fix them first, the rest can wait.',{name:pmOf(fix[0]).name}) : L('{n} jobs, in the order your PM set. Start with the first one.',{n:q.length});
   var h='<header><div class="eyebrow">'+esc(today())+'</div><h1 class="display">'+esc(greeting())+', '+esc(u.name)+'<span class="dot">.</span></h1>'+(lede?'<p class="lede">'+esc(lede)+'</p>':'')+'</header>';
   h+=annBlock();
-  if(!q.length && !waiting.length) h+=zeroBlock();
+  h+=questionsBlock();
+  if(!q.length && !waiting.length) h+=mine.length?zeroBlock():newHereBlock();
   if(q.length) h+='<div class="jgrid">'+q.map(function(t,i){ return jobCard(t,{col:u.id, own:true, first:i===0}); }).join('')+'</div>';
   if(waiting.length) h+='<div class="sec"><h3>'+esc(L('In review'))+'</h3><span class="muted">'+esc(L("You don't need to do anything"))+'</span></div><div class="jgrid">'+waiting.map(function(t){ return jobCard(t,{col:u.id}); }).join('')+'</div>';
   h+=agendaBlock();
   h+=wallBlock();
   if(done.length) h+='<details class="done"><summary>'+esc(L('Completed {n}',{n:done.length}))+'</summary><div class="rows">'+done.slice(-20).reverse().map(row).join('')+'</div></details>';
   return h;
+}
+// Somebody's first day: say what will happen here
+function newHereBlock(){
+  return '<section class="card first-day"><b>'+esc(L('Welcome! Your jobs will show up here.'))+'</b><p>'+esc(L('Your PM puts them in order. Press Start on the first one, send your work when it is ready, and the PM answers with notes or approves it. You can also add your own job with the red +.'))+'</p></section>';
+}
+// Messages you have not opened yet, on jobs you do or review
+function questionsBlock(){
+  var list=S.tasks.filter(function(t){ return !shelved(t) && unread(t); }).sort(function(a,b){ return String(b.thread[b.thread.length-1].at).localeCompare(String(a.thread[a.thread.length-1].at)); });
+  if(!list.length) return '';
+  return '<div class="sec"><h3>'+esc(L('Questions for you'))+'</h3><span class="muted">'+list.length+'</span></div><div class="rows">'+list.slice(0,8).map(function(t){
+    var m=t.thread.filter(function(x){ return x.by!==S.me; }).pop();
+    return '<button class="rw rw-btn" data-act="showtask" data-id="'+esc(t.id)+'">'+av(person(m.by))+'<span class="rw-m"><b>'+esc(m.text)+'</b><span class="muted">'+esc(person(m.by).name+' · '+t.title+' · '+taskProj(t).client)+'</span></span><span class="jc-q">'+ICON.chat+unread(t)+'</span></button>'; }).join('')+'</div>';
+}
+// Projects with every job approved: the last step is the client
+function readyBlock(list){
+  if(!list.length) return '';
+  return '<div class="sec"><h3>'+esc(L('Ready to deliver'))+'</h3><span class="muted">'+list.length+'</span></div><div class="rows">'+list.map(function(p){
+    var n=S.tasks.filter(function(t){ return t.project===p.id; }).length;
+    return '<div class="rw"><span class="pdot" style="background:'+esc(p.color)+'"></span><button class="rw-m" data-act="sideinfo" data-k="project" data-id="'+esc(p.id)+'"><b>'+esc(p.name||p.client)+'</b><span class="muted">'+esc(p.client+' · '+L('all {n} jobs approved',{n:n}))+'</span></button>'+(canManage()?'<button class="btn sm primary" data-act="deliver" data-id="'+esc(p.id)+'">'+esc(L('Deliver'))+'</button>':'')+'</div>'; }).join('')+'</div>';
 }
 // ================= Job cards =================
 function jobState(t, pid){
@@ -170,7 +190,7 @@ function jobState(t, pid){
 // o: col (whose queue), drag (PM can move it), own (the person's own card, with Start/Stop), mini (no picture)
 function jobCard(t, o){
   o=o||{};
-  var p=taskProj(t), due=dueLabel(t.due), c=cover(t), st=jobState(t,o.col), mem=members(t), cl=client(p.clientId||taskClientId(t));
+  var p=taskProj(t), due=dueLabel(t.due), c=cover(t), st=jobState(t,o.col), mem=members(t), nq=unread(t), cl=client(p.clientId||taskClientId(t));
   var art=o.mini?'':'<span class="jc-art" style="--c:'+esc(p.color)+'">'+(c&&c.src?'<img src="'+esc(c.src)+'" alt="" loading="lazy">':'<span class="jc-mono">'+(cl.logo?clientMark(cl,true):esc(initials(p.client||'?')))+'</span>')+(changesAsked(t)?'<span class="jc-flag">'+ICON.pin+esc(L('{n} notes',{n:last(t).comments.length}))+'</span>':'')+'</span>';
   var foot='';
   if(o.own && !S.readonly){
@@ -179,72 +199,104 @@ function jobCard(t, o){
     if(canStop(t)) foot+='<button class="btn sm ghost" data-act="stop" data-id="'+esc(t.id)+'">'+esc(L('Stop'))+'</button>';
   }
   return '<article class="jc'+(o.mini?' jc-sm':'')+(st.k==='work'?' on':'')+(st.k==='rev'||st.k==='done'?' quiet':'')+'"'+(o.drag?' data-jc="'+esc(t.id)+'" data-col="'+esc(o.col||'')+'"':'')+'>'+
-    '<button class="jc-o" data-act="info" data-id="'+esc(t.id)+'">'+art+
+    '<button class="jc-o" data-act="'+(o.act||'info')+'" data-id="'+esc(t.id)+'">'+art+
       '<span class="jc-b">'+(o.ctx==='who'?'<span class="jc-k jc-who">'+(mem.length?av(person(mem[0])):'')+'<span>'+esc(mem.length?whoLabel(t):L('Not assigned'))+'</span></span>':'<span class="jc-k"><span class="pdot" style="background:'+esc(p.color)+'"></span><span>'+esc(p.client+(p.name?' · '+p.name:''))+'</span></span>')+'<b class="jc-t">'+esc(t.title)+'</b>'+
-      '<span class="jc-m"><span class="jc-st t-'+st.k+'">'+(st.k==='work'?'<span class="pulse"></span>':'<span class="dot"></span>')+esc(st.label)+'</span>'+(st.k==='done'||st.k==='rev'?'':'<span class="jc-due'+(due.tone==='red'?' red':'')+'">'+esc(due.t)+'</span>')+(mem.length>1&&o.ctx!=='who'?'<span class="jc-avs" title="'+esc(mem.map(function(id){ return person(id).name; }).join(', '))+'">'+mem.slice(0,3).map(function(id){ return av(person(id)); }).join('')+(mem.length>3?'<i>+'+(mem.length-3)+'</i>':'')+'</span>':'')+'</span></span></button>'+
+      '<span class="jc-m"><span class="jc-st t-'+st.k+'">'+(st.k==='work'?'<span class="pulse"></span>':'<span class="dot"></span>')+esc(st.label)+'</span>'+(st.k==='done'||st.k==='rev'?'':'<span class="jc-due'+(due.tone==='red'?' red':'')+'">'+esc(due.t)+'</span>')+(nq?'<span class="jc-q" title="'+esc(L('{n} new questions',{n:nq}))+'">'+ICON.chat+nq+'<span class="sr"> '+esc(L('{n} new questions',{n:nq}))+'</span></span>':'')+(mem.length>1&&o.ctx!=='who'?'<span class="jc-avs" title="'+esc(mem.map(function(id){ return person(id).name; }).join(', '))+'">'+mem.slice(0,3).map(function(id){ return av(person(id)); }).join('')+(mem.length>3?'<i>+'+(mem.length-3)+'</i>':'')+'</span>':'')+'</span></span></button>'+
     (foot?'<div class="jc-f">'+foot+'</div>':'')+
   '</article>';
 }
 // ================= Production: one column per executor, cards in priority order =================
 S.boardMore={}; S.boardRev={}; S.bGroup='person'; S.bClient=''; S.bQ='';
 // Open a project or client: the board filtered to that client, grouped by project, with its details in the dialog
-function openProject(id){ var p=project(id); if(!p.id) return; S.bGroup='project'; S.bClient=p.clientId||''; S.bQ=''; var go2=S.view!=='board'; if(go2) go('board'); S.picking=false; S.sel=[{k:'project',id:id}]; if(!go2) render(); }
-function openClient(id){ if(!client(id).id) return; S.bClient=id; S.bQ=''; var go2=S.view!=='board'; if(go2) go('board'); S.picking=false; S.sel=[{k:'client',id:id}]; if(!go2) render(); }
+var ARCHIVE='*archived';
+function toBoard(sel){ var go2=S.view!=='board'; S.bQ=''; S.modal=null; if(go2) go('board'); S.picking=false; S.sel=sel?[sel]:[]; if(!go2) render(); }
+function openProject(id){ var p=project(id); if(!p.id) return; S.bGroup='project'; S.bClient=p.archived||client(p.clientId).archived?ARCHIVE:p.clientId||''; S.pOpen[id]=true; toBoard({k:'project',id:id}); }
+function openClient(id){ var c=client(id); if(!c.id) return; S.bClient=c.archived?ARCHIVE:id; toBoard({k:'client',id:id}); }
+// Open one job's details from anywhere: search, a Telegram link, the calendar
+function revealTask(id){ if(!task(id)) return; if(S.view==='review'||S.view==='finance'||S.view==='settings'||S.view==='trash') go(home()); S.picking=false; S.sidePeople=null; S.sel=[{k:'task',id:id}]; render(); }
+S.pOpen={};
 function bMatch(t){
+  if(shelved(t)) return false;
   if(S.bClient && taskClientId(t)!==S.bClient) return false;
   if(S.bQ){ var p=taskProj(t); if(nrm(t.title+' '+p.client+' '+(p.name||'')+' '+whoLabel(t)).indexOf(nrm(S.bQ))<0) return false; }
   return true;
 }
 function vBoard(){
-  var can=canManage(), byP=S.bGroup==='project', c=client(S.bClient);
+  if(S.bClient && S.bClient!==ARCHIVE && (!client(S.bClient).id || client(S.bClient).archived)) S.bClient='';
+  var can=canManage(), byP=S.bGroup==='project', c=client(S.bClient), arch=S.bClient===ARCHIVE;
+  var nArch=S.clients.filter(function(x){ return x.archived; }).length+S.projects.filter(function(x){ return x.archived && !client(x.clientId).archived; }).length;
   var open=function(t){ return t.status==='todo'||t.status==='doing'; };
-  var h='<header class="b-head"><div class="eyebrow">'+esc(L('Production'))+'</div><h1 class="display">'+esc(byP?L('Projects'):L('Who is on what'))+'<span class="dot">.</span></h1></header>';
+  var h='<header class="b-head"><div class="eyebrow">'+esc(L('Production'))+'</div><h1 class="display">'+esc(arch?L('Archived'):byP?L('Projects'):L('Who is on what'))+'<span class="dot">.</span></h1></header>';
   // one bar: grouping, client, search
   var cls=S.clients.filter(function(x){ return !x.archived; }).sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); });
   h+='<div class="b-bar"><div class="seg" role="group" aria-label="'+esc(L('Group by'))+'"><button data-act="bgroup" data-g="person" aria-pressed="'+(!byP)+'">'+esc(L('By person'))+'</button><button data-act="bgroup" data-g="project" aria-pressed="'+byP+'">'+esc(L('By project'))+'</button></div>'+
-    '<label class="sr" for="bclient">'+esc(L('Client'))+'</label><select class="input sm b-cl" id="bclient"><option value="">'+esc(L('All clients'))+'</option>'+cls.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===S.bClient?' selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+'</select>'+
+    '<label class="sr" for="bclient">'+esc(L('Client'))+'</label><select class="input sm b-cl" id="bclient"><option value="">'+esc(L('All clients'))+'</option>'+cls.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===S.bClient?' selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+(nArch||arch?'<option value="'+ARCHIVE+'"'+(arch?' selected':'')+'>'+esc(L('Archived ({n})',{n:nArch}))+'</option>':'')+'</select>'+
     '<label class="sr" for="bq">'+esc(L('Search'))+'</label><input class="input sm b-q" id="bq" type="search" placeholder="'+esc(L('Search jobs'))+'" value="'+esc(S.bQ)+'"></div>';
+  if(arch) return h+archiveList();
   // the chosen client: its details live in the dialog
   if(c.id) h+='<div class="b-client">'+clientMark(c)+'<b>'+esc(c.name)+'</b>'+(person(c.pm).id?'<span class="muted">PM '+esc(person(c.pm).name)+'</span>':'<span class="red">'+esc(L('No PM'))+'</span>')+'<span class="b-sp"></span><button class="btn ghost sm" data-act="sideinfo" data-k="client" data-id="'+esc(c.id)+'">'+ICON.info+esc(L('Details'))+'</button>'+(canCreate()?'<button class="btn ghost sm" data-act="newproj" data-client="'+esc(c.id)+'">'+ICON.folder+esc(L('New project'))+'</button>':'')+'<button class="icon-btn sm" data-act="bclear" aria-label="'+esc(L('Show all clients'))+'" title="'+esc(L('Show all clients'))+'">'+ICON.x+'</button></div>';
+  if(!S.bQ) h+=readyBlock(readyToDeliver().filter(function(p){ return !S.bClient || p.clientId===S.bClient; }));
   if(!byP){
-    var nob=S.tasks.filter(function(t){ return open(t) && !members(t).length && bMatch(t); }).sort(function(a,b){ return rank(a)-rank(b); });
+    // nobody on it, or only people who have left the team
+    var nob=S.tasks.filter(function(t){ return open(t) && !onTeam(t).length && bMatch(t); }).sort(function(a,b){ return rank(a)-rank(b); });
     if(nob.length) h+='<section class="nob" aria-label="'+esc(L('Nobody yet'))+'"><div class="nob-h"><b>'+esc(L('Nobody yet'))+'</b><span class="muted s13">'+esc(can?L('Drag onto a person to give it to them'):'')+'</span></div><div class="nob-l">'+nob.map(function(t){ return jobCard(t,{col:'', drag:can, mini:true}); }).join('')+'</div></section>';
-    var people=crew();
+    // designers and videographers always; a PM only while they have jobs of their own
+    var people=crew().concat(S.people.filter(function(p){ return p.role==='pm' && S.tasks.some(function(t){ return isMember(t,p.id) && t.status!=='done' && !shelved(t); }); }));
+    h+='<nav class="b-tabs" aria-label="'+esc(L('Jump to a person'))+'">'+people.map(function(p){ return '<button data-act="btab" data-p="'+esc(p.id)+'">'+av(p)+'<span>'+esc(p.name)+'</span></button>'; }).join('')+'</nav>';
     h+='<div class="board" style="--n:'+people.length+'">'+people.map(function(p){ return boardCol(p,can); }).join('')+'</div>';
   } else {
-    // one column per project with open work (or every live project of the chosen client), then jobs without a project
-    var ps=S.projects.filter(function(p){ if(p.archived) return false; if(S.bClient && p.clientId!==S.bClient) return false; var ts=S.tasks.filter(function(t){ return t.project===p.id && bMatch(t); }); return ts.some(open) || (S.bClient && !S.bQ && projStatus(p.id)!=='done'); })
-      .sort(function(a,b){ return String(a.deadline||'9').localeCompare(String(b.deadline||'9')) || String(a.client).localeCompare(String(b.client)); });
-    var loose=S.tasks.filter(function(t){ return !t.project && open(t) && bMatch(t); });
-    var cols=ps.map(function(p){ return projCol(p,can); }).join('')+(loose.length?projCol(null,can,loose):'');
-    h+=cols?'<div class="board byp">'+cols+'</div>':'<p class="empty" style="margin-top:28px">'+esc(L('No open jobs here.'))+'</p>';
+    // one row per live project, new and empty ones too; opened rows show their jobs
+    var q=nrm(S.bQ), ps=S.projects.filter(function(p){
+      if(p.archived || client(p.clientId).archived) return false; if(S.bClient && p.clientId!==S.bClient) return false;
+      var ts=S.tasks.filter(function(t){ return t.project===p.id; }), live=ts.filter(function(t){ return t.status!=='done'; });
+      if(S.bQ) return nrm(p.client+' '+p.name).indexOf(q)>=0 || live.some(bMatch);
+      return live.length>0 || (!ts.length && !p.delivered) || (!!p.recur && !p.delivered);
+    }).sort(function(a,b){ return String(a.deadline||'9').localeCompare(String(b.deadline||'9')) || String(a.client).localeCompare(String(b.client)); });
+    var loose=S.tasks.filter(function(t){ return !project(t.project).id && t.status!=='done' && bMatch(t); });
+    S.pFew=ps.length+(loose.length?1:0)<=6 || !!S.bQ;
+    var rowsP=ps.map(function(p){ return projRow(p,can); }).join('')+(loose.length?projRow(null,can,loose):'');
+    h+=rowsP?'<div class="plist2">'+rowsP+'</div>':'<p class="empty" style="margin-top:28px">'+esc(L('No open jobs here.'))+'</p>';
   }
   // finished work stays out of the way
   var fin=S.tasks.filter(function(t){ return t.status==='done' && bMatch(t); }).sort(function(a,b){ return String((last(b)||{}).date||'').localeCompare(String((last(a)||{}).date||'')); });
-  if(fin.length) h+='<details class="done"><summary>'+esc(L('Completed {n}',{n:fin.length}))+'</summary><div class="jgrid sm">'+fin.slice(0,24).map(function(t){ return jobCard(t,{mini:true}); }).join('')+'</div></details>';
+  if(fin.length) h+='<details class="done"><summary>'+esc(L('Completed {n}',{n:fin.length}))+'</summary>'+(fin.length>24?'<p class="muted s13">'+esc(L('The latest 24. Filter by client or search to find older ones.'))+'</p>':'')+'<div class="jgrid sm">'+fin.slice(0,24).map(function(t){ return jobCard(t,{mini:true}); }).join('')+'</div></details>';
   return h;
 }
 function boardCol(p, can){
   var q=queueOf(p.id).filter(bMatch), cap=6, more=S.boardMore[p.id], show=more?q:q.slice(0,cap);
   var rev=S.tasks.filter(function(t){ return isMember(t,p.id) && bMatch(t) && (t.status==='review' || ((t.status==='todo'||t.status==='doing') && partDone(t,p.id))); });
   var on=queueOf(p.id).filter(function(t){ return t.status==='doing' && !changesAsked(t); });
-  var h='<section class="bcol" aria-label="'+esc(p.name)+'"><div class="bcol-h"><button class="bcol-p" data-act="selperson" data-id="'+esc(p.id)+'">'+av(p)+'<span><b>'+esc(p.name)+'</b><span class="muted s13">'+esc(L(ROLES[p.role]||p.role))+'</span></span></button><span class="chip" title="'+esc(L('Active tasks'))+'">'+q.length+'</span></div>';
+  var off=awayUntil(p.id);
+  var h='<section class="bcol" data-p="'+esc(p.id)+'" aria-label="'+esc(p.name)+'"><div class="bcol-h"><button class="bcol-p" data-act="selperson" data-id="'+esc(p.id)+'">'+av(p)+'<span><b>'+esc(p.name)+'</b><span class="muted s13">'+esc(L(ROLES[p.role]||p.role))+'</span></span></button><span class="chip" title="'+esc(L('Active tasks'))+'">'+q.length+'</span></div>';
+  if(off) h+='<p class="away">'+ICON.cal+esc(L('On leave until {d}',{d:md(fromIso(off))}))+'</p>';
   h+='<p class="bcol-now'+(on.length?' on':'')+'">'+(on.length?'<span class="pulse"></span>'+esc(L('Working on: {title}',{title:on.map(function(t){ return t.title; }).join(', ')})):esc(L('Not working on anything right now')))+'</p>';
   h+='<div class="bcol-l" data-drop-col="'+esc(p.id)+'">'+(show.length?show.map(function(t,i){ return '<div class="bslot"><span class="bnum" aria-label="'+esc(L('Place {n}',{n:i+1}))+'">'+(i+1)+'</span>'+jobCard(t,{col:p.id, drag:can, mini:true}); }).join('</div>')+'</div>':'<p class="bcol-e">'+esc(L('Nothing in the queue'))+'</p>')+'</div>';
   if(q.length>cap) h+='<button class="lnk bcol-more" data-act="bmore" data-p="'+esc(p.id)+'">'+esc(more?L('Show less'):L('Show {n} more',{n:q.length-cap}))+'</button>';
   if(rev.length) h+='<button class="bcol-rev" data-act="brev" data-p="'+esc(p.id)+'" aria-expanded="'+(!!S.boardRev[p.id])+'"><span class="dot warn"></span>'+esc(L('{n} in review',{n:rev.length}))+'</button>'+(S.boardRev[p.id]?'<div class="bcol-l rev">'+rev.map(function(t){ return jobCard(t,{col:p.id, mini:true}); }).join('')+'</div>':'');
   return h+'</section>';
 }
-// A project column: header opens the project in the dialog; jobs most urgent first; drop a job here to move it into this project
-function projCol(p, can, looseList){
-  var key=p?'p:'+p.id:'p:', ts=p?S.tasks.filter(function(t){ return t.project===p.id && bMatch(t); }):looseList;
-  var openT=ts.filter(function(t){ return t.status!=='done'; }).sort(function(a,b){ return jobOrder(a)-jobOrder(b) || String(a.due||'').localeCompare(String(b.due||'')); });
-  var all=p?S.tasks.filter(function(t){ return t.project===p.id; }):ts, dn=all.filter(function(t){ return t.status==='done'; }).length, due=p&&p.deadline&&!p.delivered?dueLabel(p.deadline):null;
-  var h='<section class="bcol pcol" aria-label="'+esc(p?p.name:L('Tasks without a project'))+'">';
-  h+=p?'<div class="pcol-h"><button class="pcol-t" data-act="sideinfo" data-k="project" data-id="'+esc(p.id)+'"><span class="muted s13">'+esc(p.client)+'</span><b>'+esc(p.name||p.client)+'</b><span class="muted s13">'+esc(dn+'/'+all.length)+(person(p.pm).id?' · PM '+esc(person(p.pm).name):'')+(due?' · <span class="'+(due.tone==='red'?'red':'')+'">'+esc(due.t)+'</span>':'')+'</span></button>'+(S.readonly?'':'<button class="icon-btn sm" data-act="newtask" data-proj="'+esc(p.id)+'" aria-label="'+esc(L('Add task'))+'" title="'+esc(L('Add task'))+'">'+ICON.plus+'</button>')+'</div>'
-     :'<div class="pcol-h"><span class="pcol-t"><span class="muted s13">'+esc(L('Not in a project'))+'</span><b>'+esc(L('Tasks without a project'))+'</b><span class="muted s13">'+openT.length+'</span></span></div>';
-  h+='<div class="bcol-l" data-drop-col="'+esc(key)+'">'+(openT.length?openT.map(function(t){ return jobCard(t,{col:key, drag:can, mini:true, ctx:p?'who':''}); }).join(''):'<p class="bcol-e">'+esc(L('Nothing open'))+'</p>')+'</div>';
+// A project row: the arrow or the name unfolds its jobs, the (i) opens its details; drop a job on it to move it there
+function projRow(p, can, looseList){
+  var key=p?'p:'+p.id:'p:', all=p?S.tasks.filter(function(t){ return t.project===p.id; }):looseList, dn=all.filter(function(t){ return t.status==='done'; }).length;
+  var nameHit=p&&S.bQ&&nrm(p.client+' '+p.name).indexOf(nrm(S.bQ))>=0;
+  var openT=all.filter(function(t){ return t.status!=='done' && (nameHit||bMatch(t)); }).sort(function(a,b){ return jobOrder(a)-jobOrder(b) || String(a.due||'').localeCompare(String(b.due||'')); });
+  var k=p?p.id:'-', isOpen=S.pOpen[k]!=null?S.pOpen[k]:S.pFew, due=p&&p.deadline&&!p.delivered?dueLabel(p.deadline):null, team=[];
+  openT.forEach(function(t){ onTeam(t).forEach(function(w){ if(team.indexOf(w)<0) team.push(w); }); });
+  var late=openT.filter(function(t){ return days(t.due)<0; }).length, notes=openT.filter(changesAsked).length, rev=openT.filter(function(t){ return t.status==='review'; }).length;
+  var h='<section class="bcol prow'+(isOpen?' open':'')+'" aria-label="'+esc(p?p.name||p.client:L('Tasks without a project'))+'"><div class="prow-h">';
+  h+='<button class="prow-t" data-act="ptog" data-id="'+esc(k)+'" aria-expanded="'+isOpen+'"><span class="tr-chev'+(isOpen?' open':'')+'"></span><span class="prow-n"><b>'+esc(p?p.name||p.client:L('Tasks without a project'))+'</b><span class="muted s13">'+(p?esc(p.client)+(person(p.pm).id?' · PM '+esc(person(p.pm).name):''):esc(L('Not in a project')))+'</span></span>'+
+    '<span class="prow-m">'+(notes?'<span class="red">'+esc(L('{n} notes back',{n:notes}))+'</span>':'')+(rev?'<span class="warn-t">'+esc(L('{n} in review',{n:rev}))+'</span>':'')+(late?'<span class="red">'+esc(L('{n} late',{n:late}))+'</span>':'')+(due?'<span class="'+(due.tone==='red'?'red':'')+'">'+esc(due.t)+'</span>':'')+'</span>'+
+    '<span class="jc-avs">'+team.slice(0,3).map(function(id){ return av(person(id)); }).join('')+(team.length>3?'<i>+'+(team.length-3)+'</i>':'')+'</span><span class="prow-c">'+(p?dn+'/'+all.length:openT.length)+'</span></button>';
+  if(p) h+='<button class="icon-btn sm" data-act="sideinfo" data-k="project" data-id="'+esc(p.id)+'" aria-label="'+esc(L('Details'))+': '+esc(p.name||p.client)+'" title="'+esc(L('Details'))+'">'+ICON.info+'</button>'+(S.readonly||isExec()?'':'<button class="icon-btn sm" data-act="newtask" data-proj="'+esc(p.id)+'" aria-label="'+esc(L('Add task'))+': '+esc(p.name||p.client)+'" title="'+esc(L('Add task'))+'">'+ICON.plus+'</button>');
+  h+='</div><div class="bcol-l" data-drop-col="'+esc(key)+'">'+(!isOpen?'':openT.length?openT.map(function(t){ return jobCard(t,{col:key, drag:can, mini:true, ctx:p?'who':''}); }).join(''):'<p class="bcol-e">'+esc(all.length?L('Nothing open'):L('New project. Add its first job with +.'))+'</p>')+'</div>';
   return h+'</section>';
+}
+// Archived clients and projects: look inside or bring them back
+function archiveList(){
+  var cs=S.clients.filter(function(c){ return c.archived; }), ps=S.projects.filter(function(p){ return p.archived && !client(p.clientId).archived; }), q=nrm(S.bQ);
+  var line=function(k,o,nm,sub){ if(q && nrm(nm+' '+sub).indexOf(q)<0) return ''; return '<div class="rw"><span class="pdot" style="background:'+esc(o.color||NOCLIENT.color)+'"></span><button class="rw-m" data-act="sideinfo" data-k="'+k+'" data-id="'+esc(o.id)+'"><b>'+esc(nm)+'</b><span class="muted">'+esc(sub)+'</span></button>'+(canManage()?'<button class="btn sm" data-act="unarchive" data-k="'+k+'" data-id="'+esc(o.id)+'">'+esc(L('Restore'))+'</button>':'')+'</div>'; };
+  var rows=cs.map(function(c){ return line('client',c,c.name,L('Client')+' · '+L('{n} projects',{n:clientProjects(c.id).length})); }).join('')+ps.map(function(p){ return line('project',p,p.name||p.client,L('Project')+' · '+p.client+' · '+L('{n} open tasks',{n:S.tasks.filter(function(t){ return t.project===p.id && t.status!=='done'; }).length})); }).join('');
+  return '<p class="ph-sum">'+esc(L('Archived work is off the board and off everyone\'s list until you restore it.'))+'</p>'+(rows?'<div class="rows" style="margin-top:14px">'+rows+'</div>':'<p class="empty" style="margin-top:20px">'+esc(L('Nothing found'))+'</p>');
 }
 function annBlock(){
   var anns=annFor(); if(!anns.length) return '';
@@ -316,22 +368,22 @@ function vReview(){
     (vi>0?'<button class="btn sm'+(S.compare?' primary':'')+'" data-act="compare">'+esc(S.compare?L('Stop comparing'):L('Compare with v{n}',{n:vi}))+'</button>':'')+
     (t.versions.length>1?'<div class="seg" role="tablist">'+t.versions.map(function(x,i){ return '<button role="tab" data-act="ver" data-i="'+i+'" aria-selected="'+(i===vi)+'">v'+(i+1)+'</button>'; }).join('')+'</div>':'')+
     '</div>';
-  if(!v){ return h+'<div class="v-body"><div class="v-stage"><p class="muted">'+esc(L('No notes on this version.'))+'</p></div></div></div>'; }
+  if(!v){ return h+'<div class="v-body"><div class="v-stage"><p class="muted">'+esc(L('Nothing sent yet.'))+'</p></div></div></div>'; }
   if(prev){
     return h+'<div class="v-stage"><div class="cmp"><div><div class="cmp-h">v'+vi+'</div>'+prev.files.map(function(f,fi){ return stageFor(prev,fi,f,false,true); }).join('')+'<div style="margin-top:12px">'+notesList(prev,true)+'</div></div><div><div class="cmp-h">v'+(vi+1)+'</div>'+v.files.map(function(f,fi){ return stageFor(v,fi,f,false,false); }).join('')+'</div></div></div></div>';
   }
-  h+='<div class="v-body"><div class="v-stage">'+v.files.map(function(f,fi){ return stageFor(v,fi,f,canComment,false); }).join('')+'</div><aside class="v-side"><div class="v-side-in">';
+  h+='<div class="v-body"><div class="v-stage">'+(v.files.length?'':'<div class="nofile">'+ICON.check+'<b>'+esc(L('Nothing to upload for this job'))+'</b><span>'+esc(v.note||'')+'</span></div>')+v.files.map(function(f,fi){ return stageFor(v,fi,f,canComment,false); }).join('')+'</div><aside class="v-side"><div class="v-side-in">';
   if(v.note) h+='<div class="said">'+av(person(v.by))+'<p><b>'+esc(person(v.by).name)+'</b><br>'+esc(v.note)+'</p></div>';
   var hasYT=v.files.some(function(f){return f.kind==='youtube';}), hasImg=v.files.some(function(f){return f.kind==='image';});
   if(canComment) h+='<p class="muted s13" style="margin:0">'+esc(hasYT&&hasImg?L('Tap where something should change on the image, or pause the video and write.'):hasYT?L('Pause where something should change, then write what.'):L('Tap where something should change, then write what.'))+'</p>';
   h+=notesList(v,false,canComment);
   if(canComment){
     var hasVideo=v.files.some(function(f){return f.kind==='drive';});
-    h+='<form data-form="comment" class="addnote"><label class="sr" for="ct">'+esc(L('Write a note'))+'</label><textarea class="input" id="ct" placeholder="'+esc(S.pending?L('What should change at pin {n}?',{n:v.comments.length+1}):L('Write a note'))+'"></textarea><div class="addnote-a">'+(hasYT&&!S.pending?vnoteHtml():hasVideo?'<input class="input sm" id="cts" placeholder="'+esc(L('Time in video, e.g. 0:12'))+'" style="width:170px;background:#17171A;border-color:rgba(255,255,255,.18);color:#F3F2EE">':'<span></span>')+'<button class="btn sm" type="submit">'+esc(L('Add note'))+'</button></div></form>';
+    h+='<form data-form="comment" class="addnote"><label class="sr" for="ct">'+esc(L('Write a note'))+'</label><textarea class="input" id="ct" placeholder="'+esc(S.pending?L('What should change at pin {n}?',{n:v.comments.length+1}):L('Write a note'))+'">'+esc(S.ctFor===t.id?S.ct||'':'')+'</textarea><div class="addnote-a">'+(hasYT&&!S.pending?vnoteHtml():hasVideo?'<input class="input sm" id="cts" placeholder="'+esc(L('Time in video, e.g. 0:12'))+'" style="width:170px;background:#17171A;border-color:rgba(255,255,255,.18);color:#F3F2EE">':'<span></span>')+'<button class="btn sm" type="submit">'+esc(L('Add note'))+'</button></div></form>';
   }
   h+='</div><div class="v-foot">';
   if(canComment){
-    h+='<div class="row"><button class="btn xl" data-act="changes"'+(v.comments.length?'':' disabled')+'>'+esc(v.comments.length?L('Send back with {n} notes',{n:v.comments.length}):L('Write a note first'))+'</button><button class="btn primary xl" data-act="approve">'+ICON.check+esc(L('Approve'))+'</button></div><div class="hint"><span><kbd>A</kbd> '+esc(L('Approve'))+'</span><span><kbd>S</kbd> '+esc(L('Send back'))+'</span><span><kbd>←</kbd><kbd>→</kbd> '+esc(L('Versions'))+'</span></div>';
+    h+='<div class="row"><button class="btn xl" data-act="changes">'+esc(v.comments.length?L('Send back with {n} notes',{n:v.comments.length}):L('Send back'))+'</button><button class="btn primary xl" data-act="approve">'+ICON.check+esc(L('Approve'))+'</button></div><div class="hint"><span><kbd>A</kbd> '+esc(L('Approve'))+'</span><span><kbd>S</kbd> '+esc(L('Send back'))+'</span><span><kbd>←</kbd><kbd>→</kbd> '+esc(L('Versions'))+'</span></div>';
   } else if(!isPM() && isMember(t,S.me) && changesAsked(t) && vi===t.versions.length-1 && !S.readonly){
     h+='<button class="btn primary xl" data-act="submit" data-id="'+esc(t.id)+'">'+ICON.upload+esc(L('Send fixed version'))+'</button>';
   } else {
@@ -347,25 +399,32 @@ function notesList(v, cmp, canEdit){
 }
 
 // ================= Manager =================
-function weekStats(){
-  var since=iso(d(-6)), a=0, b=0;
-  S.tasks.forEach(function(t){ t.versions.forEach(function(v){ var when=v.decidedAt||v.date; if(when>=since){ if(v.decision==='approved') a++; if(v.decision==='changes') b++; } }); });
-  var late=S.tasks.filter(function(t){return t.status!=='done'&&days(t.due)<0;}).length;
-  return {approved:a, back:b, late:late};
+// The jobs behind each number, so a number always opens what it counted. PMs see their own, management sees everyone's.
+function jobsFor(q){
+  var since=iso(d(-6)), own=isPM(), list=S.tasks.filter(function(t){ return !shelved(t) && (!own || reviewerId(t)===S.me); });
+  var decided=function(t,x){ return t.versions.some(function(v){ return v.decision===x && (v.decidedAt||v.date)>=since; }); };
+  return list.filter(function(t){ return q==='approved'?decided(t,'approved'):q==='back'?decided(t,'changes'):q==='review'?t.status==='review':t.status!=='done'&&days(t.due)<0; })
+    .sort(function(a,b){ return String(a.due||'').localeCompare(String(b.due||'')); });
 }
+function tile(q, label, cls){ var n=jobsFor(q).length; return '<button class="stat'+(cls?' '+cls:'')+'" data-act="tile" data-q="'+q+'"><b'+(q==='late'&&n?' class="red"':'')+'>'+n+'</b><span>'+esc(label)+'</span></button>'; }
 function waitLabel(v){ var n=days(v.date); return n===0?L('sent today'):L('waiting {n} days',{n:-n}); }
+// Work waiting for this person's decision, the oldest deadline first
+function toReview(){ return S.tasks.filter(function(t){ return t.status==='review' && !shelved(t) && (reviewerId(t)===S.me || (isPM() && unassigned(t))); }).sort(function(a,b){ return String(a.due||'').localeCompare(String(b.due||'')); }); }
 function vNeeds(){
   var mineP=function(t){ return reviewerId(t)===S.me; };
-  var fb=S.tasks.filter(function(t){return t.status==='review'&&mineP(t);}).sort(function(a,b){return a.due.localeCompare(b.due);});
-  var fbu=S.tasks.filter(function(t){return t.status==='review'&&unassigned(t);});
-  var fbo=S.tasks.filter(function(t){return t.status==='review'&&!mineP(t)&&!unassigned(t);});
-  var late=S.tasks.filter(function(t){return (t.status==='todo'||t.status==='doing')&&days(t.due)<0&&mineP(t);});
-  var st=weekStats();
+  var fb=toReview().filter(mineP);
+  var fbu=S.tasks.filter(function(t){return t.status==='review'&&unassigned(t)&&!shelved(t);});
+  var fbo=S.tasks.filter(function(t){return t.status==='review'&&!mineP(t)&&!unassigned(t)&&!shelved(t);});
+  var late=S.tasks.filter(function(t){return (t.status==='todo'||t.status==='doing')&&days(t.due)<0&&mineP(t)&&!shelved(t);});
+  var own=queueOf(S.me);
   var h='<header><div class="eyebrow">'+esc(today())+'</div><h1 class="display">'+esc(greeting())+', '+esc(me().name)+'<span class="dot">.</span></h1><p class="lede">'+esc(fb.length?L('{n} pieces of work are waiting for your eye.',{n:fb.length}):L('Nothing waiting for you. The team is heads down.'))+'</p></header>';
   h+=annBlock();
-  h+='<div class="stats"><div class="stat ink"><b>'+st.approved+'</b><span>'+esc(L('approved this week'))+'</span></div><div class="stat"><b>'+st.back+'</b><span>'+esc(L('sent back this week'))+'</span></div><div class="stat"><b'+(st.late?' class="red"':'')+'>'+st.late+'</b><span>'+esc(L('running late'))+'</span></div></div>';
+  h+='<div class="stats">'+tile('approved',L('approved this week'),'ink')+tile('back',L('sent back this week'))+tile('late',L('running late'))+'</div>';
+  h+=questionsBlock();
   if(fb.length) h+='<div class="sec"><h3>'+esc(L('Waiting for you'))+'</h3><span class="muted">'+fb.length+'</span></div>'+queueCards(fb);
-  var nob=S.tasks.filter(function(t){ return t.status!=='done' && !members(t).length && reviewerId(t)===S.me; });
+  var nob=S.tasks.filter(function(t){ return t.status!=='done' && !onTeam(t).length && !shelved(t) && (reviewerId(t)===S.me || unassigned(t)); });
+  h+=readyBlock(readyToDeliver().filter(function(p){ return p.pm===S.me || !person(p.pm).id; }));
+  if(own.length) h+='<div class="sec"><h3>'+esc(L('Your own jobs'))+'</h3><span class="muted">'+own.length+'</span></div><div class="jgrid sm">'+own.map(function(t){ return jobCard(t,{col:S.me, own:true, mini:true}); }).join('')+'</div>';
   if(nob.length) h+='<button class="card b-link" data-act="go" data-v="board">'+ICON.users+'<span class="rw-m"><b>'+esc(L('{n} jobs have nobody on them',{n:nob.length}))+'</b><span class="muted">'+esc(L('Give them to someone on the board'))+'</span></span>'+ICON.arrow+'</button>';
   if(fbu.length) h+='<div class="sec"><h3>'+esc(L('Needs a PM'))+'</h3><span class="muted">'+esc(L('No PM is set for these. Any PM can review them.'))+'</span></div>'+queueCards(fbu);
   if(fbo.length) h+='<details class="done"><summary>'+esc(L('Waiting for other PMs {n}',{n:fbo.length}))+'</summary>'+queueCards(fbo)+'</details>';
@@ -403,7 +462,7 @@ function clientMoney(c){
 // ================= Change log =================
 var LOG_TXT={'client.add':'added the client','client.rename':'renamed the client to {name}','client.archive':'archived the client','client.restore':'restored the client','client.delete':'moved the client {name} to the trash',
   'project.add':'created the project {name}','project.archive':'archived the project {name}','project.restore':'restored the project {name}','project.deliver':'delivered {name}','project.delete':'moved the project {name} to the trash',
-  'task.add':'added the task {title}','task.move':'moved {title} to another project','task.addMany':'added {n} tasks','task.assign':'put {names} on {title}','task.delete':'moved the task {title} to the trash','task.approved':'approved {title}','task.changes':'sent {title} back with notes','trash.restore':'restored {name} from the trash','file.add':'added the file {name}','client.logo':'changed the logo'};
+  'task.add':'added the task {title}','task.reopen':'opened {title} again','task.done':'marked {title} as done','task.move':'moved {title} to another project','task.addMany':'added {n} tasks','task.assign':'put {names} on {title}','task.delete':'moved the task {title} to the trash','task.approved':'approved {title}','task.changes':'sent {title} back with notes','trash.restore':'restored {name} from the trash','file.add':'added the file {name}','client.logo':'changed the logo'};
 function logLine(e){ return person(e.by).name+(e.as&&e.as!==e.by?' ('+person(e.as).name+')':'')+' '+L(LOG_TXT[e.act]||e.act,{name:e.name||'',title:e.title||'',names:e.names||'',n:e.n||''}); }
 function logBlock(list){
   if(!list.length) return '';
@@ -412,7 +471,7 @@ function logBlock(list){
 }
 // ================= Trash: PMs and the super admin restore what was deleted, for 30 days =================
 function vTrash(){
-  if(!canManage()){ S.view='clients'; return vClients(); }
+  if(!canManage()){ S.view=home(); return ''; }
   var list=S.trash.slice().sort(function(a,b){ return String(b.at).localeCompare(String(a.at)); });
   var h='<button class="btn ghost sm back" data-act="back">'+ICON.back+esc(L('Back'))+'</button><header><h1 class="display">'+esc(L('Trash'))+'</h1><p class="lede">'+esc(L('Deleted clients, projects and tasks stay here for 30 days. Restore puts them back where they were.'))+'</p></header>';
   if(!list.length) return h+'<div class="empty" style="margin-top:28px">'+esc(L('The trash is empty.'))+'</div>';
@@ -429,11 +488,10 @@ function wavy(frac, label){
 
 // ================= Management dashboard (Nomin) =================
 function vDash(){
-  var act=S.projects.filter(function(p){ return !p.archived && !p.delivered; }), rev=S.tasks.filter(function(t){return t.status==='review';}).length;
-  var late=S.tasks.filter(function(t){return t.status!=='done'&&days(t.due)<0;}).length, st=weekStats();
+  var act=S.projects.filter(function(p){ return !p.archived && !p.delivered && !client(p.clientId).archived; });
   var h='<header><div class="eyebrow">'+esc(today())+'</div><h1 class="display">'+esc(greeting())+', '+esc(me().name)+'<span class="dot">.</span></h1><p class="lede">'+esc(L('Here is how the agency is doing today.'))+'</p></header>';
   h+=annBlock();
-  h+='<div class="fin-stats">'+statTile(L('Active projects'), String(act.length), '')+statTile(L('In review'), String(rev), '')+statTile(L('Running late'), String(late), '', late?'neg':'')+statTile(L('Approved this week'), String(st.approved), '', 'ink')+'</div>';
+  h+='<div class="stats four"><button class="stat" data-act="bopen" data-g="project"><b>'+act.length+'</b><span>'+esc(L('Active projects'))+'</span></button>'+tile('review',L('In review'))+tile('late',L('Running late'))+tile('approved',L('Approved this week'),'ink')+'</div>';
   h+='<div class="b-links"><button class="card b-link" data-act="bopen" data-g="person">'+ICON.users+'<span class="rw-m"><b>'+esc(L('Who is on what'))+'</b><span class="muted">'+esc(L('Each person\'s jobs in priority order'))+'</span></span>'+ICON.arrow+'</button><button class="card b-link" data-act="bopen" data-g="project">'+ICON.folder+'<span class="rw-m"><b>'+esc(L('Projects'))+'</b><span class="muted">'+esc(L('{n} projects',{n:act.length}))+'</span></span>'+ICON.arrow+'</button></div>';
   if(hasFinance()) h+='<div class="sec"><h3>'+esc(L('Finance'))+'</h3></div><button class="card fin-link" data-act="go" data-v="finance"><span class="fin-lock">'+ICON.lock+'</span><span class="rw-m"><b>'+esc(L('Open finance'))+'</b><span class="muted">'+esc(L('Money in and out, sales against the plan, payroll'))+'</span></span>'+ICON.arrow+'</button>';
   h+=agendaBlock();
@@ -497,21 +555,22 @@ function palItems(){
   var q=(S.palette.q||'').trim().toLowerCase(), out=[];
   function m(s){ return !q || String(s).toLowerCase().indexOf(q)>=0; }
   var acts=[
-    {g:'Actions', icon:ICON.plus, label:L('New task'), kbd:'N', run:'newtask'},
+    canCreate()?{g:'Actions', icon:ICON.plus, label:L('New task'), kbd:'N', run:'newtask'}:null,
     canCreateClient()?{g:'Actions', icon:ICON.users, label:L('New client'), run:'newclient'}:null,
     canCreate()?{g:'Actions', icon:ICON.folder, label:L('New project'), run:'newproj'}:null,
-    isPM()?{g:'Actions', icon:ICON.cal, label:L('Add to planner'), run:'newevent'}:null,
+    isMgr()&&!S.readonly?{g:'Actions', icon:ICON.cal, label:L('Add to planner'), run:'newevent'}:null,
     {g:'Actions', icon:S.dark?ICON.sun:ICON.moon, label:L(S.dark?'Light mode':'Dark mode'), run:'theme'},
     {g:'Actions', icon:ICON.globe, label:LANG==='mn'?'English':'Монгол', run:'lang', arg:LANG==='mn'?'en':'mn'},
     {g:'Actions', icon:ICON.swap, label:L('Switch person'), run:'switch'}
   ].filter(Boolean);
-  if(isPM()) [['needs','Today'],['board','Production'],['agency','Planning']].forEach(function(x){ acts.push({g:'Go to', icon:ICON.arrow, label:L(x[1]), run:'go', arg:x[0]}); });
+  [[home(),'Today'],['board','Production']].concat(isMgr()?[['agency','Planning']]:[]).forEach(function(x){ acts.push({g:'Go to', icon:ICON.arrow, label:L(x[1]), run:'go', arg:x[0]}); });
   if(hasFinance()) acts.push({g:'Go to', icon:ICON.lock, label:L('Finance'), run:'go', arg:'finance'});
   acts.forEach(function(a){ if(m(a.label)) out.push(a); });
-  var tasks=S.tasks.filter(function(t){ return (isPM()||isMember(t,S.me)) && (m(t.title)||m(taskProj(t).client)); }).slice(0,8);
+  // everyone finds every job, as on the board: your own first, finished and archived last
+  var tasks=S.tasks.filter(function(t){ return (q||isMember(t,S.me)||isPM()) && (m(t.title)||m(taskProj(t).client)); }).sort(function(a,b){ var w=function(t){ return (shelved(t)?4:0)+(t.status==='done'?2:0)+(isMember(t,S.me)?0:1); }; return w(a)-w(b); }).slice(0,8);
   tasks.forEach(function(t){ out.push({g:'Tasks', icon:'<span class="pdot" style="background:'+esc(taskProj(t).color)+'"></span>', label:t.title, sub:taskProj(t).client+' · '+L(STATUS[t.status]), run:t.versions.length?'openreview':'info', arg:t.id}); });
   S.clients.filter(function(c){ return m(c.name); }).slice(0,5).forEach(function(c){ out.push({g:'Clients', icon:'<span class="pdot" style="background:'+esc(c.color||NOCLIENT.color)+'"></span>', label:c.name, sub:L('{n} projects',{n:clientProjects(c.id).length}), run:'openclient', arg:c.id}); });
-  S.projects.filter(function(p){ return m(p.client)||m(p.name); }).slice(0,5).forEach(function(p){ out.push({g:'Projects', icon:'<span class="pdot" style="background:'+esc(p.color)+'"></span>', label:p.client, sub:p.name, run:'openproj', arg:p.id}); });
+  S.projects.filter(function(p){ return m(p.client)||m(p.name); }).slice(0,5).forEach(function(p){ out.push({g:'Projects', icon:'<span class="pdot" style="background:'+esc(p.color)+'"></span>', label:p.client, sub:p.name+(p.archived?' · '+L('Archived'):''), run:'openproj', arg:p.id}); });
   if(q) S.people.filter(function(p){ return m(p.name); }).forEach(function(p){ out.push({g:'People', icon:av(p), label:L('View as {name}',{name:p.name}), sub:L(ROLES[p.role]), run:'pick', arg:p.id}); });
   return out;
 }
