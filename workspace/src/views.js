@@ -65,10 +65,11 @@ function render(){
   document.body.classList.toggle('dark', S.dark);
   var root=$('#root');
   if(S.mode==='setup'){ morph(root,'<div class="login" style="justify-content:center"><div class="login-h"><span class="mark" style="width:52px;height:52px;border-radius:16px">'+LOGO+'</span><h1 class="display">'+esc(L('Almost ready'))+'</h1><p class="lede" style="text-align:center">'+esc(L('BrandOn Studio is not connected to its database yet. Follow SETUP.md, then this page opens the studio.'))+'</p></div></div>'); return; }
-  if(S.mode==='login'){ morph(root,vLogin()); renderModal(); renderPalette(); setTimeout(function(){ var x=$('#spw'); if(x&&document.activeElement!==x) x.focus(); },30); return; }
+  if(S.mode==='login'){ morph(root,vLogin()); renderModal(); renderPalette(); setTimeout(function(){ var x=$('#spw')||$('#lem'); if(x&&(!document.activeElement||document.activeElement===document.body)) x.focus(); },30); return; }
+  if(S.mode==='newpass'){ morph(root,vNewPass()); renderModal(); renderPalette(); return; }
   if(S.mode==='loading' || (S.mode==='live' && !S.ready && !S.people.length)){ morph(root,vLoading()); renderModal(); renderPalette(); return; }
-  if(!S.me){ document.body.classList.remove('framed'); morph(root, S.people.length ? vPick() : vSetup()); renderModal(); renderPalette(); return; }
-  if(isAdmin() && S.admin!==S.me) setAdmin(S.me);
+  if(!S.me){ document.body.classList.remove('framed'); morph(root, S.acct&&!S.acct.admin ? vNoSeat() : S.people.length ? vPick() : vSetup()); renderModal(); renderPalette(); return; }
+  if(isAdmin() && S.admin!==S.me && !S.acct) setAdmin(S.me);
   if(!S.view) S.view=home();
   var allowed=isExec()?['dash','board','review','finance']:isPM()?null:['home','board','review','finance'];
   if(allowed && isAdmin()) allowed=allowed.concat(['settings','trash','agency']);
@@ -87,7 +88,7 @@ function render(){
   h+='<header class="topbar"><div class="bar-in"><button class="brand" data-act="go" data-v="'+home()+'" aria-label="BrandOn Studio"><span class="mark">'+LOGO+'</span><b>BrandOn <span>Studio</span></b></button>';
   h+=wsSwitcher();
   h+='<div class="bar-r"><button class="search" data-act="palette" aria-label="'+esc(L('Search'))+'">'+ICON.search+'<span>'+esc(L('Search or jump to'))+'</span><kbd>'+(IS_MAC?'⌘':'Ctrl')+' K</kbd></button>'+
-    '<button class="icon-btn" data-act="switch" title="'+esc(L('Switch person'))+'" aria-label="'+esc(L('Switch person'))+'">'+ICON.swap+'</button>'+
+    (S.acct&&!S.acct.admin?'':'<button class="icon-btn" data-act="switch" title="'+esc(L('Switch person'))+'" aria-label="'+esc(L('Switch person'))+'">'+ICON.swap+'</button>')+
     '<div class="menu-w"><button class="userbtn" data-act="menu" aria-haspopup="true" aria-expanded="'+S.menu+'">'+av(u)+'<span class="hide-s">'+esc(u.name)+'</span>'+ICON.down+'</button>'+(S.menu?vMenu():'')+'</div></div></div></header>';
   var V={board:vBoard, home:vHome, needs:vNeeds, trash:vTrash, agency:vAgency, settings:vSettings, finance:vFinance, dash:vDash};
   if(!V[S.view]) S.view=home(); // old page addresses (client, project pages) land on the start page
@@ -118,11 +119,14 @@ function vMenu(){
     '<button class="menu-item" data-act="keys" role="menuitem">'+ICON.key+esc(L('Keyboard shortcuts'))+'<kbd>?</kbd></button>'+
     (isPM()||isAdmin()?'<button class="menu-item" data-act="go" data-v="settings" role="menuitem">'+ICON.users+esc(L('Team settings'))+'</button>':'')+
     (canManage()?'<button class="menu-item" data-act="go" data-v="trash" role="menuitem">'+ICON.x+esc(L('Trash'))+(S.trash.length?'<span class="chip" style="margin-left:auto">'+S.trash.length+'</span>':'')+'</button>':'')+
-    '<button class="menu-item" data-act="switch" role="menuitem">'+ICON.swap+esc(L('Switch person'))+'</button>'+
+    (S.acct&&!S.acct.admin?'':'<button class="menu-item" data-act="switch" role="menuitem">'+ICON.swap+esc(L('Switch person'))+'</button>')+
+    (S.acct?'<button class="menu-item" data-act="mypass" role="menuitem">'+ICON.key+esc(L('Change my password'))+'</button><button class="menu-item" data-act="signout" role="menuitem">'+ICON.lock+esc(L('Sign out'))+'</button>':'')+
   '</div>';
 }
 function langSeg(){ return '<div class="seg" role="group" aria-label="'+esc(L('Language'))+'"><button data-act="lang" data-l="mn" aria-pressed="'+(LANG==='mn')+'">Монгол</button><button data-act="lang" data-l="en" aria-pressed="'+(LANG==='en')+'">English</button></div>'; }
 function vLoading(){ return '<div class="login" style="justify-content:center"><div class="login-h"><div class="loader" role="progressbar" aria-label="'+esc(L('Loading'))+'"></div><p class="muted">'+esc(L(S.slow?"Can't reach the data yet. Check your connection.":'Loading'))+'</p></div></div>'; }
+// an own login whose person is no longer on the team
+function vNoSeat(){ return loginPage(L('You are not on the team list'), L('Ask Suvdaa or Reka to add you, then sign in again.'), '<button class="btn primary xl" data-act="signout">'+esc(L('Sign out'))+'</button>'); }
 function vPick(){
   // PMs and management sit together under Management (PMs first); each keeps their own access
   var groups=[[['pm','exec'],'Management'],[['designer'],'Designers'],[['video'],'Video team']], k=0;
@@ -136,7 +140,7 @@ function vPick(){
       return '<button class="person" data-act="pick" data-id="'+esc(p.id)+'">'+av(p,true)+'<div style="min-width:0"><b>'+esc(p.name)+'</b><div class="muted">'+esc(L(ROLES[p.role]))+'</div><div class="load">'+load+'</div></div>'+(k<10?'<kbd>'+k+'</kbd>':'')+'</button>';
     }).join('');
   }).join('')+'</div>';
-  var adm=adminOn()&&S.hosted?'<div class="card admin-pick"><span>'+esc(L('Super admin: {name}. Tap anyone to open their account without a PIN.',{name:person(S.admin).name}))+'</span><button class="btn sm" data-act="adminlock">'+ICON.lock+esc(L('Lock'))+'</button></div>':'';
+  var adm=adminOn()&&S.hosted?'<div class="card admin-pick"><span>'+esc(L('Super admin: {name}. Tap anyone to open their account without a PIN.',{name:person(S.admin).name}))+'</span>'+(S.acct?'':'<button class="btn sm" data-act="adminlock">'+ICON.lock+esc(L('Lock'))+'</button>')+'</div>':'';
   return '<div class="login"><div class="login-h"><span class="mark" style="width:52px;height:52px;border-radius:16px">'+LOGO+'</span><div class="eyebrow">BrandOn Studio · '+esc(today())+'</div><h1 class="display">'+esc(L("Who's working today?"))+'</h1><p class="lede" style="text-align:center">'+esc(S.mode==='demo'?L('Demo: tap a name to see their view. Nothing is saved.'):L('Tap your name to go in. The Switch person button at the top brings you back here.'))+'</p></div>'+adm+grid+'<div class="login-f">'+langSeg()+'<button class="btn ghost sm" data-act="theme">'+(S.dark?ICON.sun:ICON.moon)+esc(L(S.dark?'Light mode':'Dark mode'))+'</button></div></div>';
 }
 function vSetup(){ return '<div class="login"><div class="login-h"><span class="mark" style="width:52px;height:52px;border-radius:16px">'+LOGO+'</span><h1 class="display">'+esc(L('Set up your team'))+'</h1><p class="lede" style="text-align:center">'+esc(L('Nobody is here yet. Add yourself first, then add the team in Team settings.'))+'</p>'+langSeg()+'<button class="btn primary xl" data-act="join">'+esc(L('Join the team'))+'</button></div></div>'; }
@@ -536,11 +540,28 @@ function monthBlock(mref){
 }
 
 // ================= Team settings (PM) =================
+// How far the move to own logins is
+function loginsNote(){
+  if(!S.hosted) return '';
+  if(!runsLogins()) return S.acct?'':'<p class="muted lg-note">'+esc(L('Logins for each person are made here once you sign in with your own email.'))+'</p>';
+  if(!S.logins) return '<p class="muted lg-note">'+esc(L('Loading'))+'</p>';
+  if(S.logins.failed) return '<p class="muted lg-note">'+esc(L('Could not load the logins.'))+' <button class="lnk" data-act="loginsagain">'+esc(L('Try now'))+'</button></p>';
+  var n=S.people.filter(function(p){ return (loginOf(p.id)||{}).moved; }).length;
+  return '<p class="muted lg-note">'+esc(n===S.people.length?L('Everyone uses their own login now.'):L('{n} of {t} people use their own login.',{n:n,t:S.people.length}))+'</p>';
+}
+function loginState(p){
+  if(!runsLogins() || !S.logins || S.logins.failed) return '';
+  var g=loginOf(p.id)||{}; return ' · '+(g.moved?esc(L('Own login')):g.login?'<span class="warn-t">'+esc(L('Login made, not used yet'))+'</span>':'<span class="red">'+esc(L('No login yet'))+'</span>');
+}
+function loginBtn(p){
+  if(!runsLogins() || !S.logins || S.logins.failed || S.readonly || p.id===S.acct.person || (p.admin&&!S.acct.admin)) return '';
+  return '<button class="btn '+((loginOf(p.id)||{}).login?'ghost ':'')+'sm" data-act="'+((loginOf(p.id)||{}).login?'relogin':'newlogin')+'" data-id="'+esc(p.id)+'">'+esc(L((loginOf(p.id)||{}).login?'New password':'Create login'))+'</button>';
+}
 function vSettings(){
-  var h='<button class="btn ghost sm back" data-act="back">'+ICON.back+esc(L('Back'))+'</button><header><h1 class="display">'+esc(L('Team settings'))+'</h1></header>';
+  var h='<button class="btn ghost sm back" data-act="back">'+ICON.back+esc(L('Back'))+'</button><header><h1 class="display">'+esc(L('Team settings'))+'</h1></header>'+loginsNote();
   h+='<div class="sec"><h3>'+esc(L('Team'))+'</h3><span class="muted">'+S.people.length+'</span></div><div class="rows">'+S.people.map(function(p){
     var guard=p.admin&&!isAdmin();
-    return '<div class="rw">'+av(p)+'<span class="rw-m"><b>'+esc(p.name)+'</b><span class="muted">'+esc(L(ROLES[p.role]))+(p.admin?' · '+esc(L('Super admin')):'')+(tgOn()?' · '+esc(p.tgChat?L('Telegram connected'):L('Telegram not connected')):'')+(S.hosted?' · '+(p.pinHash?esc(p.pinTemp?L('Temporary PIN'):L('PIN set')):'<span class="red">'+esc(L('No PIN yet'))+'</span>'):'')+'</span></span>'+(isAdmin()&&p.id!==S.me?'<button class="btn ghost sm" data-act="pick" data-id="'+esc(p.id)+'">'+esc(L('Open account'))+'</button>':'')+(isAdmin()&&S.hosted&&p.id!==S.me?'<button class="btn ghost sm" data-act="settemppin" data-id="'+esc(p.id)+'">'+esc(L('Temporary PIN'))+'</button>':'')+(hasFinance()&&!S.readonly&&!guard?'<button class="btn ghost sm'+(p.finance?' on':'')+'" data-act="finaccess" data-id="'+esc(p.id)+'" aria-pressed="'+(!!p.finance)+'">'+ICON.lock+esc(p.finance?L('Finance access'):L('No finance'))+'</button>':'')+(S.readonly||guard?'':(S.hosted&&p.pinHash?'<button class="btn ghost sm" data-act="resetpin" data-id="'+esc(p.id)+'">'+esc(L('Reset PIN'))+'</button>':'')+(p.id===S.me||p.admin?'':'<button class="btn ghost sm" data-act="rmperson" data-id="'+esc(p.id)+'">'+esc(L('Remove'))+'</button>'))+'</div>';
+    return '<div class="rw">'+av(p)+'<span class="rw-m"><b>'+esc(p.name)+'</b><span class="muted">'+esc(L(ROLES[p.role]))+(p.admin?' · '+esc(L('Super admin')):'')+(tgOn()?' · '+esc(p.tgChat?L('Telegram connected'):L('Telegram not connected')):'')+(S.hosted&&!(loginOf(p.id)||{}).moved?' · '+(p.pinHash?esc(p.pinTemp?L('Temporary PIN'):L('PIN set')):'<span class="red">'+esc(L('No PIN yet'))+'</span>'):'')+loginState(p)+'</span></span>'+loginBtn(p)+(isAdmin()&&p.id!==S.me?'<button class="btn ghost sm" data-act="pick" data-id="'+esc(p.id)+'">'+esc(L('Open account'))+'</button>':'')+(isAdmin()&&S.hosted&&p.id!==S.me&&!(loginOf(p.id)||{}).moved?'<button class="btn ghost sm" data-act="settemppin" data-id="'+esc(p.id)+'">'+esc(L('Temporary PIN'))+'</button>':'')+(hasFinance()&&!S.readonly&&!guard?'<button class="btn ghost sm'+(p.finance?' on':'')+'" data-act="finaccess" data-id="'+esc(p.id)+'" aria-pressed="'+(!!p.finance)+'">'+ICON.lock+esc(p.finance?L('Finance access'):L('No finance'))+'</button>':'')+(S.readonly||guard?'':(S.hosted&&p.pinHash&&!(loginOf(p.id)||{}).moved?'<button class="btn ghost sm" data-act="resetpin" data-id="'+esc(p.id)+'">'+esc(L('Reset PIN'))+'</button>':'')+(p.id===S.me||p.admin?'':'<button class="btn ghost sm" data-act="rmperson" data-id="'+esc(p.id)+'">'+esc(L('Remove'))+'</button>'))+'</div>';
   }).join('')+'</div>';
   if(!S.readonly) h+='<form data-form="person" class="card addp"><b>'+esc(L('Add a person'))+'</b><div class="addp-r"><label class="sr" for="np">'+esc(L('Name'))+'</label><input class="input" id="np" placeholder="'+esc(L('Name'))+'"><div class="chips" role="group" aria-label="'+esc(L('Role'))+'">'+['designer','video','pm','exec'].map(function(r){ return '<button type="button" class="pick" data-act="prole" data-r="'+r+'" aria-pressed="'+((S.prole||'designer')===r)+'">'+esc(L(ROLES[r]))+'</button>'; }).join('')+'</div><button class="btn primary" type="submit">'+ICON.plus+esc(L('Add a person'))+'</button></div><p class="err" id="perr" role="alert"></p></form>';
   var nSample=['projects','tasks','ann','events'].reduce(function(n,c){ return n+S[c].filter(function(x){return x.sample;}).length; },0);
@@ -561,7 +582,7 @@ function palItems(){
     isMgr()&&!S.readonly?{g:'Actions', icon:ICON.cal, label:L('Add to planner'), run:'newevent'}:null,
     {g:'Actions', icon:S.dark?ICON.sun:ICON.moon, label:L(S.dark?'Light mode':'Dark mode'), run:'theme'},
     {g:'Actions', icon:ICON.globe, label:LANG==='mn'?'English':'Монгол', run:'lang', arg:LANG==='mn'?'en':'mn'},
-    {g:'Actions', icon:ICON.swap, label:L('Switch person'), run:'switch'}
+    S.acct&&!S.acct.admin?null:{g:'Actions', icon:ICON.swap, label:L('Switch person'), run:'switch'}
   ].filter(Boolean);
   [[home(),'Today'],['board','Production']].concat(isMgr()?[['agency','Planning']]:[]).forEach(function(x){ acts.push({g:'Go to', icon:ICON.arrow, label:L(x[1]), run:'go', arg:x[0]}); });
   if(hasFinance()) acts.push({g:'Go to', icon:ICON.lock, label:L('Finance'), run:'go', arg:'finance'});
@@ -571,7 +592,7 @@ function palItems(){
   tasks.forEach(function(t){ out.push({g:'Tasks', icon:'<span class="pdot" style="background:'+esc(taskProj(t).color)+'"></span>', label:t.title, sub:taskProj(t).client+' · '+L(STATUS[t.status]), run:t.versions.length?'openreview':'info', arg:t.id}); });
   S.clients.filter(function(c){ return m(c.name); }).slice(0,5).forEach(function(c){ out.push({g:'Clients', icon:'<span class="pdot" style="background:'+esc(c.color||NOCLIENT.color)+'"></span>', label:c.name, sub:L('{n} projects',{n:clientProjects(c.id).length}), run:'openclient', arg:c.id}); });
   S.projects.filter(function(p){ return m(p.client)||m(p.name); }).slice(0,5).forEach(function(p){ out.push({g:'Projects', icon:'<span class="pdot" style="background:'+esc(p.color)+'"></span>', label:p.client, sub:p.name+(p.archived?' · '+L('Archived'):''), run:'openproj', arg:p.id}); });
-  if(q) S.people.filter(function(p){ return m(p.name); }).forEach(function(p){ out.push({g:'People', icon:av(p), label:L('View as {name}',{name:p.name}), sub:L(ROLES[p.role]), run:'pick', arg:p.id}); });
+  if(q) S.people.filter(function(p){ return m(p.name) && mayOpen(p.id); }).forEach(function(p){ out.push({g:'People', icon:av(p), label:L('View as {name}',{name:p.name}), sub:L(ROLES[p.role]), run:'pick', arg:p.id}); });
   return out;
 }
 function renderPalette(){

@@ -81,6 +81,13 @@ That's it. New tasks, sent work, notes, approvals, questions and announcements n
 
 ---
 
+## Own logins (replaces the studio password and PINs, step by step)
+
+1. `bash workspace/supabase/deploy.sh` puts the `members` table and the `accounts` function live.
+2. In Supabase: **Authentication > Users > Add user > Create new user** for Tulgaa. Choose the password, tick **Auto Confirm User**.
+3. Open **SQL Editor**, paste `supabase/link-team.sql` with the real addresses filled in, press **Run**. Tulgaa must show `has_login = true`.
+4. Tulgaa signs in with email and password, opens **Team settings** and presses **Create login** next to each person. Send each temporary password privately.
+
 ## 7. Finance login (Suvdaa, Tulgaa, Nomin)
 
 The Finance section has its own login, so the money is protected by the database itself. People who only know the studio password can't see it, even with developer tools.

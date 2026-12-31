@@ -704,3 +704,16 @@ body.dark .btn.primary,body.dark .v-foot .btn.primary,.v-foot .btn.primary{backg
 /* review cards: several side by side, so a long list stays short */
 .queue{grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))!important;gap:14px}
 @media (max-width:640px){ .prow-t .jc-avs{display:none} .toast{bottom:92px;width:max-content;max-width:calc(100vw - 32px)} }
+
+/* ===== Own logins ===== */
+.lg{display:flex;flex-direction:column;gap:8px;width:min(380px,100%);text-align:left}
+form.card.lg{padding:20px}
+.modal form.lg{width:100%}
+.lg-l{font-size:13px;font-weight:600;color:var(--muted)}
+.lg .input + .lg-l{margin-top:6px}
+.lg .btn.primary[type=submit]{margin-top:8px}
+.lg .lnk{align-self:center}
+.lg-note{margin:8px 0 0}
+.lg-new{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:var(--r-card)}
+.lg-new span{color:var(--muted);font-size:13px}.lg-new b{overflow-wrap:anywhere;user-select:all}
+.lg-pw{font-size:18px;letter-spacing:.04em}

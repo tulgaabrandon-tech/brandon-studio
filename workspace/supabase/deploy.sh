@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# BrandOn Studio: push the Supabase side live (Telegram functions + new database changes).
+# BrandOn Studio: push the Supabase side live (functions + new database changes).
 #   bash workspace/supabase/deploy.sh            deploy functions and apply new migrations
 #   bash workspace/supabase/deploy.sh functions  only the functions
 #   bash workspace/supabase/deploy.sh db         only the migrations
@@ -42,8 +42,8 @@ apply_migrations(){
 }
 
 case "$WHAT" in
-  functions) deploy_fn rapid-api true; deploy_fn clever-handler false ;;
+  functions) deploy_fn rapid-api true; deploy_fn clever-handler false; deploy_fn accounts false ;;
   db) apply_migrations ;;
-  all) deploy_fn rapid-api true; deploy_fn clever-handler false; apply_migrations ;;
+  all) deploy_fn rapid-api true; deploy_fn clever-handler false; deploy_fn accounts false; apply_migrations ;;
   *) echo "Use: deploy.sh [all|functions|db]" >&2; exit 2 ;;
 esac

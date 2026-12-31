@@ -9,3 +9,7 @@ verify_jwt = true
 [functions.clever-handler]
 # The Telegram bot. Telegram cannot send a Supabase login, so this stays off.
 verify_jwt = false
+
+[functions.accounts]
+# Creates and resets logins. It checks the caller's login itself, so the gateway check stays off.
+verify_jwt = false

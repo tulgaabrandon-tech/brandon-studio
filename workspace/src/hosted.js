@@ -48,26 +48,134 @@ function supaDB(sb, table){
   };
 }
 var SB=null, REMEMBER_MS=12*3600*1000;
+// Two ways in, side by side until everyone has moved:
+//  own login: email and password, S.acct says who it is ("members" table). No PIN, no list of names.
+//  old login: the shared studio password, then a name and a PIN. S.acct stays null.
+S.acct=null; S.oldLogin=false; S.logins=null;
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} }
 function bootHosted(){
   SB=window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, {auth:{persistSession:true, autoRefreshToken:true}});
   S.hosted=true;
+  // the login ended somewhere else (a new password, or removed from the team): back to the sign-in screen
+  SB.auth.onAuthStateChange(function(ev){ if(ev==='SIGNED_OUT' && S.mode!=='login' && !S.leaving){ S.leaving=true; forgetMe(); location.reload(); } });
   SB.auth.getSession().then(function(r){
-    if(r.data && r.data.session) startHosted(); else { S.mode='login'; render(); }
+    if(r.data && r.data.session) whoAmI(r.data.session); else { S.mode='login'; render(); }
   }).catch(function(){ S.mode='login'; render(); });
 }
+// Whose login is this? No row in "members" means the old shared one.
+function whoAmI(ses){
+  var uid=ses&&ses.user&&ses.user.id||'', tries=0;
+  function known(m){
+    S.acct=m?{uid:uid, person:m.person_id, role:m.role, admin:!!m.admin}:null;
+    lsSet('bo.acct', JSON.stringify({uid:uid, person:m?m.person_id:'', role:m?m.role:'', admin:!!(m&&m.admin)}));
+    if(m && m.must_change){ S.mode='newpass'; render(); return; }
+    startHosted();
+  }
+  function ask(){
+    return SB.from('members').select('person_id,role,admin,must_change').eq('user_id',uid).maybeSingle().then(function(r){
+      if(r.error){ if(/^(PGRST205|42P01)$/.test(r.error.code||'')) return known(null); throw r.error; } // the table is not there yet: old login only
+      known(r.data);
+    }).catch(function(){
+      // no connection: this device already knows who it belongs to
+      var c=null; try{ c=JSON.parse(lsGet('bo.acct')||'null'); }catch(e){}
+      if(c && c.uid===uid && uid){ S.acct=c.person?{uid:uid, person:c.person, role:c.role, admin:c.admin}:null; startHosted(); return; }
+      S.slow=true; render(); setTimeout(ask, Math.min(15000, 1500*(++tries)));
+    });
+  }
+  return ask();
+}
 function startHosted(){
-  DB=supaDB(SB); S.uid='studio';
+  DB=supaDB(SB); S.uid='studio'; S.slow=false;
+  if(S.acct){ S.remember=S.acct.person; setAdmin(S.acct.admin?S.acct.person:null); startLive(); return; }
   // a device remembers its last person for 12 hours; after that, the PIN again
   try{ var rm=localStorage.getItem('bo.me'), at=+localStorage.getItem('bo.meAt')||0; if(rm && Date.now()-at<REMEMBER_MS) S.remember=rm; else { localStorage.removeItem('bo.me'); localStorage.removeItem('bo.meAt'); } }catch(e){}
   try{ var ad=sessionStorage.getItem('bo.admin'); if(ad) S.admin=ad; }catch(e){}
   startLive();
 }
-function studioLogin(pw){
-  return SB.auth.signInWithPassword({email:CFG.studioEmail, password:pw}).then(function(r){ if(r.error) throw r.error; S.mode='loading'; render(); startHosted(); });
+function signIn(email, pw){
+  return SB.auth.signInWithPassword({email:email, password:pw}).then(function(r){ if(r.error) throw r.error; S.mode='loading'; render(); return whoAmI(r.data.session); });
 }
+function forgetMe(){ ['bo.me','bo.meAt','bo.acct'].forEach(function(k){ lsSet(k,null); }); setAdmin(null); }
+function signOut(){
+  if(UNSAVED>0){ toast(L('Some changes are not saved yet. Wait a moment, then sign out.')); return; }
+  S.leaving=true; lockFinance(); forgetMe();
+  SB.auth.signOut({scope:'local'}).catch(function(){}).then(function(){ location.reload(); });
+}
+function loginErr(e){
+  if(e && (e.code==='invalid_credentials' || e.status===400)) return L(S.oldLogin?'That password is not right.':'That email or password is not right.');
+  if(e && e.status===429) return L('Too many tries. Wait a minute and try again.');
+  return L("Can't reach the studio. Check your connection.");
+}
+function loginPage(title, lede, form){
+  return '<div class="login" style="justify-content:center"><div class="login-h"><span class="mark" style="width:52px;height:52px;border-radius:16px">'+LOGO+'</span><div class="eyebrow">BrandOn Studio</div><h1 class="display">'+esc(title)+'</h1><p class="lede" style="text-align:center">'+esc(lede)+'</p>'+form+langSeg()+'</div></div>';
+}
+function lgField(id, label, type, auto){ return '<label class="lg-l" for="'+id+'">'+esc(label)+'</label><input class="input" id="'+id+'" type="'+type+'" autocomplete="'+auto+'"'+(type==='email'?' inputmode="email" autocapitalize="none" spellcheck="false" value="'+esc(S.lem||'')+'"':'')+'>'; }
 function vLogin(){
-  return '<div class="login" style="justify-content:center"><div class="login-h"><span class="mark" style="width:52px;height:52px;border-radius:16px">'+LOGO+'</span><div class="eyebrow">BrandOn Studio</div><h1 class="display">'+esc(L('Studio login'))+'</h1><p class="lede" style="text-align:center">'+esc(L('Enter the studio password once on this device. After that, everyone uses their own PIN.'))+'</p>'+
-    '<form data-form="studio" class="card" style="padding:20px;display:flex;flex-direction:column;gap:10px;width:min(380px,100%)"><label class="sr" for="spw">'+esc(L('Studio password'))+'</label><input class="input" id="spw" type="password" autocomplete="current-password" placeholder="'+esc(L('Studio password'))+'"><button class="btn primary xl" type="submit">'+esc(L('Open the studio'))+'</button><p class="err" id="lerr" role="alert"></p></form>'+langSeg()+'</div></div>';
+  if(S.oldLogin) return loginPage(L('Studio login'), L('Enter the studio password once on this device. After that, everyone uses their own PIN.'),
+    '<form data-form="studio" class="card lg" data-key="old">'+lgField('spw', L('Studio password'), 'password', 'current-password')+'<button class="btn primary xl" type="submit">'+esc(L('Open the studio'))+'</button><p class="err" id="lerr" role="alert"></p><button class="lnk" type="button" data-act="loginkind">'+esc(L('Sign in with my own email'))+'</button></form>');
+  return loginPage(L('Sign in'), L('Use your own email and password. This device remembers you.'),
+    '<form data-form="own" class="card lg" data-key="own">'+lgField('lem', L('Email'), 'email', 'username')+lgField('lpw', L('Password'), 'password', 'current-password')+'<button class="btn primary xl" type="submit">'+esc(L('Sign in'))+'</button><p class="err" id="lerr" role="alert"></p><p class="muted s13" style="margin:0">'+esc(L('Forgot your password? Ask Tulgaa, Suvdaa or Reka for a new one.'))+'</p><button class="lnk" type="button" data-act="loginkind">'+esc(L('I only have the studio password'))+'</button></form>');
+}
+// First time in with a temporary password: choose your own before anything else
+function passFields(){ return lgField('np1', L('New password'), 'password', 'new-password')+lgField('np2', L('Repeat it'), 'password', 'new-password'); }
+function vNewPass(){
+  return loginPage(L('Choose your own password'), L('At least 8 characters. Only you will know it.'),
+    '<form data-form="newpass" class="card lg" data-key="new">'+passFields()+'<button class="btn primary xl" type="submit">'+esc(L('Save and open the studio'))+'</button><p class="err" id="lerr" role="alert"></p><button class="lnk" type="button" data-act="signout">'+esc(L('Sign out'))+'</button></form>');
+}
+function savePassword(){
+  var a=$('#np1').value, b=$('#np2').value, er=$('#lerr');
+  er.textContent='';
+  if(a.length<8){ er.textContent=L('Use at least 8 characters.'); $('#np1').focus(); return; }
+  if(a!==b){ er.textContent=L('The two passwords did not match.'); $('#np2').value=''; $('#np2').focus(); return; }
+  if(S.passBusy) return; S.passBusy=true;
+  var first=S.mode==='newpass';
+  SB.auth.updateUser({password:a}).then(function(r){
+    if(r.error) throw r.error;
+    return first?accounts('changed'):null;
+  }).then(function(){
+    S.passBusy=false;
+    if(first){ S.mode='loading'; render(); startHosted(); } else { S.modal=null; render(); toast(L('Your password is changed.')); }
+  }).catch(function(e){
+    S.passBusy=false; var x=$('#lerr'); if(!x) return;
+    x.textContent=e&&e.code==='same_password'?L('Choose a password you have not used here before.'):e&&e.code==='weak_password'?L('That password is too easy to guess. Try a longer one.'):e&&e.code==='reauthentication_needed'?L('Sign out, sign in again, then change it.'):L('Could not save it. Try again.');
+  });
+}
+// ---------- logins for the team (Edge Function "accounts") ----------
+function accounts(action, args){
+  return SB.auth.getSession().then(function(r){
+    var tk=r.data&&r.data.session&&r.data.session.access_token; if(!tk) throw {code:'signed_out'};
+    return fetch(CFG.supabaseUrl+'/functions/v1/accounts',{method:'POST', headers:{'content-type':'application/json', apikey:CFG.supabaseAnonKey, authorization:'Bearer '+tk}, body:JSON.stringify(Object.assign({action:action},args||{}))});
+  }).then(function(r){ return r.json().then(function(j){ if(!r.ok || j.error) throw {code:j.error||'failed'}; return j; }); });
+}
+function runsLogins(){ return !!(S.acct && (S.acct.admin || S.acct.role==='pm')); }
+function loadLogins(){
+  if(!runsLogins()) return;
+  accounts('list').then(function(j){ var m={}; j.people.forEach(function(p){ m[p.id]=p; }); S.logins=m; softRender(); }).catch(function(){ if(!S.logins){ S.logins={failed:true}; softRender(); } });
+}
+function loginOf(pid){ return S.logins && !S.logins.failed && S.logins[pid] || null; }
+function loginProblem(e){
+  return L({bad_email:'That email does not look right.', email_taken:'That email already has a login. Use another one.', has_login:'This person already has a login.', no_login:'This person has no login yet.', not_allowed:'You are not allowed to do that.'}[e&&e.code]||'Could not do it. Try again in a moment.');
+}
+function makeLogin(){
+  var md=S.modal; if(md.busy) return; var em=$('#lge')?$('#lge').value.trim():'';
+  if(!md.reset && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ $('#lgerr').textContent=L('That email does not look right.'); $('#lge').focus(); return; }
+  md.busy=true; md.email=em||md.email; md.err=''; renderModal();
+  accounts(md.reset?'reset':'create',{person:md.id, email:em}).then(function(j){ md.busy=false; md.done=j; if(S.modal===md) renderModal(); loadLogins(); })
+    .catch(function(e){ md.busy=false; md.err=loginProblem(e); if(S.modal===md) renderModal(); });
+}
+function loginBody(md){
+  var p=person(md.id), er='<p class="err" id="lgerr" role="alert">'+esc(md.err||'')+'</p>';
+  if(md.done){
+    return '<h2>'+esc(L('Login ready: {name}',{name:p.name}))+'</h2><div class="lg-new"><span>'+esc(L('Email'))+'</span><b>'+esc(md.done.email)+'</b><span>'+esc(L('Temporary password'))+'</span><b class="lg-pw">'+esc(md.done.password)+'</b></div>'+
+      '<p class="muted s13" style="margin:0">'+esc(L('Send both to {name} privately. The password shows only now. At the first sign-in they choose their own.',{name:p.name}))+'</p>'+
+      '<div class="m-a"><button class="btn" data-act="copylogin">'+esc(L('Copy both'))+'</button><button class="btn primary xl" data-act="close">'+esc(L('Done'))+'</button></div>';
+  }
+  if(md.reset) return '<h2>'+esc(L('New password for {name}?',{name:p.name}))+'</h2><p style="margin:0">'+esc(L('The old password stops working and {name} is signed out everywhere. You get a temporary password to send.',{name:p.name}))+'</p>'+er+
+    '<div class="m-a"><button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" data-act="makelogin"'+(md.busy?' disabled':'')+'>'+esc(L('Make a new password'))+'</button></div>';
+  return '<h2>'+esc(L('Create a login: {name}',{name:p.name}))+'</h2>'+field(L('Email'), '<input class="input" id="lge" type="email" inputmode="email" autocapitalize="none" autocomplete="off" spellcheck="false" value="'+esc(md.email||'')+'">')+
+    '<p class="muted s13" style="margin:0">'+esc(L('You get a temporary password to send to them.'))+'</p>'+er+
+    '<div class="m-a"><button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" data-act="makelogin"'+(md.busy?' disabled':'')+'>'+esc(L('Create login'))+'</button></div>';
 }
 
 // ================= PIN per person =================
@@ -77,10 +185,11 @@ function sha(text){
 }
 function pinHash(pid,pin){ return sha('brandon:'+pid+':'+pin); }
 function enterAs(pid){
-  if(person(pid).admin) setAdmin(pid);
+  if(!mayOpen(pid)) return;
+  if(!S.acct && person(pid).admin) setAdmin(pid);
   S.me=pid; S.trail=[]; S.allAnn=false; S.view=null; S.recurDone=false; S.layout={}; S.sel=[];
   // while the super admin is inside someone else's account, this device still remembers the admin
-  if(S.hosted){ try{ var keepMe=adminOn()&&S.admin!==pid?S.admin:pid; if(localStorage.getItem('bo.me')!==keepMe) localStorage.setItem('bo.meAt', String(Date.now())); localStorage.setItem('bo.me', keepMe); }catch(e){} }
+  if(S.hosted && !S.acct){ try{ var keepMe=adminOn()&&S.admin!==pid?S.admin:pid; if(localStorage.getItem('bo.me')!==keepMe) localStorage.setItem('bo.meAt', String(Date.now())); localStorage.setItem('bo.me', keepMe); }catch(e){} }
   S.modal=null; go(home()); setTimeout(openDeepLink,60);
 }
 // ================= Super admin =================
@@ -88,7 +197,9 @@ function enterAs(pid){
 // any account without that person's PIN, until the admin locks it. Everyone else always needs their own PIN.
 function setAdmin(pid){ S.admin=pid; try{ if(pid) sessionStorage.setItem('bo.admin',pid); else sessionStorage.removeItem('bo.admin'); }catch(e){} }
 function adminOn(){ return !!(S.admin && person(S.admin).admin); }
-function needsPin(pid){ return S.hosted && S.remember!==pid && !adminOn(); }
+// with an own login the PIN is not used: you are yourself, and only the super admin opens other accounts
+function mayOpen(pid){ return !S.acct || S.acct.admin || pid===S.acct.person; }
+function needsPin(pid){ return !S.acct && S.hosted && S.remember!==pid && !adminOn(); }
 function pinBody(md){
   var p=person(md.id), create=!p.pinHash||md.change;
   var title=create?(md.step2?L('Repeat your PIN'):md.change?L('Now choose your own 4-digit PIN'):L('Create your 4-digit PIN')):L('Enter your PIN');

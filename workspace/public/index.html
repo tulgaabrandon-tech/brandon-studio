@@ -1711,6 +1711,19 @@ body.dark .btn.primary,body.dark .v-foot .btn.primary,.v-foot .btn.primary{backg
 .queue{grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))!important;gap:14px}
 @media (max-width:640px){ .prow-t .jc-avs{display:none} .toast{bottom:92px;width:max-content;max-width:calc(100vw - 32px)} }
 
+/* ===== Own logins ===== */
+.lg{display:flex;flex-direction:column;gap:8px;width:min(380px,100%);text-align:left}
+form.card.lg{padding:20px}
+.modal form.lg{width:100%}
+.lg-l{font-size:13px;font-weight:600;color:var(--muted)}
+.lg .input + .lg-l{margin-top:6px}
+.lg .btn.primary[type=submit]{margin-top:8px}
+.lg .lnk{align-self:center}
+.lg-note{margin:8px 0 0}
+.lg-new{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:var(--r-card)}
+.lg-new span{color:var(--muted);font-size:13px}.lg-new b{overflow-wrap:anywhere;user-select:all}
+.lg-pw{font-size:18px;letter-spacing:.04em}
+
 .av-pic.avp-jerry{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5ODAgOTgwIiBmaWxsPSJub25lIiBzaGFwZS1yZW5kZXJpbmc9ImF1dG8iIGFyaWEtaGlkZGVuPSJ0cnVlIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+PCEtLSBHZW5lcmF0ZWQgYnkgRGljZUJlYXIgKGh0dHBzOi8vd3d3LmRpY2ViZWFyLmNvbSkgLS0+PG1ldGFkYXRhIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyIgeG1sbnM6eHNpPSJodHRwOi8vd3d3LnczLm9yZy8yMDAxL1hNTFNjaGVtYS1pbnN0YW5jZSIgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIiB4bWxuczpkY3Rlcm1zPSJodHRwOi8vcHVybC5vcmcvZGMvdGVybXMvIj48cmRmOlJERj48cmRmOkRlc2NyaXB0aW9uPjxkYzp0aXRsZT5Mb3JlbGVpPC9kYzp0aXRsZT48ZGM6Y3JlYXRvcj5MaXNhIFdpc2Nob2Zza3k8L2RjOmNyZWF0b3I+PGRjOnNvdXJjZSB4c2k6dHlwZT0iZGN0ZXJtczpVUkkiPmh0dHBzOi8vd3d3LmZpZ21hLmNvbS9jb21tdW5pdHkvZmlsZS8xMTk4NzQ5NjkzMjgwNDY5NjM5PC9kYzpzb3VyY2U+PGRjdGVybXM6bGljZW5zZSB4c2k6dHlwZT0iZGN0ZXJtczpVUkkiPmh0dHBzOi8vY3JlYXRpdmVjb21tb25zLm9yZy9wdWJsaWNkb21haW4vemVyby8xLjAvPC9kY3Rlcm1zOmxpY2Vuc2U+PGRjOnJpZ2h0cz5SZW1peCBvZiDigJxMb3JlbGVp4oCdIChodHRwczovL3d3dy5maWdtYS5jb20vY29tbXVuaXR5L2ZpbGUvMTE5ODc0OTY5MzI4MDQ2OTYzOSkgYnkg4oCcTGlzYSBXaXNjaG9mc2t54oCdLCBsaWNlbnNlZCB1bmRlciDigJxDQzAgMS4w4oCdIChodHRwczovL2NyZWF0aXZlY29tbW9ucy5vcmcvcHVibGljZG9tYWluL3plcm8vMS4wLyk8L2RjOnJpZ2h0cz48L3JkZjpEZXNjcmlwdGlvbj48L3JkZjpSREY+PC9tZXRhZGF0YT48ZGVmcz48ZyBpZD0iZXllcy12YXJpYW50MDktNmE4NzMwMDkiPjxwYXRoIGQ9Ik0zMTUgMHExMSAwIDE4IDEwIDcgMTEgNyAyNCAwIDctMiAxMmMtMyA0LTEwIDQtMTIgMHEtMy01LTMtMTIgMC0xMy0xMC0xOCAxNCAyNCA3IDUwLTMgMTMtMTMgMjItOCA2LTE3IDQtOS0zLTEzLTExLTctMTItNi0yNmwtNiAxNS00IDlxLTUtNC00LTEwIDAtMTQgNi0yNiA5LTIyIDI4LTM1IDExLTggMjQtOE0xMDAgNXEyMSAwIDQwIDE0IDIyIDE2IDI3IDQyIDIgNiAwIDEzLTEgMy0zIDJsLTctMTEtMTAtMTZxMSAyMi0xMSAzOS0xMSAxMy0yNiAxNC0xOCAwLTI3LTE1LTEyLTIwLTYtNDEgMy0xMyAxMy0yNGwtMTMgNnEtMTAgNi0xOCAxNmwtNSA2cS02IDUtMTIgMC01LTUtMS0xMiA4LTEzIDIyLTIyUTc5IDUgMTAwIDUiIGZpbGw9IiMwMDAwMDAiLz48cGF0aCBkPSJNMzAzIDM1cTIgMTAtMyAxOWwtNCAxMHEtMiAzLTYgMWwtMy03cS01LTEwLTUtMTkgMi00IDYtNCAzIDEgNSA1IDEtNSA0LTcgNC0zIDYgMm0tMTgzIDJxNSAwIDYgNiAwIDExLTMgMjItMSA2LTYgMTEtNCAxLTUtMmwtMTAtMTYtNC03cS0xLTcgMy0xMiAzLTMgNy0xIDQgMyA1IDYgMS02IDctNyIgZmlsbD0iI2ZmZmZmZiIvPjwvZz48ZyBpZD0iZXllYnJvd3MtdmFyaWFudDA3LTZhODczMDA5Ij48cGF0aCBkPSJNMTE4IDI4cTI3IDIgNDYgMTggNiAzIDggOCAxIDQtMyA1LTExLTItMjItOC0xMi00LTI0LTVsLTIyIDFxLTIyIDYtNDMgMTZMMzcgNzNsLTEtMXExLTcgNi0xMyAxMS0xMyAyNy0yMCAyNC0xMiA0OS0xMW0xOTQgNXE5IDMgMTUgOSA2IDggNCAxNS0xMi0yLTIzLTYtOS0zLTIwLTItMTAtMS0yMSA0bC0xMyA5cS0yIDItMy0xIDAtNSAyLTggOS0xMiAyMy0xOCAxOC03IDM2LTIiIGZpbGw9IiMwMDAwMDAiLz48L2c+PGcgaWQ9Im5vc2UtdmFyaWFudDA0LTZhODczMDA5Ij48cGF0aCBkPSJNMzkgNjdhMzcgMzcgMCAwIDEgMTkgMjlxLTEgMTUtMTMgMjItOSA1LTE4IDctNCAyLTggMC0yLTMgMS02bDIxLTEycTUtMyA1LTljMC0xMC01LTE3LTctMjZ6IiBmaWxsPSIjMDAwMDAwIi8+PC9nPjxnIGlkPSJtb3V0aC1oYXBweTA3LTZhODczMDA5Ij48cGF0aCBkPSJNOTcgMThjMTcgNSAzMSAxNiA0OCAyMXExMCAzIDIxIDJjMTAtMyAyMC05IDMyLTEwcTEzLTMgMjIgNiA3IDggNyAxOS0xIDE0LTEwIDIzYTg0IDg0IDAgMCAxLTUyIDI2cS0xNCAxLTI2LTEtMjEtMi00MC0xMy0xMC02LTE4LTE1bDE0IDdxMjQgMTMgNTEgMTUgMTMgMSAyNS0yIDE0LTMgMjctMTEgOS02IDE1LTE1IDctMTAgMy0yMi0zLTgtMTEtOC0xMSAwLTIwIDUgMyAyIDUgNiA5IDE0IDcgMzAtOS0xMS0xNC0yMy0zLTYtMS0xMi0xNSA4LTMyIDV2MTFsLTUgMjVxLTQtNi0zLTE0IDAtMTIgMi0yMy0xNi02LTMxLTE1TDkyIDcxcS0yLTggMS0xNiA1LTEyIDE0LTIzLTEwLTUtMjEtNy0xMSAwLTE5IDctOCAxMS0zIDIzbDggMTNxLTYtMS0xMS02LTEwLTEwLTctMjUgNi0xNSAyMC0yMCAxMi0zIDIzIDEiIGZpbGw9IiMwMDAwMDAiLz48L2c+PGcgaWQ9ImhlYWQtdmFyaWFudDAyLTZhODczMDA5Ij48cGF0aCBkPSJNMjkwIDRjNTctMSAxMTUgMTkgMTU5IDU2cTM5IDM0IDU5IDgxYzE0IDM0IDIwIDczIDE0IDEwOXEwIDgtNCAxMmwtMi0yIDEtMzNBMjE1IDIxNSAwIDAgMCAzNDUgMjEgMjM1IDIzNSAwIDAgMCA3NSAxNzRxLTE4IDU3LTYgMTE1bDE3LTFxNCAwIDYgMyAxIDMtMiA0bC0xMSAzcS0yMiA1LTM3IDE5YTYzIDYzIDAgMCAwLTIyIDQ1cTAgMTggOCAzNSAxMiAyMCAzMiAzMSAzMCAxNiA2MyA2aDZxMyAxIDQgNmwxNSAyOXExMCAxNSAyMSAyNyAyMyAyMyA1MSAzNiA0MyAyMSA5MCAyNyA2IDEgMTAgNCAxIDMtMiA0bC0xMSAxYTIzMSAyMzEgMCAwIDEtMTQ3LTYycTggMjYgOCA1NCAwIDE3LTcgMzMtNiAxNS0xOCAyN2ExOTYgMTk2IDAgMCAxLTYxIDQzbDMtMyAxNy0xNHExOS0xNyAzNS0zOGE5MyA5MyAwIDAgMCAxNi02NWwtMy0zOS0yLTEwcS03LTgtMTItMTctOS0xNS0xNC0zMS0xMSAzLTIyIDNjLTI4IDEtNTYtMTItNzQtMzRhODEgODEgMCAwIDEtMTgtNTFxMC0xOCA4LTM0IDE0LTI1IDM5LTM2LTExLTQ2LTItOTMgMTItNjEgNTEtMTA4QzE0OSAzOCAyMTkgNiAyOTAgNCIgZmlsbD0iIzAwMDAwMCIvPjxwYXRoIGQ9Ik0zNDUgMjFhMjE0IDIxNCAwIDAgMSAxNzIgMjA2bC0xIDMzdjE1cS0zIDItMyA1LTMgMjggMSA1NSA3IDQzIDIgODgtNCA0My0zMCA3OS0yNiAzMS02MyA0My0yMSA4LTQ0IDEybC0zMyA5cTMgMiA3IDIgMTggMSAzNi0yLTcgMTEtMTAgMjYtMSAxNSAxMCAyNiAxMCAxMCAyNCAxNCA4IDMgMTcgMyAxMSAxMyAxNCAzMCAzIDE4LTggMzQtMTUgMjAtMzcgMzAtMjcgMTMtNTggMThhMzUyIDM1MiAwIDAgMS0xOTEtMjRjLTE4LTktMzgtMjMtNDgtNDFxLTctMTEtNy0yNSAyOC0xNCA0OC0zNyAxMi0xMiAxOC0yNyA3LTE2IDctMzMgMC0yOC04LTU0bDE5IDE2YTIzNSAyMzUgMCAwIDAgMTI4IDQ2bDExLTFxMi0xIDItNC00LTQtMTAtNC00Ny02LTkwLTI3LTI4LTEzLTUxLTM2LTExLTEyLTIxLTI3bC0xNS0yOXEtMS01LTQtNmgtNmE4MiA4MiAwIDAgMS05NS0zN3EtOC0xNy04LTM1IDItMjggMjItNDUgMTYtMTQgMzctMTlsMTEtM3EzLTEgMi00LTItMy02LTNsLTE3IDFxLTEyLTU4IDYtMTE1IDIxLTU5IDY5LTEwMWEyMzYgMjM2IDAgMCAxIDIwMS01MiIgZmlsbD0iI2ZmZmZmZiIvPjxwYXRoIGQ9Im01MTYgMjc1IDMgMyAxIDEzIDMgNDVxNSAzMCA1IDYwIDAgMjMtNSA0Ny05IDQzLTQwIDc2LTE1IDE1LTMzIDI1LTI2IDE2LTU1IDIxYy0xIDgtNSAxNi00IDI1cTAgOCA1IDE0IDEzIDEzIDI4IDIwbDE4IDktMTIgMnEtOSAwLTE3LTMtMTQtNC0yNC0xNC0xMS0xMS0xMC0yNiAzLTE1IDEwLTI2bC0zNiAycS00IDAtNy0ybDMzLTlxMjMtNSA0NC0xMiAzOC0xMiA2My00MyAyNi0zNiAzMC03OSA1LTQ1LTItODgtNC0yOC0xLTU1IDAtMyAzLTVNNjYgMzM0cTggMCAxNSA3IDMgNSAxIDEwbC0xMSAyMnEtMSA0IDMgOWwyMyAxMC0xIDJIODVxLTktMi0xNy02LTktNi03LTE3bDExLTIzYy02LTQtMTMtMi0xOS04cTUtNiAxMy02IiBmaWxsPSIjMDAwMDAwIi8+PHVzZSB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNTkgMjMyKSIgaHJlZj0iI2V5ZXMtdmFyaWFudDA5LTZhODczMDA5IiBkYXRhLWRpY2ViZWFyLWNvbXBvbmVudD0iZXllcyIvPjx1c2UgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTY0IDEyNikiIGhyZWY9IiNleWVicm93cy12YXJpYW50MDctNmE4NzMwMDkiIGRhdGEtZGljZWJlYXItY29tcG9uZW50PSJleWVicm93cyIvPjx1c2UgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzU5IDI3NCkiIGhyZWY9IiNub3NlLXZhcmlhbnQwNC02YTg3MzAwOSIgZGF0YS1kaWNlYmVhci1jb21wb25lbnQ9Im5vc2UiLz48dXNlIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIyMyA0MDIpIiBocmVmPSIjbW91dGgtaGFwcHkwNy02YTg3MzAwOSIgZGF0YS1kaWNlYmVhci1jb21wb25lbnQ9Im1vdXRoIi8+PC9nPjxnIGlkPSJoYWlyLXZhcmlhbnQwNS02YTg3MzAwOSI+PHBhdGggZD0iTTU0NiAzMnEyMy0xIDQyIDEwIDE4IDExIDIzIDMxdC0zIDQwcS01IDE3LTE0IDMybDI1LTRxMzEtMyA1OSAxMWMyMSAxMiA0MSAyOSA1MSA1MnE5IDIyIDAgNDMtMTAgMjMtMjkgMzYgNSAxOCAxIDM4Yy0zIDE0LTggMzAtMTkgNDBhOTMgOTMgMCAwIDEtNTIgMjNxLTExIDItMjMgMS0xNi0yLTI4LTE0LTExLTktMTctMjItNS05LTctMjAtMTgtNC0zNC0xNWE1NCA1NCAwIDAgMS00MCAyMHEtMTkgMC0zNi0xMC0yMy0xMi00MC0zMWwtOSAxNnEtMjUgMzgtNjYgNjAtMjkgMTQtNjEgMTIgOCAxNyA2IDM3LTEgMTUtMTQgMjYtOSA3LTIxIDktMyAxMi0xMCAyMi0xMyAxNy0zNCAxNy0xOCAxLTMyLTktMjAtMTQtMjYtMzctNC0xNCAwLTI5LTI0IDAtNDAtMTYtOS05LTEyLTIyLTYtMjMgMi00NSAxNS00MiA1MS02OCAxNC05IDI5LTEzLTktMTItOC0yNyAzLTIxIDIwLTM1IDIxLTIwIDQ5LTI0IDIxLTQgNDMgMyAwLTkgMi0xNiA4LTIwIDIxLTM3IDIyLTI1IDUyLTQybDE2LTZxMTctMiAzMSA3IDkgOCAxNSAxOGExOTQgMTk0IDAgMCAxIDEzNy02Mk0yNTcgNTU0cTIzIDEwIDI3IDM2IDEgMTItNiAyMyAxMCAwIDE2IDYgOSA4IDEwIDIwIDAgMTItNyAyMCAzIDQgMCA4Yy00IDYtMTMgNy0xOSA1cS0xNC02LTIwLTIwLTE1IDUtMzIgM2wtMTQtM3EtMTAtNi0xNi0xNy02LTE1LTQtMzIgNC0yMiAyMC0zOGMxMi0xMCAzMC0xNiA0NS0xMSIgZmlsbD0iIzAwMDAwMCIvPjx1c2UgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTMxIDE2OCkiIGhyZWY9IiNoZWFkLXZhcmlhbnQwMi02YTg3MzAwOSIgZGF0YS1kaWNlYmVhci1jb21wb25lbnQ9ImhlYWQiLz48cGF0aCBkPSJNNTQ2IDMycTI0LTEgNDQgMTEgMTYgMTEgMjEgMzF0LTMgNDBxLTUgMTYtMTQgMzEgMTgtNCAzNi01IDE4IDEgMzQgNiAxOSA2IDM0IDIwIDIwIDE1IDMwIDM3IDkgMTkgMyAzOC02IDIxLTIyIDM0LTE4IDE2LTM5IDI0LTM4IDEzLTc3IDEwLTIgOC05IDE1LTExIDktMjUgNS0yMS0yLTM4LTE1YTU0IDU0IDAgMCAxLTQwIDIwcS0xOSAwLTM2LTEwLTIzLTEyLTQwLTMxbC05IDE2cS0yNiAzOC02NiA2MC0yOSAxNC02MSAxMiA4IDE3IDYgMzctMSAxNS0xNCAyNi0xMCA3LTIxIDktMyAxNi0xNSAyOC0xMyAxMS0zMCAxMS0xNCAxLTI3LTctMjMtMTMtMzAtMzktNS0xNCAwLTI5LTI0IDAtNDAtMTYtMTAtMTAtMTMtMjQtNS0yMiAzLTQzIDE1LTQyIDUxLTY4IDE0LTkgMjktMTMtNy0xMS04LTIxLTEtMTUgNy0yNiA5LTE0IDIzLTIzYTEwMiAxMDIgMCAwIDEgODItMTNsMS0xNHE2LTE1IDE0LTI3YTE2MiAxNjIgMCAwIDEgNjQtNTZxMTYtOCAzMi0yIDE4IDYgMjYgMjMgMTgtMTkgNDAtMzNhMTk5IDE5OSAwIDAgMSA5Ny0yOSIgZmlsbD0iIzAwMDAwMCIvPjwvZz48Y2xpcFBhdGggaWQ9ImNsaXAtNmE4NzMwMDkiPjxyZWN0IHdpZHRoPSI5ODAiIGhlaWdodD0iOTgwIiByeD0iMTk2IiByeT0iMTk2Ii8+PC9jbGlwUGF0aD48L2RlZnM+PGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAtNmE4NzMwMDkpIj48cmVjdCB3aWR0aD0iOTgwIiBoZWlnaHQ9Ijk4MCIgZmlsbD0iIzM0YzhmZSIvPjx1c2UgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzYgMykiIGhyZWY9IiNoYWlyLXZhcmlhbnQwNS02YTg3MzAwOSIgZGF0YS1kaWNlYmVhci1jb21wb25lbnQ9ImhhaXIiLz48L2c+PC9zdmc+")!important}
 .av-pic.avp-khongoroo{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5ODAgOTgwIiBmaWxsPSJub25lIiBzaGFwZS1yZW5kZXJpbmc9ImF1dG8iIGFyaWEtaGlkZGVuPSJ0cnVlIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+PCEtLSBHZW5lcmF0ZWQgYnkgRGljZUJlYXIgKGh0dHBzOi8vd3d3LmRpY2ViZWFyLmNvbSkgLS0+PG1ldGFkYXRhIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyIgeG1sbnM6eHNpPSJodHRwOi8vd3d3LnczLm9yZy8yMDAxL1hNTFNjaGVtYS1pbnN0YW5jZSIgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIiB4bWxuczpkY3Rlcm1zPSJodHRwOi8vcHVybC5vcmcvZGMvdGVybXMvIj48cmRmOlJERj48cmRmOkRlc2NyaXB0aW9uPjxkYzp0aXRsZT5Mb3JlbGVpPC9kYzp0aXRsZT48ZGM6Y3JlYXRvcj5MaXNhIFdpc2Nob2Zza3k8L2RjOmNyZWF0b3I+PGRjOnNvdXJjZSB4c2k6dHlwZT0iZGN0ZXJtczpVUkkiPmh0dHBzOi8vd3d3LmZpZ21hLmNvbS9jb21tdW5pdHkvZmlsZS8xMTk4NzQ5NjkzMjgwNDY5NjM5PC9kYzpzb3VyY2U+PGRjdGVybXM6bGljZW5zZSB4c2k6dHlwZT0iZGN0ZXJtczpVUkkiPmh0dHBzOi8vY3JlYXRpdmVjb21tb25zLm9yZy9wdWJsaWNkb21haW4vemVyby8xLjAvPC9kY3Rlcm1zOmxpY2Vuc2U+PGRjOnJpZ2h0cz5SZW1peCBvZiDigJxMb3JlbGVp4oCdIChodHRwczovL3d3dy5maWdtYS5jb20vY29tbXVuaXR5L2ZpbGUvMTE5ODc0OTY5MzI4MDQ2OTYzOSkgYnkg4oCcTGlzYSBXaXNjaG9mc2t54oCdLCBsaWNlbnNlZCB1bmRlciDigJxDQzAgMS4w4oCdIChodHRwczovL2NyZWF0aXZlY29tbW9ucy5vcmcvcHVibGljZG9tYWluL3plcm8vMS4wLyk8L2RjOnJpZ2h0cz48L3JkZjpEZXNjcmlwdGlvbj48L3JkZjpSREY+PC9tZXRhZGF0YT48ZGVmcz48ZyBpZD0iZXllcy12YXJpYW50MDUtOTY3YTE3NmIiPjxwYXRoIGQ9Ik0zMjkgMjJxOSA0IDEzIDEzIDIgOS0yIDE4LTggMTItMjAgMTgtMTggMTAtMzcgOC0xMC0xLTE3LTYtNy02LTUtMTN2LTJxLTEtMTAgNS0xOCAxNS0xNSAzNS0xOSAxNC00IDI4IDFNMTM0IDMycTExIDQgMjEgMTJsNSA1IDYgNWM1IDggNSAxOS0yIDI1cS05IDctMTkgOS0yNSA2LTUxLTEtMTctMy0zMS0xMi05LTUtMTQtMTUtMy03IDItMTQgNi05IDE2LTEzYzIxLTggNDYtMTAgNjctMSIgZmlsbD0iIzAwMDAwMCIvPjxwYXRoIGQ9Ik0zMTQgMjdxOCAwIDE1IDQgNSAzIDUgOSAwIDktNyAxNS0xMiAxMi0yOSAxNCA1LTEyIDAtMjUtMy03LTktMTEgMTItNiAyNS02bS0yMTAgOXEyMCAwIDM5IDkgOSA0IDE0IDExdjEycS00IDYtMTEgOC0yNyA4LTUzIDAgNS03IDUtMTYgMi0xMy05LTIzeiIgZmlsbD0iI2ZmZmZmZiIvPjwvZz48ZyBpZD0iZXllYnJvd3MtdmFyaWFudDA3LTk2N2ExNzZiIj48cGF0aCBkPSJNMTE4IDI4cTI3IDIgNDYgMTggNiAzIDggOCAxIDQtMyA1LTExLTItMjItOC0xMi00LTI0LTVsLTIyIDFxLTIyIDYtNDMgMTZMMzcgNzNsLTEtMXExLTcgNi0xMyAxMS0xMyAyNy0yMCAyNC0xMiA0OS0xMW0xOTQgNXE5IDMgMTUgOSA2IDggNCAxNS0xMi0yLTIzLTYtOS0zLTIwLTItMTAtMS0yMSA0bC0xMyA5cS0yIDItMy0xIDAtNSAyLTggOS0xMiAyMy0xOCAxOC03IDM2LTIiIGZpbGw9IiMwMDAwMDAiLz48L2c+PGcgaWQ9Im5vc2UtdmFyaWFudDA0LTk2N2ExNzZiIj48cGF0aCBkPSJNMzkgNjdhMzcgMzcgMCAwIDEgMTkgMjlxLTEgMTUtMTMgMjItOSA1LTE4IDctNCAyLTggMC0yLTMgMS02bDIxLTEycTUtMyA1LTljMC0xMC01LTE3LTctMjZ6IiBmaWxsPSIjMDAwMDAwIi8+PC9nPjxnIGlkPSJtb3V0aC1oYXBweTA5LTk2N2ExNzZiIj48cGF0aCBkPSJtNDMgMTUtMTMtNWgtMXEtMy0xLTcgMWwyIDQgNSAzIDIgMWEyNTcgMjU3IDAgMCAwIDc0IDIzcTAgMTEgNiAyMSA5IDExIDIyIDE2IDE2IDUgMzEtMiAxNi02IDIyLTIyIDItNiAyLTEzbDE4LTcgMi0yLTE5LTEtMTAgMWEzMjQgMzI0IDAgMCAxLTg2LTRMNTQgMThsLTItMXptNzAgMjhxMyAxNiAxNyAyNGMxMyA4IDMzIDQgNDEtOXE0LTYgNS0xNGwtMjYgMXYxcTIgNSAwIDgtNCA0LTcgMS00LTQtMS05bC0yNi0yeiIgZmlsbD0iIzAwMDAwMCIgZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiLz48L2c+PGcgaWQ9ImhlYWQtdmFyaWFudDAyLTk2N2ExNzZiIj48cGF0aCBkPSJNMjkwIDRjNTctMSAxMTUgMTkgMTU5IDU2cTM5IDM0IDU5IDgxYzE0IDM0IDIwIDczIDE0IDEwOXEwIDgtNCAxMmwtMi0yIDEtMzNBMjE1IDIxNSAwIDAgMCAzNDUgMjEgMjM1IDIzNSAwIDAgMCA3NSAxNzRxLTE4IDU3LTYgMTE1bDE3LTFxNCAwIDYgMyAxIDMtMiA0bC0xMSAzcS0yMiA1LTM3IDE5YTYzIDYzIDAgMCAwLTIyIDQ1cTAgMTggOCAzNSAxMiAyMCAzMiAzMSAzMCAxNiA2MyA2aDZxMyAxIDQgNmwxNSAyOXExMCAxNSAyMSAyNyAyMyAyMyA1MSAzNiA0MyAyMSA5MCAyNyA2IDEgMTAgNCAxIDMtMiA0bC0xMSAxYTIzMSAyMzEgMCAwIDEtMTQ3LTYycTggMjYgOCA1NCAwIDE3LTcgMzMtNiAxNS0xOCAyN2ExOTYgMTk2IDAgMCAxLTYxIDQzbDMtMyAxNy0xNHExOS0xNyAzNS0zOGE5MyA5MyAwIDAgMCAxNi02NWwtMy0zOS0yLTEwcS03LTgtMTItMTctOS0xNS0xNC0zMS0xMSAzLTIyIDNjLTI4IDEtNTYtMTItNzQtMzRhODEgODEgMCAwIDEtMTgtNTFxMC0xOCA4LTM0IDE0LTI1IDM5LTM2LTExLTQ2LTItOTMgMTItNjEgNTEtMTA4QzE0OSAzOCAyMTkgNiAyOTAgNCIgZmlsbD0iIzAwMDAwMCIvPjxwYXRoIGQ9Ik0zNDUgMjFhMjE0IDIxNCAwIDAgMSAxNzIgMjA2bC0xIDMzdjE1cS0zIDItMyA1LTMgMjggMSA1NSA3IDQzIDIgODgtNCA0My0zMCA3OS0yNiAzMS02MyA0My0yMSA4LTQ0IDEybC0zMyA5cTMgMiA3IDIgMTggMSAzNi0yLTcgMTEtMTAgMjYtMSAxNSAxMCAyNiAxMCAxMCAyNCAxNCA4IDMgMTcgMyAxMSAxMyAxNCAzMCAzIDE4LTggMzQtMTUgMjAtMzcgMzAtMjcgMTMtNTggMThhMzUyIDM1MiAwIDAgMS0xOTEtMjRjLTE4LTktMzgtMjMtNDgtNDFxLTctMTEtNy0yNSAyOC0xNCA0OC0zNyAxMi0xMiAxOC0yNyA3LTE2IDctMzMgMC0yOC04LTU0bDE5IDE2YTIzNSAyMzUgMCAwIDAgMTI4IDQ2bDExLTFxMi0xIDItNC00LTQtMTAtNC00Ny02LTkwLTI3LTI4LTEzLTUxLTM2LTExLTEyLTIxLTI3bC0xNS0yOXEtMS01LTQtNmgtNmE4MiA4MiAwIDAgMS05NS0zN3EtOC0xNy04LTM1IDItMjggMjItNDUgMTYtMTQgMzctMTlsMTEtM3EzLTEgMi00LTItMy02LTNsLTE3IDFxLTEyLTU4IDYtMTE1IDIxLTU5IDY5LTEwMWEyMzYgMjM2IDAgMCAxIDIwMS01MiIgZmlsbD0iI2ZmZmZmZiIvPjxwYXRoIGQ9Im01MTYgMjc1IDMgMyAxIDEzIDMgNDVxNSAzMCA1IDYwIDAgMjMtNSA0Ny05IDQzLTQwIDc2LTE1IDE1LTMzIDI1LTI2IDE2LTU1IDIxYy0xIDgtNSAxNi00IDI1cTAgOCA1IDE0IDEzIDEzIDI4IDIwbDE4IDktMTIgMnEtOSAwLTE3LTMtMTQtNC0yNC0xNC0xMS0xMS0xMC0yNiAzLTE1IDEwLTI2bC0zNiAycS00IDAtNy0ybDMzLTlxMjMtNSA0NC0xMiAzOC0xMiA2My00MyAyNi0zNiAzMC03OSA1LTQ1LTItODgtNC0yOC0xLTU1IDAtMyAzLTVNNjYgMzM0cTggMCAxNSA3IDMgNSAxIDEwbC0xMSAyMnEtMSA0IDMgOWwyMyAxMC0xIDJIODVxLTktMi0xNy02LTktNi03LTE3bDExLTIzYy02LTQtMTMtMi0xOS04cTUtNiAxMy02IiBmaWxsPSIjMDAwMDAwIi8+PHVzZSB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNTkgMjMyKSIgaHJlZj0iI2V5ZXMtdmFyaWFudDA1LTk2N2ExNzZiIiBkYXRhLWRpY2ViZWFyLWNvbXBvbmVudD0iZXllcyIvPjx1c2UgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTY0IDEyNikiIGhyZWY9IiNleWVicm93cy12YXJpYW50MDctOTY3YTE3NmIiIGRhdGEtZGljZWJlYXItY29tcG9uZW50PSJleWVicm93cyIvPjx1c2UgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzU5IDI3NCkiIGhyZWY9IiNub3NlLXZhcmlhbnQwNC05NjdhMTc2YiIgZGF0YS1kaWNlYmVhci1jb21wb25lbnQ9Im5vc2UiLz48dXNlIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIyMyA0MDIpIiBocmVmPSIjbW91dGgtaGFwcHkwOS05NjdhMTc2YiIgZGF0YS1kaWNlYmVhci1jb21wb25lbnQ9Im1vdXRoIi8+PC9nPjxnIGlkPSJoYWlyLXZhcmlhbnQzMC05NjdhMTc2YiI+PHBhdGggZD0iTTYwMCAxMDhxNCA4IDQgMTYgMCAyOC0xNiA1MmwxMi0zcTIyLTQgNDMgMiAxOCA0IDI5IDE4IDQgNCAzIDEwaC0ybC0xNS0xMHEtMTgtOC0zOS04bC0yNyA0IDUgM3EyMSA5IDM3IDI0IDIyIDIxIDMwIDQ5IDUgMjAtMyA0MGw1IDEzcTYgMTggOCAzOCA1IDMyIDEgNjVsLTEgMTBxMTEtMSAyMSAzIDE1IDggMTkgMjMgNCA5IDMgMTlsLTIgMi0yLTNxLTYtMTMtMTYtMjItOC02LTE4LTcgMTkgMjEgMTkgNTAgMCAxNS02IDI5LTIgNC02IDVsLTItNXEwLTEzLTItMjUtNi0xNy0yMC0yNy0zLTEtNCAxLTYgMTAtMTQgMThsLTE1IDE4LTIgM3E0IDEyIDUgMjRhMjAxIDIwMSAwIDAgMS00IDcycS05IDIyLTI2IDM5IDcgMTQgOSAzMCAyIDE3LTEgMzQtMyAxMy0xNiAyMiA3IDEwIDEwIDIzIDQgOSAxIDE5LTEgNC01IDUtMiAwLTMtMy0xLTExLTYtMjJ2MjBxLTEgMjAtMTMgMzctNSA2LTEzIDExLTMgMC03LTMtOC03LTEzLTE1LTEyLTE1LTE0LTMxdi0xNHEtMTMtMi0yMS0xMi0xMC0xMC0xMS0yNC0zLTMyIDE2LTU4IDUtNyAxMi0xMWwtMTAtOWE5NyA5NyAwIDAgMS0yNS01MHEtMi0yNyA4LTUyIDktMjQgMjMtNDVsOC0xMHEtNy0xMi05LTI1bC0zLTE4cS0yLTE1LTEtMjktMS0yMCA1LTM5LTQgMi05IDEtMi0xLTEtM2wxMC0yMCAzLTIwcTAtNDItMTMtODBsLTEgMTZxLTEgMjgtMTQgNTMtOCAxNC0yMCAyNC0xNiAxNS0zOCAyMC02IDEtOS0ybDI4LTIxcTEwLTkgMTgtMjEgOC0xMyAxMy0yOCA0LTE2IDQtMzItNCAxOC0xMyAzNC0xOCAzNC00OCA1OS0xNCAxMS0yOSAxNy0xMCA1LTIxIDYtMyAwLTUtM2w1LTE3cTYtMjUgNi00OS04IDE1LTE5IDMwLTEyIDE1LTI4IDI4LTI2IDIxLTU4IDMzLTUgMjItNSA0NCA5IDYgMTcgMTYgMjEgMjggMjcgNjUgMiAyMi02IDQzbC0xNiAzN3EyNiA2IDMzIDMyIDQgMjAtMiA0Mi0xMCAyNi0zMyA0MmM5IDcgMTIgMjEgMTUgMzNxNCAxOCAxIDM4LTIgMTEtOCAyMC0yIDQtNiA0LTktMS0xNy02LTE5LTEwLTMwLTI5IDMgMTMgMTMgMjMgNiA5IDE0IDE1IDIgMi0xIDMtNiAyLTEyIDAtMTMtMy0yMS0xNC05LTEyLTEyLTI2LTctMjkgNS01NS0xMiAxLTI1LTEtMTMtMy0yMS0xNmE3NSA3NSAwIDAgMS03LTU3bC02IDlxLTkgMjEtNCA0NCAzIDMtMSA1bC00LTRxLTEwLTE1LTktMzEgMS0yNCAxNi00MGwzLTNxLTE3LTItMzEtMTJhNzAgNzAgMCAwIDEtMjItMzhxLTYtMjktMi01OSAzLTQzIDI5LTc4di0xcS0xMS0xMi0xNy0yNy0xMC0yOS01LTU4IDgtNDcgMzYtODRsMTYtMjJxMjMtMjggNTUtNDkgMzktMjQgODQtMzdhMzc2IDM3NiAwIDAgMSAxOTgtMWg0cTE3LTUgMzEtMTcgMTQtMTQgMjUtMzFsMTAtMTRxNC00IDctMSIgZmlsbD0iIzAwMDAwMCIvPjx1c2UgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTMxIDE2OCkiIGhyZWY9IiNoZWFkLXZhcmlhbnQwMi05NjdhMTc2YiIgZGF0YS1kaWNlYmVhci1jb21wb25lbnQ9ImhlYWQiLz48cGF0aCBkPSJNNTk4IDEwN3E1IDYgNiAxNSAwIDI5LTE2IDU0bDE5LTVxMjMtMiA0NiA3YzkgNCAxOSAxMSAyMiAyMXExIDQtMiA1LTEwLTktMjMtMTQtMjktOS01OC0xbDE3IDhxMjggMTYgNDQgNDQgMTMgMTkgMTMgNDItMiAyNC0xNyA0M2ExNTAgMTUwIDAgMCAxLTYwIDQ4cS0zIDItNiAxbDEwLTExcTgtNyAxMi0xNiA2LTE2IDQtMzItNS0zNC0yNS02MGwtNy05IDQgMjNxMiAzMS0xMCA2MC0xMCAyMy0zMCAzOS0xMCA5LTI0IDExYy0xIDAtNSAwLTQtMmw3LTE1cTctMTYgNi0zNCAwLTM3LTEzLTcybC0xIDE2cS0xIDI4LTE0IDUzLTggMTQtMjAgMjQtMTcgMTUtMzggMjAtNSAxLTktMmwxNi0xMnExOC0xMSAyOS0yOSAxMC0xNSAxNS0zNGwzLTI3cS0zIDE4LTEzIDM0LTE2IDMyLTQ1IDU2LTE0IDEyLTMyIDIwLTEwIDUtMjEgNi0zIDAtNC0zbDEtOHE5LTI4IDktNTgtMTIgMjQtMzEgNDQtMzIgMzEtNzQgNDdsLTMgMTdxLTUgMzQgMSA2OSA2IDM0IDI5IDU5bDIgNHEtNSAwLTktNGE5NiA5NiAwIDAgMS0zMy00OWwyIDQwLTEgOXEwIDMtMyAybC01LTVxLTE3LTEwLTMxLTI0LTIwLTIwLTI3LTQ3bC0yLTVxLTI1LTIyLTQwLTUyLTE4LTM3LTEzLTc5IDUtNDEgMzAtNzQgMzUtNDUgODQtNzBhMzUxIDM1MSAwIDAgMSAyNTYtMjVxNCAyIDcgMSAxNi01IDI5LTE3IDE5LTE4IDMyLTQwIDQtNiA5LTdNMjYyIDcxNGwxIDJoOWwxMyAxcTE0IDUgMjEgMTcgNiAxMSA4IDI1IDQgMTcgMSAzNi0xIDExLTggMjFsLTUgNC0xMS0yYTc0IDc0IDAgMCAxLTM3LTMzcTIgMTAgOSAxOWwxNiAxNyAzIDRxLTQgMy0xMCAyLTE3LTMtMjctMThhODEgODEgMCAwIDEtNS03N2w5LTE0cTEtMiAzLTEgNS00IDEwLTNtMzI2IDE1cTkgNiAxMyAxNiA2IDE0IDUgMjgtMSA0LTQgNy00IDMtNS0xLTEtMTItNi0yMnYxOXEtMSAyMC0xNCAzNy00IDctMTEgMTBsLTMgMXEtNi0yLTExLThsLTEzLTE5cS02LTEwLTgtMjEtMi0xMiAyLTI0bDExLTMgMTItNCAyMC05eiIgZmlsbD0iIzAwMDAwMCIvPjwvZz48Y2xpcFBhdGggaWQ9ImNsaXAtOTY3YTE3NmIiPjxyZWN0IHdpZHRoPSI5ODAiIGhlaWdodD0iOTgwIiByeD0iMTk2IiByeT0iMTk2Ii8+PC9jbGlwUGF0aD48L2RlZnM+PGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAtOTY3YTE3NmIpIj48cmVjdCB3aWR0aD0iOTgwIiBoZWlnaHQ9Ijk4MCIgZmlsbD0iI2ZmODVkOCIvPjx1c2UgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzYgMykiIGhyZWY9IiNoYWlyLXZhcmlhbnQzMC05NjdhMTc2YiIgZGF0YS1kaWNlYmVhci1jb21wb25lbnQ9ImhhaXIiLz48L2c+PC9zdmc+")!important}
 .av-pic.avp-nomin{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5ODAgOTgwIiBmaWxsPSJub25lIiBzaGFwZS1yZW5kZXJpbmc9ImF1dG8iIGFyaWEtaGlkZGVuPSJ0cnVlIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+PCEtLSBHZW5lcmF0ZWQgYnkgRGljZUJlYXIgKGh0dHBzOi8vd3d3LmRpY2ViZWFyLmNvbSkgLS0+PG1ldGFkYXRhIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyIgeG1sbnM6eHNpPSJodHRwOi8vd3d3LnczLm9yZy8yMDAxL1hNTFNjaGVtYS1pbnN0YW5jZSIgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIiB4bWxuczpkY3Rlcm1zPSJodHRwOi8vcHVybC5vcmcvZGMvdGVybXMvIj48cmRmOlJERj48cmRmOkRlc2NyaXB0aW9uPjxkYzp0aXRsZT5Mb3JlbGVpPC9kYzp0aXRsZT48ZGM6Y3JlYXRvcj5MaXNhIFdpc2Nob2Zza3k8L2RjOmNyZWF0b3I+PGRjOnNvdXJjZSB4c2k6dHlwZT0iZGN0ZXJtczpVUkkiPmh0dHBzOi8vd3d3LmZpZ21hLmNvbS9jb21tdW5pdHkvZmlsZS8xMTk4NzQ5NjkzMjgwNDY5NjM5PC9kYzpzb3VyY2U+PGRjdGVybXM6bGljZW5zZSB4c2k6dHlwZT0iZGN0ZXJtczpVUkkiPmh0dHBzOi8vY3JlYXRpdmVjb21tb25zLm9yZy9wdWJsaWNkb21haW4vemVyby8xLjAvPC9kY3Rlcm1zOmxpY2Vuc2U+PGRjOnJpZ2h0cz5SZW1peCBvZiDigJxMb3JlbGVp4oCdIChodHRwczovL3d3dy5maWdtYS5jb20vY29tbXVuaXR5L2ZpbGUvMTE5ODc0OTY5MzI4MDQ2OTYzOSkgYnkg4oCcTGlzYSBXaXNjaG9mc2t54oCdLCBsaWNlbnNlZCB1bmRlciDigJxDQzAgMS4w4oCdIChodHRwczovL2NyZWF0aXZlY29tbW9ucy5vcmcvcHVibGljZG9tYWluL3plcm8vMS4wLyk8L2RjOnJpZ2h0cz48L3JkZjpEZXNjcmlwdGlvbj48L3JkZjpSREY+PC9tZXRhZGF0YT48ZGVmcz48ZyBpZD0iZXllcy12YXJpYW50MjEtNzZmMWZiNmIiPjxwYXRoIGQ9Ik0zMjcgNHExMiAxMCAxMyAyNSAxIDktMiAxNmMtMyA1LTEwIDUtMTMgMHEtMi03LTItMTUtMi03LTgtMTMtNS0yLTExIDBjMTAgMTMgOSAzMCA1IDQ1cS00IDktMTAgMTZsLTExIDhxLTggMy0xNC0yLTctNy03LTE4LTIgOC02IDEzbC00LTZxLTEtMTAgMi0yMSA2LTIwIDIxLTM1IDEwLTExIDI1LTE2IDEyLTMgMjIgM00xMjMgOXEzMCAxMiA0MSA0MSA1IDkgNCAyMiAwIDQtMyA0bC03LTlxLTYtMTMtMTYtMjUtMTItMTUtMzAtMTkgOSAxNiA5IDM0LTEgMTctMTIgMzAtOCAxMC0yMCAxMC05IDAtMTYtNS0xMy0xMS0xNC0yOC0yLTEyIDEtMjItMiA1LTYgOC03IDYtMTMtMS00LTUgMC0xMlE1NyAxNSA4MyA3cTIwLTQgNDAgMiIgZmlsbD0iIzAwMDAwMCIvPjwvZz48ZyBpZD0iZXllYnJvd3MtdmFyaWFudDEwLTc2ZjFmYjZiIj48cGF0aCBkPSJNMTYzIDQ0cTExIDYgMTYgMTYgNSA5IDQgMjAtMSAzLTUgMy00LTMtNi0xMGwtMTQgMy0yNiAzLTM5IDNINThsLTEwLTNxLTQtNSAyLThsMjktNHExMS0yIDIwLTdsMjYtOSAyMC01cTktMyAxOC0ybTEwNyAyYzExIDEgMTkgNyAzMCA5cTExIDAgMjAgNSA0IDIgMiA2LTMgMy04IDJsLTEzIDItMjUgNS0yNCAyLTUgMTgtMyAzLTItNXEwLTE1IDUtMzBsOC0xMnE3LTUgMTUtNSIgZmlsbD0iIzAwMDAwMCIvPjwvZz48ZyBpZD0ibm9zZS12YXJpYW50MDYtNzZmMWZiNmIiPjxwYXRoIGQ9Ik01NCA5N3EwIDEzLTEwIDIzLTYgNS0xNCA2LTktMS0xOS01LTYtMi0xMS02bDUtNGM5LTEgMTcgMyAyNSA0cTYtMSA5LTYgNy04IDE1LTEyIiBmaWxsPSIjMDAwMDAwIi8+PC9nPjxnIGlkPSJtb3V0aC1oYXBweTA2LTc2ZjFmYjZiIj48cGF0aCBkPSJtMjE0IDUwLTgtNHEtMzgtOC03OC02bC0xMyAxYTc3NSA3NzUgMCAwIDEtODQgMGgtOHEtMSAzIDIgNWw3IDMgNSAxIDEzIDEwcTI2IDE0IDU1IDE4IDI0IDQgNDggMyAxMS0xIDIyLTUgMTMtNiAyMi0xNmwyLTIgMy0zaDNxNiAxIDExLTIgMS0yLTEtM3ptLTMxIDItMTMtMWE0MjUgNDI1IDAgMCAwLTY5IDFsLTQzIDEgMTEgNCAxMiA2cTIwIDcgNDEgOCAxNSAyIDMyIDEgMTAtMSAyMS02bDE3LTEzeiIgZmlsbD0iIzAwMDAwMCIgZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiLz48L2c+PGcgaWQ9ImhlYWQtdmFyaWFudDAyLTc2ZjFmYjZiIj48cGF0aCBkPSJNMjkwIDRjNTctMSAxMTUgMTkgMTU5IDU2cTM5IDM0IDU5IDgxYzE0IDM0IDIwIDczIDE0IDEwOXEwIDgtNCAxMmwtMi0yIDEtMzNBMjE1IDIxNSAwIDAgMCAzNDUgMjEgMjM1IDIzNSAwIDAgMCA3NSAxNzRxLTE4IDU3LTYgMTE1bDE3LTFxNCAwIDYgMyAxIDMtMiA0bC0xMSAzcS0yMiA1LTM3IDE5YTYzIDYzIDAgMCAwLTIyIDQ1cTAgMTggOCAzNSAxMiAyMCAzMiAzMSAzMCAxNiA2MyA2aDZxMyAxIDQgNmwxNSAyOXExMCAxNSAyMSAyNyAyMyAyMyA1MSAzNiA0MyAyMSA5MCAyNyA2IDEgMTAgNCAxIDMtMiA0bC0xMSAxYTIzMSAyMzEgMCAwIDEtMTQ3LTYycTggMjYgOCA1NCAwIDE3LTcgMzMtNiAxNS0xOCAyN2ExOTYgMTk2IDAgMCAxLTYxIDQzbDMtMyAxNy0xNHExOS0xNyAzNS0zOGE5MyA5MyAwIDAgMCAxNi02NWwtMy0zOS0yLTEwcS03LTgtMTItMTctOS0xNS0xNC0zMS0xMSAzLTIyIDNjLTI4IDEtNTYtMTItNzQtMzRhODEgODEgMCAwIDEtMTgtNTFxMC0xOCA4LTM0IDE0LTI1IDM5LTM2LTExLTQ2LTItOTMgMTItNjEgNTEtMTA4QzE0OSAzOCAyMTkgNiAyOTAgNCIgZmlsbD0iIzAwMDAwMCIvPjxwYXRoIGQ9Ik0zNDUgMjFhMjE0IDIxNCAwIDAgMSAxNzIgMjA2bC0xIDMzdjE1cS0zIDItMyA1LTMgMjggMSA1NSA3IDQzIDIgODgtNCA0My0zMCA3OS0yNiAzMS02MyA0My0yMSA4LTQ0IDEybC0zMyA5cTMgMiA3IDIgMTggMSAzNi0yLTcgMTEtMTAgMjYtMSAxNSAxMCAyNiAxMCAxMCAyNCAxNCA4IDMgMTcgMyAxMSAxMyAxNCAzMCAzIDE4LTggMzQtMTUgMjAtMzcgMzAtMjcgMTMtNTggMThhMzUyIDM1MiAwIDAgMS0xOTEtMjRjLTE4LTktMzgtMjMtNDgtNDFxLTctMTEtNy0yNSAyOC0xNCA0OC0zNyAxMi0xMiAxOC0yNyA3LTE2IDctMzMgMC0yOC04LTU0bDE5IDE2YTIzNSAyMzUgMCAwIDAgMTI4IDQ2bDExLTFxMi0xIDItNC00LTQtMTAtNC00Ny02LTkwLTI3LTI4LTEzLTUxLTM2LTExLTEyLTIxLTI3bC0xNS0yOXEtMS01LTQtNmgtNmE4MiA4MiAwIDAgMS05NS0zN3EtOC0xNy04LTM1IDItMjggMjItNDUgMTYtMTQgMzctMTlsMTEtM3EzLTEgMi00LTItMy02LTNsLTE3IDFxLTEyLTU4IDYtMTE1IDIxLTU5IDY5LTEwMWEyMzYgMjM2IDAgMCAxIDIwMS01MiIgZmlsbD0iI2ZmZmZmZiIvPjxwYXRoIGQ9Im01MTYgMjc1IDMgMyAxIDEzIDMgNDVxNSAzMCA1IDYwIDAgMjMtNSA0Ny05IDQzLTQwIDc2LTE1IDE1LTMzIDI1LTI2IDE2LTU1IDIxYy0xIDgtNSAxNi00IDI1cTAgOCA1IDE0IDEzIDEzIDI4IDIwbDE4IDktMTIgMnEtOSAwLTE3LTMtMTQtNC0yNC0xNC0xMS0xMS0xMC0yNiAzLTE1IDEwLTI2bC0zNiAycS00IDAtNy0ybDMzLTlxMjMtNSA0NC0xMiAzOC0xMiA2My00MyAyNi0zNiAzMC03OSA1LTQ1LTItODgtNC0yOC0xLTU1IDAtMyAzLTVNNjYgMzM0cTggMCAxNSA3IDMgNSAxIDEwbC0xMSAyMnEtMSA0IDMgOWwyMyAxMC0xIDJIODVxLTktMi0xNy02LTktNi03LTE3bDExLTIzYy02LTQtMTMtMi0xOS04cTUtNiAxMy02IiBmaWxsPSIjMDAwMDAwIi8+PHVzZSB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNTkgMjMyKSIgaHJlZj0iI2V5ZXMtdmFyaWFudDIxLTc2ZjFmYjZiIiBkYXRhLWRpY2ViZWFyLWNvbXBvbmVudD0iZXllcyIvPjx1c2UgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTY0IDEyNikiIGhyZWY9IiNleWVicm93cy12YXJpYW50MTAtNzZmMWZiNmIiIGRhdGEtZGljZWJlYXItY29tcG9uZW50PSJleWVicm93cyIvPjx1c2UgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzU5IDI3NCkiIGhyZWY9IiNub3NlLXZhcmlhbnQwNi03NmYxZmI2YiIgZGF0YS1kaWNlYmVhci1jb21wb25lbnQ9Im5vc2UiLz48dXNlIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIyMyA0MDIpIiBocmVmPSIjbW91dGgtaGFwcHkwNi03NmYxZmI2YiIgZGF0YS1kaWNlYmVhci1jb21wb25lbnQ9Im1vdXRoIi8+PC9nPjxnIGlkPSJoYWlyLXZhcmlhbnQzNS03NmYxZmI2YiI+PHBhdGggZD0iTTM0NiAxMjlxMjgtMSA1NSA0aDFxMTUgMSAyOSA4IDE3LTggMzUtOCAxNyAwIDMyIDMgMjQgNSA0NiAxNmExMzQgMTM0IDAgMCAxIDM2IDMwaDFsNSAyIDQgMXExMiA0IDIyIDExIDI4IDE5IDUwIDQ0IDIyIDIyIDMyIDUxYzcgMjEgNCA0MyAxIDY0bDE2IDE2IDE3IDE4cTEzIDE1IDIxIDMzIDExIDIzIDExIDUxIDEgMjYtMTQgNDhsLTExIDE1LTE2IDI2Yy03IDE0LTUgMjctNCA0MmwxIDkgMiAxMyA5IDIzIDcgMThxMTIgMjcgMSA1My04IDIwLTI3IDMwbC0yNyAxNS0yMSAxMXEtMjYgMTQtNDcgMzQtNiAxMi0xNSAyM2wtMyAzLTQgNXEtMTAgMTgtMjggMjctMjMgMTAtNDkgMTAtMTUgMC0zMS00LTI2LTctNDgtMTgtMjEtMTEtNDMtMTctMTYtNi0zMy0yLTEwIDUtMTggMTItMyA1LTkgOC05IDctMjIgOC0yMyAyLTQ2LTVhMTU2IDE1NiAwIDAgMS00Ni0xOWwtMTItNnEtNi0yLTEyIDFsLTIyIDktMTAgNXEtMTggOC0zOCAxMS0xNCAzLTI5LTItMjUtMTEtMzUtMzYtNi0xNS0yLTMyIDMtMTQgMTAtMjZsOS0yNXEzLTExLTMtMTktNi03LTEzLTEyLTgtNS0xMy0xMy05LTE0LTgtMzEgMS0yOCAxMy01MSA4LTE0IDE5LTI2aDFsMTQtMTggMy0zIDEtMiA1LThxLTItMTEtNy0yMGwtMTEtMjQtMTMtMjdxLTEwLTI2LTQtNTIgNC0yMyAxNC00NCAxOS0zNiA0NC02OGwxLTIgMTUtMjIgMi0zIDUtOWEyMjcgMjI3IDAgMCAxIDEwOS0xMjhxNDUtMjQgOTUtMjltMzEwIDEyN3ExNSAxNyAyMyAzNiA3IDIyIDMgNDVsLTItNGExMjQgMTI0IDAgMCAxLTEyLTQwcS00LTE5LTEyLTM3TTc5IDQxM3EtNyAxOS02IDQwIDAgMTQgNiAyN2wxMSAxOSAxNSAzMXEzLTMwLTEyLTU1bC00LTlxLTYtMTAtMTAtMjEtMy0xNyAwLTMzbTYzOSAyNDhxNSAxMiA3IDI0IDQgMTYtMyAzMS04IDE1LTI0IDI0bC0xOSAxMC0yNCAxNC0zNCAyNiAxMS0yMnE3LTExIDE5LTE4bDEyLTggMTItN3ExNy0xMSAyNy0yNyA4LTExIDEyLTI0IDQtMTEgNC0yM004MCA3MDdsLTUtMXExMSA5IDEzIDIyIDIgMTYtNSAzMWwtNSAxMnEtNyAxNC05IDMwYy0yIDI0IDE5IDQ4IDQ0IDQ3cS0xNi0yLTI3LTE0LTExLTEzLTEwLTI5IDItMTggMTEtMzNsMS0yIDMtN3E5LTE0IDExLTI5IDItMTEtNi0xOWwtMTEtNnoiIGZpbGw9IiMwMDAwMDAiIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIi8+PHVzZSB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMzEgMTY4KSIgaHJlZj0iI2hlYWQtdmFyaWFudDAyLTc2ZjFmYjZiIiBkYXRhLWRpY2ViZWFyLWNvbXBvbmVudD0iaGVhZCIvPjxwYXRoIGQ9Ik00MDIgMTMzcS0yNi00LTU0LTNhMjE4IDIxOCAwIDAgMC0xNzkgMTI1cS0xMCAyMS0xOCA0NWEzMjMgMzIzIDAgMCAwLTcgMTQxbDMgMTlxMiA0IDYgNmg1cTcgMTAgMTkgMTMgMjAgNSAzOSAyLTQgMjUgNyA0OSA3IDIwIDIzIDMzYTY3IDY3IDAgMCAwIDUwIDE0cTgtMiAxMy04IDMtMiAyLTVoLTNsLTgtMmMtMTAtNi0xOS0xOC0yNS0yOHEtMTUtMzEtMTUtNjUgMTktMTAgMzQtMjcgMy00IDctNWwzLTNxMTQtMTAgMjUtMjIgMjUtMjkgMzktNjcgOS0yNSAxNS01MmwyLTEwcTUtMzAgMTYtNjFsMzAgMSA0IDFoMTJxNC0yIDQtNi0xLTctNS0xNWEyNzIgMjcyIDAgMCAxIDQ0IDI3cTMgMyA3IDJsMTgtOSA4LTUgNy0zIDEzLThxLTYgOS03IDE5IDIgNSA2IDUgMTcgMSAzMi00bDQtMXE2LTEgMTEgNCAxNCAxMyAxNyAzNGExMTggMTE4IDAgMCAxLTEgMzVsLTEgMTEtMSAxNXEtMiAxOC0xIDM3IDEgMjUgMTkgNDMgMTUgMTIgMzUgOSA5LTQgMTYtMTAgNi03IDctMTZsLTExIDMtMTQgNXYtOGwxMC0xMS0yLTktMi03LTctNTVxLTMtMjEtOC00MWExNjIgMTYyIDAgMCAwLTQzLTY4cS04LTctMTgtOWwtMTAtMTRxLTE0LTEyLTI5LTIyLTI1LTEzLTUyLTE3LTIzLTQtNDYgMGwtMTYgNnEtMTMtNi0yOS04bS0yMCAxMTUgMTAtMjUtNDAgNXEtMTEgMjAtMTkgNDItOCAyNy05IDU2bC0xIDE1cTAgMzItOCA2MyAyOC0zMiA0Mi03MWE2NzYgNjc2IDAgMCAwIDI1LTg1IiBmaWxsPSIjMDAwMDAwIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIvPjwvZz48Y2xpcFBhdGggaWQ9ImNsaXAtNzZmMWZiNmIiPjxyZWN0IHdpZHRoPSI5ODAiIGhlaWdodD0iOTgwIiByeD0iMTk2IiByeT0iMTk2Ii8+PC9jbGlwUGF0aD48L2RlZnM+PGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAtNzZmMWZiNmIpIj48cmVjdCB3aWR0aD0iOTgwIiBoZWlnaHQ9Ijk4MCIgZmlsbD0iIzUyZmZjYiIvPjx1c2UgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzYgMykiIGhyZWY9IiNoYWlyLXZhcmlhbnQzNS03NmYxZmI2YiIgZGF0YS1kaWNlYmVhci1jb21wb25lbnQ9ImhhaXIiLz48L2c+PC9zdmc+")!important}
@@ -1735,6 +1748,59 @@ function startDemo(){ S.mode='setup'; render(); }
 // ================= Language: Mongolian by default, English on request =================
 var LANG = (function(){ try { return localStorage.getItem('bo.lang') || 'mn'; } catch(e){ return 'mn'; } })();
 var MN = {
+  'Sign in':'Нэвтрэх',
+  'Sign out':'Гарах',
+  'Email':'Имэйл',
+  'Password':'Нууц үг',
+  'Use your own email and password. This device remembers you.':'Өөрийн имэйл, нууц үгээ оруулна уу. Энэ төхөөрөмж таныг санана.',
+  'Forgot your password? Ask Tulgaa, Suvdaa or Reka for a new one.':'Нууц үгээ мартсан уу? Tulgaa, Suvdaa эсвэл Reka шинийг гаргаж өгнө.',
+  'I only have the studio password':'Надад зөвхөн студийн нууц үг байгаа',
+  'Sign in with my own email':'Өөрийн имэйлээр нэвтрэх',
+  'That email or password is not right.':'Имэйл эсвэл нууц үг буруу байна.',
+  'Too many tries. Wait a minute and try again.':'Хэт олон удаа оролдлоо. Түр хүлээгээд дахин оролдоно уу.',
+  'Can\'t reach the studio. Check your connection.':'Студитэй холбогдож чадсангүй. Интернэтээ шалгана уу.',
+  'Some changes are not saved yet. Wait a moment, then sign out.':'Зарим өөрчлөлт хадгалагдаж амжаагүй байна. Түр хүлээгээд гараарай.',
+  'New password':'Шинэ нууц үг',
+  'Repeat it':'Дахин бичих',
+  'Choose your own password':'Өөрийн нууц үгээ зохионо уу',
+  'At least 8 characters. Only you will know it.':'Дор хаяж 8 тэмдэгт. Зөвхөн та мэднэ.',
+  'Save and open the studio':'Хадгалаад студид орох',
+  'Use at least 8 characters.':'Дор хаяж 8 тэмдэгт бичнэ үү.',
+  'The two passwords did not match.':'Хоёр нууц үг таарсангүй.',
+  'Your password is changed.':'Нууц үг солигдлоо.',
+  'Choose a password you have not used here before.':'Өмнө нь хэрэглээгүй нууц үг сонгоно уу.',
+  'That password is too easy to guess. Try a longer one.':'Энэ нууц үгийг таахад амархан. Уртхан нууц үг сонгоно уу.',
+  'Sign out, sign in again, then change it.':'Гараад дахин нэвтэрсний дараа солино уу.',
+  'Could not save it. Try again.':'Хадгалж чадсангүй. Дахин оролдоно уу.',
+  'That email does not look right.':'Имэйл хаяг буруу байна.',
+  'That email already has a login. Use another one.':'Энэ имэйл бүртгэлтэй байна. Өөр имэйл оруулна уу.',
+  'This person already has a login.':'Энэ хүн нэвтрэх эрхтэй болсон байна.',
+  'This person has no login yet.':'Энэ хүнд нэвтрэх эрх алга.',
+  'You are not allowed to do that.':'Танд энэ эрх алга.',
+  'Could not do it. Try again in a moment.':'Амжилтгүй боллоо. Түр хүлээгээд дахин оролдоно уу.',
+  'Login ready: {name}':'Нэвтрэх эрх бэлэн: {name}',
+  'Temporary password':'Түр нууц үг',
+  'Send both to {name} privately. The password shows only now. At the first sign-in they choose their own.':'Энэ хоёрыг зөвхөн өөрт нь илгээгээрэй: {name}. Нууц үг дахин харагдахгүй. Анх нэвтрэхдээ өөрийн нууц үгээ зохионо.',
+  'Copy both':'Хоёуланг нь хуулах',
+  'New password for {name}?':'Шинэ нууц үг гаргах уу: {name}?',
+  'The old password stops working and {name} is signed out everywhere. You get a temporary password to send.':'Хуучин нууц үг хүчингүй болж, {name} бүх төхөөрөмжөөс гарна. Танд илгээх түр нууц үг гарч ирнэ.',
+  'Make a new password':'Шинэ нууц үг гаргах',
+  'Create a login: {name}':'Нэвтрэх эрх үүсгэх: {name}',
+  'You get a temporary password to send to them.':'Танд илгээх түр нууц үг гарч ирнэ.',
+  'Create login':'Нэвтрэх эрх үүсгэх',
+  'Change my password':'Нууц үгээ солих',
+  'You are not on the team list':'Та багийн жагсаалтад алга',
+  'Ask Suvdaa or Reka to add you, then sign in again.':'Suvdaa эсвэл Reka таныг нэмсний дараа дахин нэвтэрнэ үү.',
+  'Logins for each person are made here once you sign in with your own email.':'Өөрийн имэйлээр нэвтэрсний дараа хүн бүрийн нэвтрэх эрхийг эндээс үүсгэнэ.',
+  'Could not load the logins.':'Нэвтрэх эрхийн мэдээллийг ачаалж чадсангүй.',
+  'Everyone uses their own login now.':'Одоо бүгд өөрийн эрхээр нэвтэрдэг болсон.',
+  '{n} of {t} people use their own login.':'{t} хүнээс {n} нь өөрийн эрхээр нэвтэрдэг болсон.',
+  'Own login':'Өөрийн эрхтэй',
+  'Login made, not used yet':'Эрх үүссэн, нэвтрээгүй байна',
+  'No login yet':'Нэвтрэх эрхгүй',
+  'Copied':'Хуулагдлаа',
+  'Could not copy. Select the text instead.':'Хуулж чадсангүй. Бичвэрийг сонгож хуулна уу.',
+  '{name} is removed, but the login still works. Try again from Supabase.':'{name} багаас хасагдсан ч нэвтрэх эрх нь хэвээр байна. Supabase дээрээс устгана уу.',
   'Deliver':'Хүлээлгэн өгөх',
   'Saved. Jobs with notes back always stay first.':'Хадгаллаа. Засвартай ажил үргэлж эхэнд байна.',
   'Not saved yet: {n}. Trying again, keep this page open.':'Хадгалагдаагүй: {n}. Дахин оролдож байна, энэ хуудсаа бүү хаагаарай.',
@@ -2579,26 +2645,134 @@ function supaDB(sb, table){
   };
 }
 var SB=null, REMEMBER_MS=12*3600*1000;
+// Two ways in, side by side until everyone has moved:
+//  own login: email and password, S.acct says who it is ("members" table). No PIN, no list of names.
+//  old login: the shared studio password, then a name and a PIN. S.acct stays null.
+S.acct=null; S.oldLogin=false; S.logins=null;
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} }
 function bootHosted(){
   SB=window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, {auth:{persistSession:true, autoRefreshToken:true}});
   S.hosted=true;
+  // the login ended somewhere else (a new password, or removed from the team): back to the sign-in screen
+  SB.auth.onAuthStateChange(function(ev){ if(ev==='SIGNED_OUT' && S.mode!=='login' && !S.leaving){ S.leaving=true; forgetMe(); location.reload(); } });
   SB.auth.getSession().then(function(r){
-    if(r.data && r.data.session) startHosted(); else { S.mode='login'; render(); }
+    if(r.data && r.data.session) whoAmI(r.data.session); else { S.mode='login'; render(); }
   }).catch(function(){ S.mode='login'; render(); });
 }
+// Whose login is this? No row in "members" means the old shared one.
+function whoAmI(ses){
+  var uid=ses&&ses.user&&ses.user.id||'', tries=0;
+  function known(m){
+    S.acct=m?{uid:uid, person:m.person_id, role:m.role, admin:!!m.admin}:null;
+    lsSet('bo.acct', JSON.stringify({uid:uid, person:m?m.person_id:'', role:m?m.role:'', admin:!!(m&&m.admin)}));
+    if(m && m.must_change){ S.mode='newpass'; render(); return; }
+    startHosted();
+  }
+  function ask(){
+    return SB.from('members').select('person_id,role,admin,must_change').eq('user_id',uid).maybeSingle().then(function(r){
+      if(r.error){ if(/^(PGRST205|42P01)$/.test(r.error.code||'')) return known(null); throw r.error; } // the table is not there yet: old login only
+      known(r.data);
+    }).catch(function(){
+      // no connection: this device already knows who it belongs to
+      var c=null; try{ c=JSON.parse(lsGet('bo.acct')||'null'); }catch(e){}
+      if(c && c.uid===uid && uid){ S.acct=c.person?{uid:uid, person:c.person, role:c.role, admin:c.admin}:null; startHosted(); return; }
+      S.slow=true; render(); setTimeout(ask, Math.min(15000, 1500*(++tries)));
+    });
+  }
+  return ask();
+}
 function startHosted(){
-  DB=supaDB(SB); S.uid='studio';
+  DB=supaDB(SB); S.uid='studio'; S.slow=false;
+  if(S.acct){ S.remember=S.acct.person; setAdmin(S.acct.admin?S.acct.person:null); startLive(); return; }
   // a device remembers its last person for 12 hours; after that, the PIN again
   try{ var rm=localStorage.getItem('bo.me'), at=+localStorage.getItem('bo.meAt')||0; if(rm && Date.now()-at<REMEMBER_MS) S.remember=rm; else { localStorage.removeItem('bo.me'); localStorage.removeItem('bo.meAt'); } }catch(e){}
   try{ var ad=sessionStorage.getItem('bo.admin'); if(ad) S.admin=ad; }catch(e){}
   startLive();
 }
-function studioLogin(pw){
-  return SB.auth.signInWithPassword({email:CFG.studioEmail, password:pw}).then(function(r){ if(r.error) throw r.error; S.mode='loading'; render(); startHosted(); });
+function signIn(email, pw){
+  return SB.auth.signInWithPassword({email:email, password:pw}).then(function(r){ if(r.error) throw r.error; S.mode='loading'; render(); return whoAmI(r.data.session); });
 }
+function forgetMe(){ ['bo.me','bo.meAt','bo.acct'].forEach(function(k){ lsSet(k,null); }); setAdmin(null); }
+function signOut(){
+  if(UNSAVED>0){ toast(L('Some changes are not saved yet. Wait a moment, then sign out.')); return; }
+  S.leaving=true; lockFinance(); forgetMe();
+  SB.auth.signOut({scope:'local'}).catch(function(){}).then(function(){ location.reload(); });
+}
+function loginErr(e){
+  if(e && (e.code==='invalid_credentials' || e.status===400)) return L(S.oldLogin?'That password is not right.':'That email or password is not right.');
+  if(e && e.status===429) return L('Too many tries. Wait a minute and try again.');
+  return L("Can't reach the studio. Check your connection.");
+}
+function loginPage(title, lede, form){
+  return '<div class="login" style="justify-content:center"><div class="login-h"><span class="mark" style="width:52px;height:52px;border-radius:16px">'+LOGO+'</span><div class="eyebrow">BrandOn Studio</div><h1 class="display">'+esc(title)+'</h1><p class="lede" style="text-align:center">'+esc(lede)+'</p>'+form+langSeg()+'</div></div>';
+}
+function lgField(id, label, type, auto){ return '<label class="lg-l" for="'+id+'">'+esc(label)+'</label><input class="input" id="'+id+'" type="'+type+'" autocomplete="'+auto+'"'+(type==='email'?' inputmode="email" autocapitalize="none" spellcheck="false" value="'+esc(S.lem||'')+'"':'')+'>'; }
 function vLogin(){
-  return '<div class="login" style="justify-content:center"><div class="login-h"><span class="mark" style="width:52px;height:52px;border-radius:16px">'+LOGO+'</span><div class="eyebrow">BrandOn Studio</div><h1 class="display">'+esc(L('Studio login'))+'</h1><p class="lede" style="text-align:center">'+esc(L('Enter the studio password once on this device. After that, everyone uses their own PIN.'))+'</p>'+
-    '<form data-form="studio" class="card" style="padding:20px;display:flex;flex-direction:column;gap:10px;width:min(380px,100%)"><label class="sr" for="spw">'+esc(L('Studio password'))+'</label><input class="input" id="spw" type="password" autocomplete="current-password" placeholder="'+esc(L('Studio password'))+'"><button class="btn primary xl" type="submit">'+esc(L('Open the studio'))+'</button><p class="err" id="lerr" role="alert"></p></form>'+langSeg()+'</div></div>';
+  if(S.oldLogin) return loginPage(L('Studio login'), L('Enter the studio password once on this device. After that, everyone uses their own PIN.'),
+    '<form data-form="studio" class="card lg" data-key="old">'+lgField('spw', L('Studio password'), 'password', 'current-password')+'<button class="btn primary xl" type="submit">'+esc(L('Open the studio'))+'</button><p class="err" id="lerr" role="alert"></p><button class="lnk" type="button" data-act="loginkind">'+esc(L('Sign in with my own email'))+'</button></form>');
+  return loginPage(L('Sign in'), L('Use your own email and password. This device remembers you.'),
+    '<form data-form="own" class="card lg" data-key="own">'+lgField('lem', L('Email'), 'email', 'username')+lgField('lpw', L('Password'), 'password', 'current-password')+'<button class="btn primary xl" type="submit">'+esc(L('Sign in'))+'</button><p class="err" id="lerr" role="alert"></p><p class="muted s13" style="margin:0">'+esc(L('Forgot your password? Ask Tulgaa, Suvdaa or Reka for a new one.'))+'</p><button class="lnk" type="button" data-act="loginkind">'+esc(L('I only have the studio password'))+'</button></form>');
+}
+// First time in with a temporary password: choose your own before anything else
+function passFields(){ return lgField('np1', L('New password'), 'password', 'new-password')+lgField('np2', L('Repeat it'), 'password', 'new-password'); }
+function vNewPass(){
+  return loginPage(L('Choose your own password'), L('At least 8 characters. Only you will know it.'),
+    '<form data-form="newpass" class="card lg" data-key="new">'+passFields()+'<button class="btn primary xl" type="submit">'+esc(L('Save and open the studio'))+'</button><p class="err" id="lerr" role="alert"></p><button class="lnk" type="button" data-act="signout">'+esc(L('Sign out'))+'</button></form>');
+}
+function savePassword(){
+  var a=$('#np1').value, b=$('#np2').value, er=$('#lerr');
+  er.textContent='';
+  if(a.length<8){ er.textContent=L('Use at least 8 characters.'); $('#np1').focus(); return; }
+  if(a!==b){ er.textContent=L('The two passwords did not match.'); $('#np2').value=''; $('#np2').focus(); return; }
+  if(S.passBusy) return; S.passBusy=true;
+  var first=S.mode==='newpass';
+  SB.auth.updateUser({password:a}).then(function(r){
+    if(r.error) throw r.error;
+    return first?accounts('changed'):null;
+  }).then(function(){
+    S.passBusy=false;
+    if(first){ S.mode='loading'; render(); startHosted(); } else { S.modal=null; render(); toast(L('Your password is changed.')); }
+  }).catch(function(e){
+    S.passBusy=false; var x=$('#lerr'); if(!x) return;
+    x.textContent=e&&e.code==='same_password'?L('Choose a password you have not used here before.'):e&&e.code==='weak_password'?L('That password is too easy to guess. Try a longer one.'):e&&e.code==='reauthentication_needed'?L('Sign out, sign in again, then change it.'):L('Could not save it. Try again.');
+  });
+}
+// ---------- logins for the team (Edge Function "accounts") ----------
+function accounts(action, args){
+  return SB.auth.getSession().then(function(r){
+    var tk=r.data&&r.data.session&&r.data.session.access_token; if(!tk) throw {code:'signed_out'};
+    return fetch(CFG.supabaseUrl+'/functions/v1/accounts',{method:'POST', headers:{'content-type':'application/json', apikey:CFG.supabaseAnonKey, authorization:'Bearer '+tk}, body:JSON.stringify(Object.assign({action:action},args||{}))});
+  }).then(function(r){ return r.json().then(function(j){ if(!r.ok || j.error) throw {code:j.error||'failed'}; return j; }); });
+}
+function runsLogins(){ return !!(S.acct && (S.acct.admin || S.acct.role==='pm')); }
+function loadLogins(){
+  if(!runsLogins()) return;
+  accounts('list').then(function(j){ var m={}; j.people.forEach(function(p){ m[p.id]=p; }); S.logins=m; softRender(); }).catch(function(){ if(!S.logins){ S.logins={failed:true}; softRender(); } });
+}
+function loginOf(pid){ return S.logins && !S.logins.failed && S.logins[pid] || null; }
+function loginProblem(e){
+  return L({bad_email:'That email does not look right.', email_taken:'That email already has a login. Use another one.', has_login:'This person already has a login.', no_login:'This person has no login yet.', not_allowed:'You are not allowed to do that.'}[e&&e.code]||'Could not do it. Try again in a moment.');
+}
+function makeLogin(){
+  var md=S.modal; if(md.busy) return; var em=$('#lge')?$('#lge').value.trim():'';
+  if(!md.reset && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ $('#lgerr').textContent=L('That email does not look right.'); $('#lge').focus(); return; }
+  md.busy=true; md.email=em||md.email; md.err=''; renderModal();
+  accounts(md.reset?'reset':'create',{person:md.id, email:em}).then(function(j){ md.busy=false; md.done=j; if(S.modal===md) renderModal(); loadLogins(); })
+    .catch(function(e){ md.busy=false; md.err=loginProblem(e); if(S.modal===md) renderModal(); });
+}
+function loginBody(md){
+  var p=person(md.id), er='<p class="err" id="lgerr" role="alert">'+esc(md.err||'')+'</p>';
+  if(md.done){
+    return '<h2>'+esc(L('Login ready: {name}',{name:p.name}))+'</h2><div class="lg-new"><span>'+esc(L('Email'))+'</span><b>'+esc(md.done.email)+'</b><span>'+esc(L('Temporary password'))+'</span><b class="lg-pw">'+esc(md.done.password)+'</b></div>'+
+      '<p class="muted s13" style="margin:0">'+esc(L('Send both to {name} privately. The password shows only now. At the first sign-in they choose their own.',{name:p.name}))+'</p>'+
+      '<div class="m-a"><button class="btn" data-act="copylogin">'+esc(L('Copy both'))+'</button><button class="btn primary xl" data-act="close">'+esc(L('Done'))+'</button></div>';
+  }
+  if(md.reset) return '<h2>'+esc(L('New password for {name}?',{name:p.name}))+'</h2><p style="margin:0">'+esc(L('The old password stops working and {name} is signed out everywhere. You get a temporary password to send.',{name:p.name}))+'</p>'+er+
+    '<div class="m-a"><button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" data-act="makelogin"'+(md.busy?' disabled':'')+'>'+esc(L('Make a new password'))+'</button></div>';
+  return '<h2>'+esc(L('Create a login: {name}',{name:p.name}))+'</h2>'+field(L('Email'), '<input class="input" id="lge" type="email" inputmode="email" autocapitalize="none" autocomplete="off" spellcheck="false" value="'+esc(md.email||'')+'">')+
+    '<p class="muted s13" style="margin:0">'+esc(L('You get a temporary password to send to them.'))+'</p>'+er+
+    '<div class="m-a"><button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" data-act="makelogin"'+(md.busy?' disabled':'')+'>'+esc(L('Create login'))+'</button></div>';
 }
 
 // ================= PIN per person =================
@@ -2608,10 +2782,11 @@ function sha(text){
 }
 function pinHash(pid,pin){ return sha('brandon:'+pid+':'+pin); }
 function enterAs(pid){
-  if(person(pid).admin) setAdmin(pid);
+  if(!mayOpen(pid)) return;
+  if(!S.acct && person(pid).admin) setAdmin(pid);
   S.me=pid; S.trail=[]; S.allAnn=false; S.view=null; S.recurDone=false; S.layout={}; S.sel=[];
   // while the super admin is inside someone else's account, this device still remembers the admin
-  if(S.hosted){ try{ var keepMe=adminOn()&&S.admin!==pid?S.admin:pid; if(localStorage.getItem('bo.me')!==keepMe) localStorage.setItem('bo.meAt', String(Date.now())); localStorage.setItem('bo.me', keepMe); }catch(e){} }
+  if(S.hosted && !S.acct){ try{ var keepMe=adminOn()&&S.admin!==pid?S.admin:pid; if(localStorage.getItem('bo.me')!==keepMe) localStorage.setItem('bo.meAt', String(Date.now())); localStorage.setItem('bo.me', keepMe); }catch(e){} }
   S.modal=null; go(home()); setTimeout(openDeepLink,60);
 }
 // ================= Super admin =================
@@ -2619,7 +2794,9 @@ function enterAs(pid){
 // any account without that person's PIN, until the admin locks it. Everyone else always needs their own PIN.
 function setAdmin(pid){ S.admin=pid; try{ if(pid) sessionStorage.setItem('bo.admin',pid); else sessionStorage.removeItem('bo.admin'); }catch(e){} }
 function adminOn(){ return !!(S.admin && person(S.admin).admin); }
-function needsPin(pid){ return S.hosted && S.remember!==pid && !adminOn(); }
+// with an own login the PIN is not used: you are yourself, and only the super admin opens other accounts
+function mayOpen(pid){ return !S.acct || S.acct.admin || pid===S.acct.person; }
+function needsPin(pid){ return !S.acct && S.hosted && S.remember!==pid && !adminOn(); }
 function pinBody(md){
   var p=person(md.id), create=!p.pinHash||md.change;
   var title=create?(md.step2?L('Repeat your PIN'):md.change?L('Now choose your own 4-digit PIN'):L('Create your 4-digit PIN')):L('Enter your PIN');
@@ -3702,10 +3879,11 @@ function render(){
   document.body.classList.toggle('dark', S.dark);
   var root=$('#root');
   if(S.mode==='setup'){ morph(root,'<div class="login" style="justify-content:center"><div class="login-h"><span class="mark" style="width:52px;height:52px;border-radius:16px">'+LOGO+'</span><h1 class="display">'+esc(L('Almost ready'))+'</h1><p class="lede" style="text-align:center">'+esc(L('BrandOn Studio is not connected to its database yet. Follow SETUP.md, then this page opens the studio.'))+'</p></div></div>'); return; }
-  if(S.mode==='login'){ morph(root,vLogin()); renderModal(); renderPalette(); setTimeout(function(){ var x=$('#spw'); if(x&&document.activeElement!==x) x.focus(); },30); return; }
+  if(S.mode==='login'){ morph(root,vLogin()); renderModal(); renderPalette(); setTimeout(function(){ var x=$('#spw')||$('#lem'); if(x&&(!document.activeElement||document.activeElement===document.body)) x.focus(); },30); return; }
+  if(S.mode==='newpass'){ morph(root,vNewPass()); renderModal(); renderPalette(); return; }
   if(S.mode==='loading' || (S.mode==='live' && !S.ready && !S.people.length)){ morph(root,vLoading()); renderModal(); renderPalette(); return; }
-  if(!S.me){ document.body.classList.remove('framed'); morph(root, S.people.length ? vPick() : vSetup()); renderModal(); renderPalette(); return; }
-  if(isAdmin() && S.admin!==S.me) setAdmin(S.me);
+  if(!S.me){ document.body.classList.remove('framed'); morph(root, S.acct&&!S.acct.admin ? vNoSeat() : S.people.length ? vPick() : vSetup()); renderModal(); renderPalette(); return; }
+  if(isAdmin() && S.admin!==S.me && !S.acct) setAdmin(S.me);
   if(!S.view) S.view=home();
   var allowed=isExec()?['dash','board','review','finance']:isPM()?null:['home','board','review','finance'];
   if(allowed && isAdmin()) allowed=allowed.concat(['settings','trash','agency']);
@@ -3724,7 +3902,7 @@ function render(){
   h+='<header class="topbar"><div class="bar-in"><button class="brand" data-act="go" data-v="'+home()+'" aria-label="BrandOn Studio"><span class="mark">'+LOGO+'</span><b>BrandOn <span>Studio</span></b></button>';
   h+=wsSwitcher();
   h+='<div class="bar-r"><button class="search" data-act="palette" aria-label="'+esc(L('Search'))+'">'+ICON.search+'<span>'+esc(L('Search or jump to'))+'</span><kbd>'+(IS_MAC?'⌘':'Ctrl')+' K</kbd></button>'+
-    '<button class="icon-btn" data-act="switch" title="'+esc(L('Switch person'))+'" aria-label="'+esc(L('Switch person'))+'">'+ICON.swap+'</button>'+
+    (S.acct&&!S.acct.admin?'':'<button class="icon-btn" data-act="switch" title="'+esc(L('Switch person'))+'" aria-label="'+esc(L('Switch person'))+'">'+ICON.swap+'</button>')+
     '<div class="menu-w"><button class="userbtn" data-act="menu" aria-haspopup="true" aria-expanded="'+S.menu+'">'+av(u)+'<span class="hide-s">'+esc(u.name)+'</span>'+ICON.down+'</button>'+(S.menu?vMenu():'')+'</div></div></div></header>';
   var V={board:vBoard, home:vHome, needs:vNeeds, trash:vTrash, agency:vAgency, settings:vSettings, finance:vFinance, dash:vDash};
   if(!V[S.view]) S.view=home(); // old page addresses (client, project pages) land on the start page
@@ -3755,11 +3933,14 @@ function vMenu(){
     '<button class="menu-item" data-act="keys" role="menuitem">'+ICON.key+esc(L('Keyboard shortcuts'))+'<kbd>?</kbd></button>'+
     (isPM()||isAdmin()?'<button class="menu-item" data-act="go" data-v="settings" role="menuitem">'+ICON.users+esc(L('Team settings'))+'</button>':'')+
     (canManage()?'<button class="menu-item" data-act="go" data-v="trash" role="menuitem">'+ICON.x+esc(L('Trash'))+(S.trash.length?'<span class="chip" style="margin-left:auto">'+S.trash.length+'</span>':'')+'</button>':'')+
-    '<button class="menu-item" data-act="switch" role="menuitem">'+ICON.swap+esc(L('Switch person'))+'</button>'+
+    (S.acct&&!S.acct.admin?'':'<button class="menu-item" data-act="switch" role="menuitem">'+ICON.swap+esc(L('Switch person'))+'</button>')+
+    (S.acct?'<button class="menu-item" data-act="mypass" role="menuitem">'+ICON.key+esc(L('Change my password'))+'</button><button class="menu-item" data-act="signout" role="menuitem">'+ICON.lock+esc(L('Sign out'))+'</button>':'')+
   '</div>';
 }
 function langSeg(){ return '<div class="seg" role="group" aria-label="'+esc(L('Language'))+'"><button data-act="lang" data-l="mn" aria-pressed="'+(LANG==='mn')+'">Монгол</button><button data-act="lang" data-l="en" aria-pressed="'+(LANG==='en')+'">English</button></div>'; }
 function vLoading(){ return '<div class="login" style="justify-content:center"><div class="login-h"><div class="loader" role="progressbar" aria-label="'+esc(L('Loading'))+'"></div><p class="muted">'+esc(L(S.slow?"Can't reach the data yet. Check your connection.":'Loading'))+'</p></div></div>'; }
+// an own login whose person is no longer on the team
+function vNoSeat(){ return loginPage(L('You are not on the team list'), L('Ask Suvdaa or Reka to add you, then sign in again.'), '<button class="btn primary xl" data-act="signout">'+esc(L('Sign out'))+'</button>'); }
 function vPick(){
   // PMs and management sit together under Management (PMs first); each keeps their own access
   var groups=[[['pm','exec'],'Management'],[['designer'],'Designers'],[['video'],'Video team']], k=0;
@@ -3773,7 +3954,7 @@ function vPick(){
       return '<button class="person" data-act="pick" data-id="'+esc(p.id)+'">'+av(p,true)+'<div style="min-width:0"><b>'+esc(p.name)+'</b><div class="muted">'+esc(L(ROLES[p.role]))+'</div><div class="load">'+load+'</div></div>'+(k<10?'<kbd>'+k+'</kbd>':'')+'</button>';
     }).join('');
   }).join('')+'</div>';
-  var adm=adminOn()&&S.hosted?'<div class="card admin-pick"><span>'+esc(L('Super admin: {name}. Tap anyone to open their account without a PIN.',{name:person(S.admin).name}))+'</span><button class="btn sm" data-act="adminlock">'+ICON.lock+esc(L('Lock'))+'</button></div>':'';
+  var adm=adminOn()&&S.hosted?'<div class="card admin-pick"><span>'+esc(L('Super admin: {name}. Tap anyone to open their account without a PIN.',{name:person(S.admin).name}))+'</span>'+(S.acct?'':'<button class="btn sm" data-act="adminlock">'+ICON.lock+esc(L('Lock'))+'</button>')+'</div>':'';
   return '<div class="login"><div class="login-h"><span class="mark" style="width:52px;height:52px;border-radius:16px">'+LOGO+'</span><div class="eyebrow">BrandOn Studio · '+esc(today())+'</div><h1 class="display">'+esc(L("Who's working today?"))+'</h1><p class="lede" style="text-align:center">'+esc(S.mode==='demo'?L('Demo: tap a name to see their view. Nothing is saved.'):L('Tap your name to go in. The Switch person button at the top brings you back here.'))+'</p></div>'+adm+grid+'<div class="login-f">'+langSeg()+'<button class="btn ghost sm" data-act="theme">'+(S.dark?ICON.sun:ICON.moon)+esc(L(S.dark?'Light mode':'Dark mode'))+'</button></div></div>';
 }
 function vSetup(){ return '<div class="login"><div class="login-h"><span class="mark" style="width:52px;height:52px;border-radius:16px">'+LOGO+'</span><h1 class="display">'+esc(L('Set up your team'))+'</h1><p class="lede" style="text-align:center">'+esc(L('Nobody is here yet. Add yourself first, then add the team in Team settings.'))+'</p>'+langSeg()+'<button class="btn primary xl" data-act="join">'+esc(L('Join the team'))+'</button></div></div>'; }
@@ -4173,11 +4354,28 @@ function monthBlock(mref){
 }
 
 // ================= Team settings (PM) =================
+// How far the move to own logins is
+function loginsNote(){
+  if(!S.hosted) return '';
+  if(!runsLogins()) return S.acct?'':'<p class="muted lg-note">'+esc(L('Logins for each person are made here once you sign in with your own email.'))+'</p>';
+  if(!S.logins) return '<p class="muted lg-note">'+esc(L('Loading'))+'</p>';
+  if(S.logins.failed) return '<p class="muted lg-note">'+esc(L('Could not load the logins.'))+' <button class="lnk" data-act="loginsagain">'+esc(L('Try now'))+'</button></p>';
+  var n=S.people.filter(function(p){ return (loginOf(p.id)||{}).moved; }).length;
+  return '<p class="muted lg-note">'+esc(n===S.people.length?L('Everyone uses their own login now.'):L('{n} of {t} people use their own login.',{n:n,t:S.people.length}))+'</p>';
+}
+function loginState(p){
+  if(!runsLogins() || !S.logins || S.logins.failed) return '';
+  var g=loginOf(p.id)||{}; return ' · '+(g.moved?esc(L('Own login')):g.login?'<span class="warn-t">'+esc(L('Login made, not used yet'))+'</span>':'<span class="red">'+esc(L('No login yet'))+'</span>');
+}
+function loginBtn(p){
+  if(!runsLogins() || !S.logins || S.logins.failed || S.readonly || p.id===S.acct.person || (p.admin&&!S.acct.admin)) return '';
+  return '<button class="btn '+((loginOf(p.id)||{}).login?'ghost ':'')+'sm" data-act="'+((loginOf(p.id)||{}).login?'relogin':'newlogin')+'" data-id="'+esc(p.id)+'">'+esc(L((loginOf(p.id)||{}).login?'New password':'Create login'))+'</button>';
+}
 function vSettings(){
-  var h='<button class="btn ghost sm back" data-act="back">'+ICON.back+esc(L('Back'))+'</button><header><h1 class="display">'+esc(L('Team settings'))+'</h1></header>';
+  var h='<button class="btn ghost sm back" data-act="back">'+ICON.back+esc(L('Back'))+'</button><header><h1 class="display">'+esc(L('Team settings'))+'</h1></header>'+loginsNote();
   h+='<div class="sec"><h3>'+esc(L('Team'))+'</h3><span class="muted">'+S.people.length+'</span></div><div class="rows">'+S.people.map(function(p){
     var guard=p.admin&&!isAdmin();
-    return '<div class="rw">'+av(p)+'<span class="rw-m"><b>'+esc(p.name)+'</b><span class="muted">'+esc(L(ROLES[p.role]))+(p.admin?' · '+esc(L('Super admin')):'')+(tgOn()?' · '+esc(p.tgChat?L('Telegram connected'):L('Telegram not connected')):'')+(S.hosted?' · '+(p.pinHash?esc(p.pinTemp?L('Temporary PIN'):L('PIN set')):'<span class="red">'+esc(L('No PIN yet'))+'</span>'):'')+'</span></span>'+(isAdmin()&&p.id!==S.me?'<button class="btn ghost sm" data-act="pick" data-id="'+esc(p.id)+'">'+esc(L('Open account'))+'</button>':'')+(isAdmin()&&S.hosted&&p.id!==S.me?'<button class="btn ghost sm" data-act="settemppin" data-id="'+esc(p.id)+'">'+esc(L('Temporary PIN'))+'</button>':'')+(hasFinance()&&!S.readonly&&!guard?'<button class="btn ghost sm'+(p.finance?' on':'')+'" data-act="finaccess" data-id="'+esc(p.id)+'" aria-pressed="'+(!!p.finance)+'">'+ICON.lock+esc(p.finance?L('Finance access'):L('No finance'))+'</button>':'')+(S.readonly||guard?'':(S.hosted&&p.pinHash?'<button class="btn ghost sm" data-act="resetpin" data-id="'+esc(p.id)+'">'+esc(L('Reset PIN'))+'</button>':'')+(p.id===S.me||p.admin?'':'<button class="btn ghost sm" data-act="rmperson" data-id="'+esc(p.id)+'">'+esc(L('Remove'))+'</button>'))+'</div>';
+    return '<div class="rw">'+av(p)+'<span class="rw-m"><b>'+esc(p.name)+'</b><span class="muted">'+esc(L(ROLES[p.role]))+(p.admin?' · '+esc(L('Super admin')):'')+(tgOn()?' · '+esc(p.tgChat?L('Telegram connected'):L('Telegram not connected')):'')+(S.hosted&&!(loginOf(p.id)||{}).moved?' · '+(p.pinHash?esc(p.pinTemp?L('Temporary PIN'):L('PIN set')):'<span class="red">'+esc(L('No PIN yet'))+'</span>'):'')+loginState(p)+'</span></span>'+loginBtn(p)+(isAdmin()&&p.id!==S.me?'<button class="btn ghost sm" data-act="pick" data-id="'+esc(p.id)+'">'+esc(L('Open account'))+'</button>':'')+(isAdmin()&&S.hosted&&p.id!==S.me&&!(loginOf(p.id)||{}).moved?'<button class="btn ghost sm" data-act="settemppin" data-id="'+esc(p.id)+'">'+esc(L('Temporary PIN'))+'</button>':'')+(hasFinance()&&!S.readonly&&!guard?'<button class="btn ghost sm'+(p.finance?' on':'')+'" data-act="finaccess" data-id="'+esc(p.id)+'" aria-pressed="'+(!!p.finance)+'">'+ICON.lock+esc(p.finance?L('Finance access'):L('No finance'))+'</button>':'')+(S.readonly||guard?'':(S.hosted&&p.pinHash&&!(loginOf(p.id)||{}).moved?'<button class="btn ghost sm" data-act="resetpin" data-id="'+esc(p.id)+'">'+esc(L('Reset PIN'))+'</button>':'')+(p.id===S.me||p.admin?'':'<button class="btn ghost sm" data-act="rmperson" data-id="'+esc(p.id)+'">'+esc(L('Remove'))+'</button>'))+'</div>';
   }).join('')+'</div>';
   if(!S.readonly) h+='<form data-form="person" class="card addp"><b>'+esc(L('Add a person'))+'</b><div class="addp-r"><label class="sr" for="np">'+esc(L('Name'))+'</label><input class="input" id="np" placeholder="'+esc(L('Name'))+'"><div class="chips" role="group" aria-label="'+esc(L('Role'))+'">'+['designer','video','pm','exec'].map(function(r){ return '<button type="button" class="pick" data-act="prole" data-r="'+r+'" aria-pressed="'+((S.prole||'designer')===r)+'">'+esc(L(ROLES[r]))+'</button>'; }).join('')+'</div><button class="btn primary" type="submit">'+ICON.plus+esc(L('Add a person'))+'</button></div><p class="err" id="perr" role="alert"></p></form>';
   var nSample=['projects','tasks','ann','events'].reduce(function(n,c){ return n+S[c].filter(function(x){return x.sample;}).length; },0);
@@ -4198,7 +4396,7 @@ function palItems(){
     isMgr()&&!S.readonly?{g:'Actions', icon:ICON.cal, label:L('Add to planner'), run:'newevent'}:null,
     {g:'Actions', icon:S.dark?ICON.sun:ICON.moon, label:L(S.dark?'Light mode':'Dark mode'), run:'theme'},
     {g:'Actions', icon:ICON.globe, label:LANG==='mn'?'English':'Монгол', run:'lang', arg:LANG==='mn'?'en':'mn'},
-    {g:'Actions', icon:ICON.swap, label:L('Switch person'), run:'switch'}
+    S.acct&&!S.acct.admin?null:{g:'Actions', icon:ICON.swap, label:L('Switch person'), run:'switch'}
   ].filter(Boolean);
   [[home(),'Today'],['board','Production']].concat(isMgr()?[['agency','Planning']]:[]).forEach(function(x){ acts.push({g:'Go to', icon:ICON.arrow, label:L(x[1]), run:'go', arg:x[0]}); });
   if(hasFinance()) acts.push({g:'Go to', icon:ICON.lock, label:L('Finance'), run:'go', arg:'finance'});
@@ -4208,7 +4406,7 @@ function palItems(){
   tasks.forEach(function(t){ out.push({g:'Tasks', icon:'<span class="pdot" style="background:'+esc(taskProj(t).color)+'"></span>', label:t.title, sub:taskProj(t).client+' · '+L(STATUS[t.status]), run:t.versions.length?'openreview':'info', arg:t.id}); });
   S.clients.filter(function(c){ return m(c.name); }).slice(0,5).forEach(function(c){ out.push({g:'Clients', icon:'<span class="pdot" style="background:'+esc(c.color||NOCLIENT.color)+'"></span>', label:c.name, sub:L('{n} projects',{n:clientProjects(c.id).length}), run:'openclient', arg:c.id}); });
   S.projects.filter(function(p){ return m(p.client)||m(p.name); }).slice(0,5).forEach(function(p){ out.push({g:'Projects', icon:'<span class="pdot" style="background:'+esc(p.color)+'"></span>', label:p.client, sub:p.name+(p.archived?' · '+L('Archived'):''), run:'openproj', arg:p.id}); });
-  if(q) S.people.filter(function(p){ return m(p.name); }).forEach(function(p){ out.push({g:'People', icon:av(p), label:L('View as {name}',{name:p.name}), sub:L(ROLES[p.role]), run:'pick', arg:p.id}); });
+  if(q) S.people.filter(function(p){ return m(p.name) && mayOpen(p.id); }).forEach(function(p){ out.push({g:'People', icon:av(p), label:L('View as {name}',{name:p.name}), sub:L(ROLES[p.role]), run:'pick', arg:p.id}); });
   return out;
 }
 function renderPalette(){
@@ -5140,6 +5338,8 @@ function renderModal(){
       '<p class="err" id="cerr" role="alert"></p><div class="m-a">'+(md.id?'<button class="btn ghost" data-act="rmclient" style="margin-right:auto"'+(cn?' title="'+esc(L('Move or delete its projects and tasks first.'))+'"':'')+'>'+esc(L('Delete client'))+'</button><button class="btn ghost" data-act="archclient">'+esc(L(client(md.id).archived?'Restore from archive':'Archive'))+'</button>':'')+'<button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" data-act="saveclient">'+esc(L(md.id?'Save':'Create'))+'</button></div>';
   }
   if(md.kind==='pin'){ body=pinBody(md); }
+  if(md.kind==='login'){ body=loginBody(md); }
+  if(md.kind==='mypass'){ body='<h2>'+esc(L('Change my password'))+'</h2><form data-form="newpass" class="lg">'+passFields()+'<p class="err" id="lerr" role="alert"></p><div class="m-a"><button type="button" class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" type="submit">'+esc(L('Save'))+'</button></div></form>'; }
   if(md.kind==='setpin'){ var sp=person(md.id);
     body='<h2>'+esc(L('Temporary PIN for {name}',{name:sp.name}))+'</h2><p class="muted s13" style="margin:-8px 0 0">'+esc(L('Tell {name} this PIN. The first time they use it, they choose their own.',{name:sp.name}))+'</p>'+
       field('PIN', '<input class="input" id="spin" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off" style="width:160px;font-size:24px;letter-spacing:.4em;font-weight:800">')+
@@ -5226,7 +5426,7 @@ function closeModal(byAccident){
 // ================= Actions =================
 var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function transition(fn){ if(document.startViewTransition && !RM){ document.startViewTransition(fn); } else fn(); }
-function go(v){ transition(function(){ S.view=v; S.modal=null; S.pending=null; S.marking=false; S.compare=false; S.menu=false; render(); window.scrollTo({top:0}); }); }
+function go(v){ if(v==='settings') loadLogins(); transition(function(){ S.view=v; S.modal=null; S.pending=null; S.marking=false; S.compare=false; S.menu=false; render(); window.scrollTo({top:0}); }); }
 function pushGo(v){ S.trail.push(S.view); go(v); }
 function setSeen(a){ a.seen=a.seen||{}; a.seen[S.me]=true; setPath('ann', a, ['seen',S.me], true); }
 var DOWN_ON=''; document.addEventListener('pointerdown', function(e){ DOWN_ON=e.target.id||''; }, true);
@@ -5250,9 +5450,16 @@ document.addEventListener('click', function(e){
   if(a.charAt(0)==='f' && finAction(a,b,id)) return;
   if(a==='finaccess'){ var fp=person(id); if(fp.admin&&!isAdmin()) return; fp.finance=!fp.finance; persist('people',fp); render(); return; }
   // sign in
-  if(a==='pick'){ S.palette=null; if(needsPin(id)){ openModal({kind:'pin', id:id}); focusPin(); return; } enterAs(id); return; }
+  if(a==='loginkind'){ S.oldLogin=!S.oldLogin; render(); return; }
+  if(a==='signout'){ S.menu=false; signOut(); return; }
+  if(a==='mypass'){ openModal({kind:'mypass'}); return; }
+  if(a==='newlogin'||a==='relogin'){ if(!runsLogins()) return; openModal({kind:'login', id:id, reset:a==='relogin', email:(loginOf(id)||{}).email||''}); return; }
+  if(a==='makelogin'){ makeLogin(); return; }
+  if(a==='loginsagain'){ S.logins=null; render(); loadLogins(); return; }
+  if(a==='copylogin'){ var lc=S.modal.done, ltx=location.origin+'\n'+lc.email+'\n'+lc.password; (navigator.clipboard?navigator.clipboard.writeText(ltx):Promise.reject()).then(function(){ _toast(L('Copied')); }).catch(function(){ _toast(L('Could not copy. Select the text instead.')); }); return; }
+  if(a==='pick'){ S.palette=null; if(!mayOpen(id)) return; if(needsPin(id)){ openModal({kind:'pin', id:id}); focusPin(); return; } enterAs(id); return; }
   if(a==='adminlock'){ setAdmin(null); render(); toast(L('Super admin locked. Every account needs its own PIN again.')); return; }
-  if(a==='switch'){ lockFinance(); if(S.hosted){ S.remember=null; try{ localStorage.removeItem('bo.me'); }catch(x){} } S.me=null; S.menu=false; S.view=null; S.modal=null; S.trail=[]; S.pending=null; S.marking=false; S.compare=false; render(); window.scrollTo({top:0}); return; }
+  if(a==='switch'){ if(S.acct && !S.acct.admin) return; lockFinance(); if(S.hosted){ S.remember=null; try{ localStorage.removeItem('bo.me'); }catch(x){} } S.me=null; S.menu=false; S.view=null; S.modal=null; S.trail=[]; S.pending=null; S.marking=false; S.compare=false; render(); window.scrollTo({top:0}); return; }
   if(a==='join'){ openModal({kind:'join'}); return; }
   if(a==='jrole'){ keep(); S.modal.role=b.dataset.r; renderModal(); return; }
   if(a==='savejoin'){ keep(); var nm=(S.modal.name||'').trim(); if(!nm){ $('#jerr').textContent=L('Write a name.'); return; }
@@ -5476,6 +5683,8 @@ function removePerson(id, to, pm){
   own.forEach(function(x){ x[1].pm=pm; saveFields(x[0],x[1],['pm']); });
   var rev=S.tasks.filter(function(t){ return t.reviewer===id; }); rev.forEach(function(t){ t.reviewer=pm||''; saveFields('tasks',t,['reviewer']); });
   destroy('people',id); render();
+  // their own login ends too; undo brings the person back, but they need a new login
+  if(runsLogins() && (loginOf(id)||{}).login!==false) accounts('remove',{person:id}).then(loadLogins).catch(function(){ toast(L('{name} is removed, but the login still works. Try again from Supabase.',{name:gone.name})); });
   toast(L('Removed {name}',{name:gone.name})+(jobs.length?'. '+(to?L('{name} has the {n} jobs now.',{name:person(to).name,n:jobs.length}):L('{n} jobs wait in "Nobody yet".',{n:jobs.length})):''), function(){
     add('people',gone); jobs.forEach(function(x){ x.t.who=x.who; x.t.team=x.team; x.t.parts=x.parts; x.t.status=x.status; saveFields('tasks',x.t,['who','team','parts','status']); });
     own.forEach(function(x){ x[1].pm=id; saveFields(x[0],x[1],['pm']); }); rev.forEach(function(t){ t.reviewer=id; saveFields('tasks',t,['reviewer']); });
@@ -5542,7 +5751,12 @@ document.addEventListener('submit', function(e){
     if(m==='confirm'){ render(); setTimeout(function(){ var x=$('#fcode'); if(x) x.focus(); },30); return; }
     var msg=m==='mismatch'?F('Хоёр код таарсангүй. Дахин эхэлнэ үү.','The two codes did not match. Start again.'):m==='denied'?F('Энэ хуудсан дээр санхүү харах эрх танд алга. Хуудасны эзэн таныг Editor болгох хэрэгтэй.','You cannot read finance on this page. The owner needs to make you an Editor.'):m==='offline'?F('Санхүү энд нээгдэхгүй.','Finance does not open here.'):F('Код буруу байна.','That code is not right.');
     if(m==='mismatch') render(); var er=$('#fcerr'); if(er) er.textContent=msg; var x=$('#fcode'); if(x){ x.value=''; x.focus(); } }); return; }
-  if(f.dataset.form==='studio'){ var pw=$('#spw').value; if(!pw){ $('#spw').focus(); return; } $('#lerr').textContent=''; studioLogin(pw).catch(function(){ $('#lerr').textContent=L('That password is not right.'); }); return; }
+  if(f.dataset.form==='own'||f.dataset.form==='studio'){
+    var old=f.dataset.form==='studio', em=old?CFG.studioEmail:$('#lem').value.trim(), px=$(old?'#spw':'#lpw'), le=$('#lerr');
+    if(!em){ $('#lem').focus(); return; } if(!px.value){ px.focus(); return; } if(S.signing) return;
+    S.signing=true; le.textContent=''; if(!old) S.lem=em;
+    signIn(em, px.value).catch(function(e){ S.mode='login'; render(); var x=$('#lerr'), y=$(S.oldLogin?'#spw':'#lpw'); if(x) x.textContent=loginErr(e); if(y) y.focus(); }).then(function(){ S.signing=false; }); return; }
+  if(f.dataset.form==='newpass'){ savePassword(); return; }
   if(f.dataset.form==='ann'){ var ti=$('#at').value.trim(), tx=$('#ax').value.trim(); if(!ti){ $('#aerr').textContent=L('Give it a title.'); $('#at').focus(); return; }
     add('ann',stampAs({id:newId('a'), by:S.me, date:iso(TODAY), title:ti, text:tx, aud:S.aud, seen:{}})); S.modal=null; render(); toast(L('Announced. It shows at the top of everyone\'s page.')); return; }
   if(f.dataset.form==='person'){ var n=$('#np').value.trim(); if(!n){ $('#perr').textContent=L('Write a name.'); return; }

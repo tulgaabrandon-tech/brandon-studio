@@ -94,6 +94,15 @@ Feedback without Drive: images upload straight to the private Storage bucket `wo
 - Job cards have one fixed layout: client line, a title clamped to two lines (always two lines tall), one meta line that never wraps (status, due, then up to 3 overlapping 18px avatars and +N on the right).
 - The Production left panel is an explorer tree (`treeRow`, `treeReveal` in `shell.js`): Team (opens the board, managers and exec only) and Clients > client > project > job. Clicking a name opens it on the right (client page, project page, job dialog) and unfolds the way to it; the arrow only folds. Open folders are remembered per person on the device (`bo.tree.<id>`). Finished projects and clients with nothing active are dimmed, not hidden. Search shows a flat list of matching clients and projects.
 
+## Own logins, steps 1 and 2 of 5 (31 Dec)
+Plan: 1 accounts, 2 new sign-in beside the old one, 3 the team moves over, 4 database rules per role, 5 old login and PINs removed, Money by person. **Until 4 and 5, the old studio password still opens all data except Money.**
+- **`members` table** (`migrations/20261231100000_members.sql`): person, Supabase user, email, role, admin, `must_change`. A login reads only its own row; the app can never write it. Step 4 must take roles from here, not from the people records in `docs`.
+- **`accounts` function** (JWT check off, it checks the login itself): `list`, `create`, `reset`, `remove` for PMs and the admin, `changed` for oneself. Only the admin touches the admin's login. Temporary passwords are made on the server and shown once.
+- **App** (`hosted.js`): `whoAmI()` after sign-in. With a `members` row: `S.acct`, no PIN, no name list. Without one: the old studio login, unchanged. `mayOpen(pid)`: only the admin opens other accounts. If the table is missing, everything works the old way, so the app can go live before the database.
+- **First login:** make Tulgaa's user by hand, then run `supabase/link-team.sql` with real addresses. Never commit addresses.
+- Removing someone from the team deletes their login; Undo brings the person back but not the login.
+- A role change in the team list does not reach `members` yet.
+
 ## Audit and fixes (31 Dec)
 Three passes as every role; all findings fixed. No database change. What to know:
 - **Saving** (`core.js`): all writes go through `saveNow(path, fn)`: one queue per record, retried at 2, 4, 8 ... 30 s and on `online`; `UNSAVED` drives the `#unsaved` bar and a leave-page warning. Errors the database refuses (`invalid_argument`, or a real Postgres code in `e.pg`) are not retried. `DB.reload()` refetches after sleep or reconnect.

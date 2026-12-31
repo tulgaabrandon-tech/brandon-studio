@@ -93,6 +93,8 @@ function renderModal(){
       '<p class="err" id="cerr" role="alert"></p><div class="m-a">'+(md.id?'<button class="btn ghost" data-act="rmclient" style="margin-right:auto"'+(cn?' title="'+esc(L('Move or delete its projects and tasks first.'))+'"':'')+'>'+esc(L('Delete client'))+'</button><button class="btn ghost" data-act="archclient">'+esc(L(client(md.id).archived?'Restore from archive':'Archive'))+'</button>':'')+'<button class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" data-act="saveclient">'+esc(L(md.id?'Save':'Create'))+'</button></div>';
   }
   if(md.kind==='pin'){ body=pinBody(md); }
+  if(md.kind==='login'){ body=loginBody(md); }
+  if(md.kind==='mypass'){ body='<h2>'+esc(L('Change my password'))+'</h2><form data-form="newpass" class="lg">'+passFields()+'<p class="err" id="lerr" role="alert"></p><div class="m-a"><button type="button" class="btn ghost" data-act="close">'+esc(L('Cancel'))+'</button><button class="btn primary xl" type="submit">'+esc(L('Save'))+'</button></div></form>'; }
   if(md.kind==='setpin'){ var sp=person(md.id);
     body='<h2>'+esc(L('Temporary PIN for {name}',{name:sp.name}))+'</h2><p class="muted s13" style="margin:-8px 0 0">'+esc(L('Tell {name} this PIN. The first time they use it, they choose their own.',{name:sp.name}))+'</p>'+
       field('PIN', '<input class="input" id="spin" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off" style="width:160px;font-size:24px;letter-spacing:.4em;font-weight:800">')+
@@ -179,7 +181,7 @@ function closeModal(byAccident){
 // ================= Actions =================
 var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function transition(fn){ if(document.startViewTransition && !RM){ document.startViewTransition(fn); } else fn(); }
-function go(v){ transition(function(){ S.view=v; S.modal=null; S.pending=null; S.marking=false; S.compare=false; S.menu=false; render(); window.scrollTo({top:0}); }); }
+function go(v){ if(v==='settings') loadLogins(); transition(function(){ S.view=v; S.modal=null; S.pending=null; S.marking=false; S.compare=false; S.menu=false; render(); window.scrollTo({top:0}); }); }
 function pushGo(v){ S.trail.push(S.view); go(v); }
 function setSeen(a){ a.seen=a.seen||{}; a.seen[S.me]=true; setPath('ann', a, ['seen',S.me], true); }
 var DOWN_ON=''; document.addEventListener('pointerdown', function(e){ DOWN_ON=e.target.id||''; }, true);
@@ -203,9 +205,16 @@ document.addEventListener('click', function(e){
   if(a.charAt(0)==='f' && finAction(a,b,id)) return;
   if(a==='finaccess'){ var fp=person(id); if(fp.admin&&!isAdmin()) return; fp.finance=!fp.finance; persist('people',fp); render(); return; }
   // sign in
-  if(a==='pick'){ S.palette=null; if(needsPin(id)){ openModal({kind:'pin', id:id}); focusPin(); return; } enterAs(id); return; }
+  if(a==='loginkind'){ S.oldLogin=!S.oldLogin; render(); return; }
+  if(a==='signout'){ S.menu=false; signOut(); return; }
+  if(a==='mypass'){ openModal({kind:'mypass'}); return; }
+  if(a==='newlogin'||a==='relogin'){ if(!runsLogins()) return; openModal({kind:'login', id:id, reset:a==='relogin', email:(loginOf(id)||{}).email||''}); return; }
+  if(a==='makelogin'){ makeLogin(); return; }
+  if(a==='loginsagain'){ S.logins=null; render(); loadLogins(); return; }
+  if(a==='copylogin'){ var lc=S.modal.done, ltx=location.origin+'\n'+lc.email+'\n'+lc.password; (navigator.clipboard?navigator.clipboard.writeText(ltx):Promise.reject()).then(function(){ _toast(L('Copied')); }).catch(function(){ _toast(L('Could not copy. Select the text instead.')); }); return; }
+  if(a==='pick'){ S.palette=null; if(!mayOpen(id)) return; if(needsPin(id)){ openModal({kind:'pin', id:id}); focusPin(); return; } enterAs(id); return; }
   if(a==='adminlock'){ setAdmin(null); render(); toast(L('Super admin locked. Every account needs its own PIN again.')); return; }
-  if(a==='switch'){ lockFinance(); if(S.hosted){ S.remember=null; try{ localStorage.removeItem('bo.me'); }catch(x){} } S.me=null; S.menu=false; S.view=null; S.modal=null; S.trail=[]; S.pending=null; S.marking=false; S.compare=false; render(); window.scrollTo({top:0}); return; }
+  if(a==='switch'){ if(S.acct && !S.acct.admin) return; lockFinance(); if(S.hosted){ S.remember=null; try{ localStorage.removeItem('bo.me'); }catch(x){} } S.me=null; S.menu=false; S.view=null; S.modal=null; S.trail=[]; S.pending=null; S.marking=false; S.compare=false; render(); window.scrollTo({top:0}); return; }
   if(a==='join'){ openModal({kind:'join'}); return; }
   if(a==='jrole'){ keep(); S.modal.role=b.dataset.r; renderModal(); return; }
   if(a==='savejoin'){ keep(); var nm=(S.modal.name||'').trim(); if(!nm){ $('#jerr').textContent=L('Write a name.'); return; }
@@ -429,6 +438,8 @@ function removePerson(id, to, pm){
   own.forEach(function(x){ x[1].pm=pm; saveFields(x[0],x[1],['pm']); });
   var rev=S.tasks.filter(function(t){ return t.reviewer===id; }); rev.forEach(function(t){ t.reviewer=pm||''; saveFields('tasks',t,['reviewer']); });
   destroy('people',id); render();
+  // their own login ends too; undo brings the person back, but they need a new login
+  if(runsLogins() && (loginOf(id)||{}).login!==false) accounts('remove',{person:id}).then(loadLogins).catch(function(){ toast(L('{name} is removed, but the login still works. Try again from Supabase.',{name:gone.name})); });
   toast(L('Removed {name}',{name:gone.name})+(jobs.length?'. '+(to?L('{name} has the {n} jobs now.',{name:person(to).name,n:jobs.length}):L('{n} jobs wait in "Nobody yet".',{n:jobs.length})):''), function(){
     add('people',gone); jobs.forEach(function(x){ x.t.who=x.who; x.t.team=x.team; x.t.parts=x.parts; x.t.status=x.status; saveFields('tasks',x.t,['who','team','parts','status']); });
     own.forEach(function(x){ x[1].pm=id; saveFields(x[0],x[1],['pm']); }); rev.forEach(function(t){ t.reviewer=id; saveFields('tasks',t,['reviewer']); });
@@ -495,7 +506,12 @@ document.addEventListener('submit', function(e){
     if(m==='confirm'){ render(); setTimeout(function(){ var x=$('#fcode'); if(x) x.focus(); },30); return; }
     var msg=m==='mismatch'?F('Хоёр код таарсангүй. Дахин эхэлнэ үү.','The two codes did not match. Start again.'):m==='denied'?F('Энэ хуудсан дээр санхүү харах эрх танд алга. Хуудасны эзэн таныг Editor болгох хэрэгтэй.','You cannot read finance on this page. The owner needs to make you an Editor.'):m==='offline'?F('Санхүү энд нээгдэхгүй.','Finance does not open here.'):F('Код буруу байна.','That code is not right.');
     if(m==='mismatch') render(); var er=$('#fcerr'); if(er) er.textContent=msg; var x=$('#fcode'); if(x){ x.value=''; x.focus(); } }); return; }
-  if(f.dataset.form==='studio'){ var pw=$('#spw').value; if(!pw){ $('#spw').focus(); return; } $('#lerr').textContent=''; studioLogin(pw).catch(function(){ $('#lerr').textContent=L('That password is not right.'); }); return; }
+  if(f.dataset.form==='own'||f.dataset.form==='studio'){
+    var old=f.dataset.form==='studio', em=old?CFG.studioEmail:$('#lem').value.trim(), px=$(old?'#spw':'#lpw'), le=$('#lerr');
+    if(!em){ $('#lem').focus(); return; } if(!px.value){ px.focus(); return; } if(S.signing) return;
+    S.signing=true; le.textContent=''; if(!old) S.lem=em;
+    signIn(em, px.value).catch(function(e){ S.mode='login'; render(); var x=$('#lerr'), y=$(S.oldLogin?'#spw':'#lpw'); if(x) x.textContent=loginErr(e); if(y) y.focus(); }).then(function(){ S.signing=false; }); return; }
+  if(f.dataset.form==='newpass'){ savePassword(); return; }
   if(f.dataset.form==='ann'){ var ti=$('#at').value.trim(), tx=$('#ax').value.trim(); if(!ti){ $('#aerr').textContent=L('Give it a title.'); $('#at').focus(); return; }
     add('ann',stampAs({id:newId('a'), by:S.me, date:iso(TODAY), title:ti, text:tx, aud:S.aud, seen:{}})); S.modal=null; render(); toast(L('Announced. It shows at the top of everyone\'s page.')); return; }
   if(f.dataset.form==='person'){ var n=$('#np').value.trim(); if(!n){ $('#perr').textContent=L('Write a name.'); return; }
